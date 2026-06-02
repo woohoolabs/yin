@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\JsonApi\Request;
 
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\MessageInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriInterface;
 use WoohooLabs\Yin\JsonApi\Serializer\DeserializerInterface;
@@ -45,7 +47,7 @@ abstract class AbstractRequest
      * @param string $version HTTP protocol version
      * @return static
      */
-    public function withProtocolVersion($version)
+    public function withProtocolVersion($version): MessageInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withProtocolVersion($version);
@@ -93,7 +95,7 @@ abstract class AbstractRequest
      * @param string|string[] $value Header value(s).
      * @return static
      */
-    public function withHeader($name, $value)
+    public function withHeader($name, $value): MessageInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withHeader($name, $value);
@@ -107,7 +109,7 @@ abstract class AbstractRequest
      * @param string|string[] $value Header value(s).
      * @return static
      */
-    public function withAddedHeader($name, $value)
+    public function withAddedHeader($name, $value): MessageInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withAddedHeader($name, $value);
@@ -120,7 +122,7 @@ abstract class AbstractRequest
      * @param string $name
      * @return static
      */
-    public function withoutHeader($name)
+    public function withoutHeader($name): MessageInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withoutHeader($name);
@@ -137,7 +139,7 @@ abstract class AbstractRequest
     /**
      * @return static
      */
-    public function withBody(StreamInterface $body)
+    public function withBody(StreamInterface $body): MessageInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withBody($body);
@@ -154,7 +156,7 @@ abstract class AbstractRequest
      * @param mixed $requestTarget
      * @return static
      */
-    public function withRequestTarget($requestTarget)
+    public function withRequestTarget($requestTarget): RequestInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withRequestTarget($requestTarget);
@@ -171,7 +173,7 @@ abstract class AbstractRequest
      * @param string $method Case-sensitive method.
      * @return static
      */
-    public function withMethod($method)
+    public function withMethod($method): RequestInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withMethod($method);
@@ -188,7 +190,7 @@ abstract class AbstractRequest
      * @param bool $preserveHost Preserve the original state of the Host header.
      * @return static
      */
-    public function withUri(UriInterface $uri, $preserveHost = false)
+    public function withUri(UriInterface $uri, $preserveHost = false): RequestInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withUri($uri, $preserveHost);
@@ -209,7 +211,7 @@ abstract class AbstractRequest
     /**
      * @return static
      */
-    public function withCookieParams(array $cookies)
+    public function withCookieParams(array $cookies): ServerRequestInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withCookieParams($cookies);
@@ -228,7 +230,7 @@ abstract class AbstractRequest
     /**
      * @return static
      */
-    public function withQueryParams(array $query)
+    public function withQueryParams(array $query): ServerRequestInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withQueryParams($query);
@@ -255,7 +257,7 @@ abstract class AbstractRequest
      * @param mixed $value
      * @return $this
      */
-    public function withQueryParam(string $name, $value)
+    public function withQueryParam(string $name, $value): ServerRequestInterface
     {
         $self = clone $this;
         $queryParams = $this->serverRequest->getQueryParams();
@@ -274,7 +276,7 @@ abstract class AbstractRequest
     /**
      * @return static
      */
-    public function withUploadedFiles(array $uploadedFiles)
+    public function withUploadedFiles(array $uploadedFiles): ServerRequestInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withUploadedFiles($uploadedFiles);
@@ -303,7 +305,7 @@ abstract class AbstractRequest
      * @param array|object|null $data
      * @return static
      */
-    public function withParsedBody($data)
+    public function withParsedBody($data): ServerRequestInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withParsedBody($data);
@@ -332,7 +334,7 @@ abstract class AbstractRequest
      * @param mixed $value
      * @return static
      */
-    public function withAttribute($name, $value)
+    public function withAttribute($name, $value): ServerRequestInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withAttribute($name, $value);
@@ -344,7 +346,7 @@ abstract class AbstractRequest
      * @param string $name The attribute name.
      * @return static
      */
-    public function withoutAttribute($name)
+    public function withoutAttribute($name): ServerRequestInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withoutAttribute($name);
