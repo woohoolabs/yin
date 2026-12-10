@@ -115,7 +115,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
     {
         foreach ($this->getQueryParams() as $queryParamName => $queryParamValue) {
             if (
-                preg_match("/^([a-z]+)$/", $queryParamName) === 1 &&
+                preg_match("/^([a-z]+)$/", (string) $queryParamName) === 1 &&
                 in_array($queryParamName, ["fields", "include", "sort", "page", "filter", "profile"], true) === false
             ) {
                 throw $this->exceptionFactory->createQueryParamUnrecognizedException($this, $queryParamName);

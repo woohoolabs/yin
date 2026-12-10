@@ -145,6 +145,15 @@ class JsonApiRequestTest extends TestCase
         $request->validateAcceptHeader();
     }
 
+    public function testNumericQueryParameterName(): void
+    {
+        $request = $this->createRequest()->withQueryParams([123 => "a"]);
+
+        $request->validateQueryParams();
+
+        self::assertSame("a", $request->getQueryParam("123"));
+    }
+
     public function testValidateEmptyQueryParams(): void
     {
         $this->expectNotToPerformAssertions();

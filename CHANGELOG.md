@@ -16,6 +16,7 @@ REMOVED:
 
 FIXED:
 
+- Handle numeric query parameter names during validation.
 - Recognize null primary data when validating top-level document members.
 - Preserve lazy body parsing on the original request when replacing the parsed body on a clone.
 - Preserve the original strings when listing profile tokens parsed from headers and the query string.
