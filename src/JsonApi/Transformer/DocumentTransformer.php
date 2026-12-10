@@ -97,7 +97,7 @@ final class DocumentTransformer
 
         $transformation->result["data"] = $data->transformPrimaryData();
 
-        if ($data->hasIncludedResources() || $transformation->request->hasIncludedRelationships()) {
+        if ($data->hasIncludedResources() || $transformation->request->hasIncludedRelationships() || $transformation->request->getQueryParam("include") === "") {
             $transformation->result["included"] = $data->transformIncluded();
         }
     }
@@ -111,7 +111,7 @@ final class DocumentTransformer
             $transformation->result = $result;
         }
 
-        if ($data->hasIncludedResources() || $transformation->request->hasIncludedRelationships()) {
+        if ($data->hasIncludedResources() || $transformation->request->hasIncludedRelationships() || $transformation->request->getQueryParam("include") === "") {
             $transformation->result["included"] = $data->transformIncluded();
         }
     }

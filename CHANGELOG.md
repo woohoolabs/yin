@@ -16,6 +16,7 @@ REMOVED:
 
 FIXED:
 
+- Include an empty array in resource and relationship responses when the client explicitly requests an empty include list.
 - Handle numeric query parameter names during validation.
 - Recognize null primary data when validating top-level document members.
 - Preserve lazy body parsing on the original request when replacing the parsed body on a clone.

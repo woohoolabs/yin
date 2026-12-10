@@ -98,6 +98,16 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
+    public function testExplicitEmptyIncludeReturnsAnEmptyIncludedArray(): void
+    {
+        $resource = $this->createDocument(null, [], null, new SingleResourceData());
+        $relationship = $this->createDocument(null, [], null, new SingleResourceData(), ["data" => []]);
+        $request = new StubJsonApiRequest(["include" => ""]);
+
+        self::assertSame(["data" => null, "included" => []], $this->toResourceDocument($resource, [], $request));
+        self::assertSame(["data" => [], "included" => []], $this->toRelationshipDocument($relationship, [], $request));
+    }
+
     public function testTransformResourceDocumentWithEmptyIncluded(): void
     {
         $document = $this->createDocument(null, [], null, new SingleResourceData());
