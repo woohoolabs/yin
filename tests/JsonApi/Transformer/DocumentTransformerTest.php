@@ -6,6 +6,7 @@ namespace WoohooLabs\Yin\Tests\JsonApi\Transformer;
 
 use Laminas\Diactoros\ServerRequest;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
@@ -33,7 +34,7 @@ class DocumentTransformerTest extends TestCase
         $transformedDocument = $this->toMetaDocument($document, []);
 
         $this->assertEquals(
-            [],
+            ["meta" => new stdClass()],
             $transformedDocument
         );
     }
@@ -49,6 +50,7 @@ class DocumentTransformerTest extends TestCase
                 "jsonapi" => [
                     "version" => "1.0",
                 ],
+                "meta" => new stdClass(),
             ],
             $transformedDocument
         );
@@ -79,6 +81,7 @@ class DocumentTransformerTest extends TestCase
         $this->assertEquals(
             [
                 "links" => [],
+                "meta" => new stdClass(),
             ],
             $transformedDocument
         );

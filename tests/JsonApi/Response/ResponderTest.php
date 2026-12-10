@@ -93,6 +93,13 @@ class ResponderTest extends TestCase
         }
     }
 
+    public function testEmptyMetaDocumentSerializesAMetaObject(): void
+    {
+        $response = $this->createResponder()->okWithMeta(new StubResourceDocument(), []);
+
+        self::assertSame('{"meta":{}}', (string) $response->getBody());
+    }
+
     public function testOkWithMeta(): void
     {
         $response = $this->createResponder()->okWithMeta(new StubResourceDocument(null, ["abc" => "def"]), []);

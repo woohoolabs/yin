@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Transformer;
 
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Schema\Data\SingleResourceData;
 use WoohooLabs\Yin\JsonApi\Schema\Document\DocumentInterface;
 
@@ -40,6 +41,7 @@ final class DocumentTransformer
 
         $transformation->document->initializeTransformation($transformation);
         $this->transformMetaMembers($transformation);
+        $transformation->result["meta"] ??= new stdClass();
         $transformation->document->clearTransformation();
 
         return $transformation;
