@@ -99,6 +99,15 @@ EOF
         (new ResponseValidator(new JsonSerializer(), new DefaultExceptionFactory()))->validateJsonApiBody($response);
     }
 
+    public function testZeroIsNotAnEmptyJsonApiResponse(): void
+    {
+        $response = new Response();
+        $response->getBody()->write("0");
+
+        $this->expectException(ResponseBodyInvalidJsonApi::class);
+        (new ResponseValidator(new JsonSerializer(), new DefaultExceptionFactory()))->validateJsonApiBody($response);
+    }
+
     public function testValidateJsonApiSuccessfullyWhenEmptyBody(): void
     {
         $this->expectNotToPerformAssertions();

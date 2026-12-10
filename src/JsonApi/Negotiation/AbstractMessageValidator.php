@@ -44,7 +44,7 @@ abstract class AbstractMessageValidator
 
     protected function validateJsonMessage(string $message): string
     {
-        if (empty($message)) {
+        if ($message === "") {
             return "";
         }
 
@@ -63,7 +63,7 @@ abstract class AbstractMessageValidator
      */
     protected function validateJsonApiMessage(string $message): array
     {
-        if (empty($message)) {
+        if ($message === "") {
             return [];
         }
 
