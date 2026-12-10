@@ -1,4 +1,4 @@
-## 5.0.0 - unreleased
+## 5.0.0-beta1 - 2026-12-10
 
 ADDED:
 
