@@ -151,9 +151,10 @@ class AbstractRequestTest extends TestCase
     {
         $request = $this->createRequest();
 
-        $request = $request->withRequestTarget("/abc");
+        $newRequest = $request->withRequestTarget("/abc");
 
-        $this->assertSame("/abc", $request->getRequestTarget());
+        $this->assertSame("/", $request->getRequestTarget());
+        $this->assertSame("/abc", $newRequest->getRequestTarget());
     }
 
     public function testGetMethod(): void

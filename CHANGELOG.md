@@ -6,6 +6,7 @@ ADDED:
 
 CHANGED:
 
+- Match the native parameter types of PSR-7 1.1 and 2.0 in the request decorator, including `withRequestTarget(string $requestTarget)`. Callers must pass strings for request targets, methods, protocol versions and header or attribute names, and a boolean for `$preserveHost` (__BREAKING CHANGE__)
 - Declare native types on resource, relationship, responder and hydrator APIs. Update overridden methods and redeclared properties to match their parent signatures. Overrides of `JsonDeserializer::deserialize()` must return an array, string, integer, float, boolean or null (__BREAKING CHANGE__)
 - Overrides of `okWithMeta()` and `createdWithMeta()` must accept `DocumentInterface` and an optional domain object (__BREAKING CHANGE__)
 - [#99](https://github.com/woohoolabs/yin/issues/99): Pass a PSR-17 response factory to `JsonApi` and `Responder`. Each response gets its own body stream. Migrate uses of `JsonApi::$response`, `getResponse()` and `setResponse()` to the response returned by the responder (__BREAKING CHANGE__)
