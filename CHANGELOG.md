@@ -12,10 +12,9 @@ CHANGED:
 - Add native types to public and protected properties of `JsonApi` and to protected properties of the request and pagination classes. Subclasses that redeclare these properties must match their types (__BREAKING CHANGE__)
 - The internal `AbstractData::addPrimaryResource()` implementation now requires the resource argument declared by `DataInterface` (__BREAKING CHANGE__)
 
-REMOVED:
-
 FIXED:
 
+- Preserve numeric keys when merging additional document metadata.
 - Decode HTTP quoted-pairs when reading profile URIs from media type parameters.
 - Return an empty errors array when an error document has no errors.
 - Return an empty meta object for a metadata-only response without application metadata.
