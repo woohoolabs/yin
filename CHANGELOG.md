@@ -16,6 +16,7 @@ REMOVED:
 
 FIXED:
 
+- Return an empty errors array when an error document has no errors.
 - Return an empty meta object for a metadata-only response without application metadata.
 - Include the configured base URI in the Location header of a created response.
 - Send Vary: Accept for document responses so caches can distinguish negotiated representations.

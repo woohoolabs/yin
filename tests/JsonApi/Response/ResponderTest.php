@@ -100,6 +100,13 @@ class ResponderTest extends TestCase
         self::assertSame('{"meta":{}}', (string) $response->getBody());
     }
 
+    public function testEmptyErrorDocumentSerializesAnErrorsArray(): void
+    {
+        $response = $this->createResponder()->genericError(new ErrorDocument());
+
+        self::assertSame('{"errors":[]}', (string) $response->getBody());
+    }
+
     public function testOkWithMeta(): void
     {
         $response = $this->createResponder()->okWithMeta(new StubResourceDocument(null, ["abc" => "def"]), []);

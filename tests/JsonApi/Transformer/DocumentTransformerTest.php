@@ -210,7 +210,7 @@ class DocumentTransformerTest extends TestCase
         $transformedDocument = $this->toErrorDocument($document);
 
         $this->assertEquals(
-            [],
+            ["errors" => []],
             $transformedDocument
         );
     }
@@ -223,6 +223,7 @@ class DocumentTransformerTest extends TestCase
 
         $this->assertEquals(
             [
+                "errors" => [],
                 "jsonapi" => [],
             ],
             $transformedDocument
@@ -237,6 +238,7 @@ class DocumentTransformerTest extends TestCase
 
         $this->assertEquals(
             [
+                "errors" => [],
                 "meta" => [
                     "abc" => "def",
                 ],
@@ -253,6 +255,7 @@ class DocumentTransformerTest extends TestCase
 
         $this->assertEquals(
             [
+                "errors" => [],
                 "links" => [],
             ],
             $transformedDocument

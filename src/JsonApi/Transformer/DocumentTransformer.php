@@ -124,6 +124,7 @@ final class DocumentTransformer
      */
     private function transformErrors(ErrorDocumentTransformation $transformation): void
     {
+        $transformation->result["errors"] = [];
         foreach ($transformation->document->getErrors() as $error) {
             $transformation->result["errors"][] = $error->transform();
         }
