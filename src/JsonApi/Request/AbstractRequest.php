@@ -288,7 +288,7 @@ abstract class AbstractRequest implements ServerRequestInterface
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withParsedBody($data);
-        $this->isParsed = true;
+        $self->isParsed = true;
 
         return $self;
     }

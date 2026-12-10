@@ -6,6 +6,7 @@ namespace WoohooLabs\Yin\Tests\JsonApi\Request;
 
 use Laminas\Diactoros\ServerRequest;
 use Laminas\Diactoros\Stream;
+use Laminas\Diactoros\UploadedFile;
 use Laminas\Diactoros\Uri;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
@@ -13,6 +14,8 @@ use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Request\AbstractRequest;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
+
+use const UPLOAD_ERR_OK;
 
 class AbstractRequestTest extends TestCase
 {
@@ -231,6 +234,18 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals(["abc"], $request->getUploadedFiles());
     }
 
+    public function testWithUploadedFilesReplacesTheTreeOnlyOnTheClone(): void
+    {
+        $file = new UploadedFile("php://temp", 0, UPLOAD_ERR_OK, "cover.txt");
+        $original = $this->createRequest()->withUploadedFiles(["cover" => $file]);
+        $files = ["attachments" => [$file]];
+
+        $updated = $original->withUploadedFiles($files);
+
+        self::assertSame(["cover" => $file], $original->getUploadedFiles());
+        self::assertSame($files, $updated->getUploadedFiles());
+    }
+
     public function testGetQueryParams(): void
     {
         $queryParamName = "abc";
@@ -286,6 +301,18 @@ class AbstractRequestTest extends TestCase
         $newRequest = $request->withParsedBody($parsedBody);
         $this->assertEquals(null, $request->getParsedBody());
         $this->assertEquals($parsedBody, $newRequest->getParsedBody());
+    }
+
+    public function testExplicitlyClearingParsedBodyPreservesOriginalLazyParsing(): void
+    {
+        $serverRequest = (new ServerRequest())->withBody(new Stream("php://temp", "wb+"));
+        $serverRequest->getBody()->write('{"data":{"type":"cat"}}');
+        $request = $this->createRequest($serverRequest);
+
+        $cleared = $request->withParsedBody(null);
+
+        self::assertNull($cleared->getParsedBody());
+        self::assertSame(["data" => ["type" => "cat"]], $request->getParsedBody());
     }
 
     public function testGetAttributes(): void

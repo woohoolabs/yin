@@ -12,6 +12,7 @@ use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnsupported;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamMalformed;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamUnrecognized;
 use WoohooLabs\Yin\JsonApi\Exception\RelationshipNotExists;
+use WoohooLabs\Yin\JsonApi\Exception\RequiredTopLevelMembersMissing;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMemberNotAllowed;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMembersIncompatible;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
@@ -206,6 +207,20 @@ class JsonApiRequestTest extends TestCase
         // $this->expectException(RequiredTopLevelMembersMissing::class);
 
         $request->validateTopLevelMembers();
+    }
+
+    public function testDocumentWithOnlyLinksReportsMissingRequiredMembers(): void
+    {
+        $request = $this->createRequestWithJsonBody(["links" => ["self" => "/cats"]]);
+
+        try {
+            $request->validateTopLevelMembers();
+            self::fail("A links-only document must fail validation.");
+        } catch (RequiredTopLevelMembersMissing $exception) {
+            $document = $exception->getErrorDocument();
+            self::assertSame(400, $document->getStatusCode(null));
+            self::assertSame("REQUIRED_TOP_LEVEL_MEMBERS_MISSING", $document->getErrors()[0]->getCode());
+        }
     }
 
     public function testValidateTopLevelMembersWhenDataAndErrors(): void

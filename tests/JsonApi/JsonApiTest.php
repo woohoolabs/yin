@@ -12,6 +12,8 @@ use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\InclusionUnsupported;
 use WoohooLabs\Yin\JsonApi\Exception\SortingUnsupported;
+use WoohooLabs\Yin\JsonApi\Hydrator\HydratorInterface;
+use WoohooLabs\Yin\JsonApi\Hydrator\UpdateRelationshipHydratorInterface;
 use WoohooLabs\Yin\JsonApi\JsonApi;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
@@ -86,6 +88,41 @@ class JsonApiTest extends TestCase
         $jsonApi->setExceptionFactory($exceptionFactory);
 
         $this->assertEquals($exceptionFactory, $jsonApi->getExceptionFactory());
+    }
+
+    public function testRespondUsesConfiguredResponse(): void
+    {
+        $response = $this->createResponse()->withHeader("X-Request-Id", "abc");
+        $jsonApi = $this->createJsonApi(null, $response);
+        $accepted = $jsonApi->respond()->accepted();
+
+        self::assertSame(202, $accepted->getStatusCode());
+        self::assertSame("abc", $accepted->getHeaderLine("X-Request-Id"));
+        self::assertSame(200, $response->getStatusCode());
+    }
+
+    public function testHydrateForwardsRequestFactoryAndObject(): void
+    {
+        $jsonApi = $this->createJsonApi();
+        $hydrator = $this->createMock(HydratorInterface::class);
+        $hydrator->expects(self::once())
+            ->method("hydrate")
+            ->with($jsonApi->getRequest(), $jsonApi->getExceptionFactory(), ["id" => "1"])
+            ->willReturn(["id" => "2"]);
+
+        self::assertSame(["id" => "2"], $jsonApi->hydrate($hydrator, ["id" => "1"]));
+    }
+
+    public function testHydrateRelationshipForwardsNameRequestFactoryAndObject(): void
+    {
+        $jsonApi = $this->createJsonApi();
+        $hydrator = $this->createMock(UpdateRelationshipHydratorInterface::class);
+        $hydrator->expects(self::once())
+            ->method("hydrateRelationship")
+            ->with("author", $jsonApi->getRequest(), $jsonApi->getExceptionFactory(), ["id" => "1"])
+            ->willReturn(["author" => "2"]);
+
+        self::assertSame(["author" => "2"], $jsonApi->hydrateRelationship("author", $hydrator, ["id" => "1"]));
     }
 
     public function testDisableIncludesWhenMissing(): void

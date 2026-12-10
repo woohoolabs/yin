@@ -16,6 +16,7 @@ REMOVED:
 
 FIXED:
 
+- Preserve lazy body parsing on the original request when replacing the parsed body on a clone.
 - Preserve the original strings when listing profile tokens parsed from headers and the query string.
 - Fix the iterator return type in the examples so PHP can emit the JSON:API response with deprecations enabled.
 - Clear cached query parameters when a replacement query omits them, and accept numeric query keys.
