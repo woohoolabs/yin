@@ -19,10 +19,10 @@ use WoohooLabs\Yin\JsonApi\Schema\ResourceIdentifier;
 use WoohooLabs\Yin\JsonApi\Serializer\DeserializerInterface;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 
-use function array_combine;
 use function array_flip;
 use function array_key_exists;
 use function array_keys;
+use function array_shift;
 use function array_values;
 use function explode;
 use function in_array;
@@ -159,13 +159,79 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 
     protected function isValidMediaTypeHeader(string $headerName): bool
     {
-        $header = $this->getHeaderLine($headerName);
+        return $this->negotiateProfiles($headerName) !== null;
+    }
 
-        // The media type is modified by media type parameters
-        $matches = [];
-        $isMatching = preg_match("/^.*application\/vnd\.api\+json\s*;\s*([A-Za-z0-9]+)\s*=.*$/i", $header, $matches);
+    /**
+     * The selected profile parameter, or null when every JSON:API alternative is unacceptable.
+     */
+    private function negotiateProfiles(string $headerName): ?string
+    {
+        $accept = $headerName === "accept";
+        $found = false;
+        $bestQuality = 0.0;
+        $selected = null;
 
-        return $isMatching === 0 || (isset($matches[1]) && strtolower($matches[1]) === "profile");
+        foreach ($this->splitHeader($this->getHeaderLine($headerName), ",") as $range) {
+            $parts = $this->splitHeader($range, ";");
+            if (strtolower(trim(array_shift($parts))) !== "application/vnd.api+json") {
+                continue;
+            }
+
+            $found = true;
+            $quality = 1.0;
+            $profile = "";
+            foreach ($parts as $parameter) {
+                if (trim($parameter) === "") {
+                    continue;
+                }
+
+                [$name, $value] = explode("=", $parameter, 2) + [1 => ""];
+                $name = strtolower(trim($name));
+                $value = trim($value);
+                if ($name === "profile") {
+                    $profile = trim($value, '"');
+                } elseif ($accept && $name === "q" && preg_match('/^(?:0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?)$/D', $value) === 1) {
+                    $quality = (float) $value;
+                } else {
+                    // Yin implements the base media type, with profiles and no extensions.
+                    if (!$accept) {
+                        return null;
+                    }
+                    continue 2;
+                }
+            }
+
+            if (!$accept || $quality > $bestQuality) {
+                $selected = $profile;
+                $bestQuality = $quality;
+            }
+        }
+
+        return $found ? $selected : "";
+    }
+
+    /** @return non-empty-list<string> */
+    private function splitHeader(string $value, string $delimiter): array
+    {
+        $parts = [];
+        $start = 0;
+        $quoted = false;
+        $length = strlen($value);
+        for ($i = 0; $i < $length; ++$i) {
+            $char = $value[$i];
+            if ($quoted && $char === "\\") {
+                ++$i;
+            } elseif ($char === '"') {
+                $quoted = !$quoted;
+            } elseif (!$quoted && $char === $delimiter) {
+                $parts[] = substr($value, $start, $i - $start);
+                $start = $i + 1;
+            }
+        }
+        $parts[] = substr($value, $start);
+
+        return $parts;
     }
 
     protected function setAppliedProfiles(): void
@@ -185,18 +251,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 
     protected function setHeaderProfiles(string $key, string $headerName): void
     {
-        $header = $this->getHeaderLine($headerName);
-
-        $matches = [];
-
-        preg_match("/^.*application\/vnd\.api\+json\s*;\s*profile\s*=\s*[\"]*([^\";,]*).*$/i", $header, $matches);
-
-        if (isset($matches[1]) === false) {
-            $this->profiles[$key] = [];
-            return;
-        }
-
-        $this->profiles[$key] = $this->indexProfiles($matches[1]);
+        $this->profiles[$key] = $this->indexProfiles($this->negotiateProfiles($headerName) ?? "");
     }
 
     protected function setQueryParamProfiles(string $key, string $queryParamName): void
@@ -221,9 +276,14 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
      */
     private function indexProfiles(string $profiles): array
     {
-        $names = explode(" ", $profiles);
+        $indexed = [];
+        foreach (explode(" ", $profiles) as $profile) {
+            if ($profile !== "") {
+                $indexed[$profile] = $profile;
+            }
+        }
 
-        return array_combine($names, $names);
+        return $indexed;
     }
 
     /**

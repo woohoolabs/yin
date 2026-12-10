@@ -154,6 +154,33 @@ class JsonApiRequestTest extends TestCase
         self::assertSame("a", $request->getQueryParam("123"));
     }
 
+    public function testAcceptSelectsHighestQualitySupportedJsonApiAlternative(): void
+    {
+        $request = $this->createRequestWithHeader(
+            "accept",
+            'application/vnd.api+json;profile="https://example.org/a,b;c";q=0.9, ' .
+            'application/vnd.api+json;profile="https://example.org/other";q=0.2, ' .
+            'application/vnd.api+json;ext="https://example.org/unknown"'
+        );
+
+        $request->validateAcceptHeader();
+        self::assertSame(["https://example.org/a,b;c"], $request->getRequestedProfiles());
+    }
+
+    public function testUnsupportedParameterFollowingAProfileRejectsContentType(): void
+    {
+        $request = $this->createRequestWithHeader("content-type", 'application/vnd.api+json;profile="https://example.org/p";charset=utf-8');
+        $this->expectException(MediaTypeUnsupported::class);
+        $request->validateContentTypeHeader();
+    }
+
+    public function testZeroQualityIsNotAnAcceptableJsonApiAlternative(): void
+    {
+        $request = $this->createRequestWithHeader("accept", 'application/vnd.api+json;q=0, application/vnd.api+json;ext="https://example.org/x"');
+        $this->expectException(MediaTypeUnacceptable::class);
+        $request->validateAcceptHeader();
+    }
+
     public function testValidateEmptyQueryParams(): void
     {
         $this->expectNotToPerformAssertions();

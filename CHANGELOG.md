@@ -16,6 +16,7 @@ REMOVED:
 
 FIXED:
 
+- Negotiate individual JSON:API media ranges and profile parameters, respecting Accept quality values and quoted URI delimiters.
 - Include an empty array in resource and relationship responses when the client explicitly requests an empty include list.
 - Handle numeric query parameter names during validation.
 - Recognize null primary data when validating top-level document members.
