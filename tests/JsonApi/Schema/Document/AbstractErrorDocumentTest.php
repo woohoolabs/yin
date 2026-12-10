@@ -61,6 +61,22 @@ class AbstractErrorDocumentTest extends TestCase
         $this->assertSame(400, $statusCode);
     }
 
+    public function testMissingErrorStatusDefaultsToServerError(): void
+    {
+        $document = $this->createErrorDocument()->addError(Error::create()->setTitle("Failure"));
+
+        self::assertSame(500, $document->getStatusCode());
+    }
+
+    public function testMixedErrorStatusesAreIndependentOfOrder(): void
+    {
+        $client = Error::create()->setStatus("404");
+        $server = Error::create()->setStatus("503");
+
+        self::assertSame(500, $this->createErrorDocument()->addError($client)->addError($server)->getStatusCode());
+        self::assertSame(500, $this->createErrorDocument()->addError($server)->addError($client)->getStatusCode());
+    }
+
     private function createErrorDocument(): StubErrorDocument
     {
         return new StubErrorDocument();

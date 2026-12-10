@@ -6,7 +6,6 @@ namespace WoohooLabs\Yin\JsonApi\Schema\Document;
 
 use WoohooLabs\Yin\JsonApi\Schema\Error\Error;
 
-use function abs;
 use function count;
 
 abstract class AbstractErrorDocument implements ErrorDocumentInterface
@@ -42,18 +41,18 @@ abstract class AbstractErrorDocument implements ErrorDocumentInterface
         }
 
         if (count($this->errors) === 1) {
-            return (int) $this->errors[0]->getStatus();
+            $status = (int) $this->errors[0]->getStatus();
+
+            return $status >= 400 && $status <= 599 ? $status : 500;
         }
 
-        $result = 500;
         foreach ($this->errors as $error) {
-            $roundedStatusCode = (int) ((int) $error->getStatus() / 100) * 100;
-
-            if (abs($result - $roundedStatusCode) >= 100) {
-                $result = $roundedStatusCode;
+            $status = (int) $error->getStatus();
+            if ($status < 400 || $status >= 500) {
+                return 500;
             }
         }
 
-        return $result;
+        return $this->errors === [] ? 500 : 400;
     }
 }
