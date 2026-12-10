@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\Tests\JsonApi\Request\Pagination;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Yin\JsonApi\Request\Pagination\FixedCursorBasedPagination;
 
@@ -13,21 +14,25 @@ class FixedCursorBasedPaginationTest extends TestCase
     {
         $pagination = FixedCursorBasedPagination::fromPaginationQueryParams(["cursor" => "abc"]);
 
-        $this->assertEquals("abc", $pagination->getCursor());
+        $this->assertSame("abc", $pagination->getCursor());
     }
 
-    public function testFromMissingPaginationQueryParams(): void
+    /** @param string|int|array{id: int} $defaultCursor */
+    #[TestWith(["abc"])]
+    #[TestWith([0])]
+    #[TestWith([["id" => 1]])]
+    public function testFromMissingPaginationQueryParams(string|int|array $defaultCursor): void
     {
-        $pagination = FixedCursorBasedPagination::fromPaginationQueryParams([], "abc");
+        $pagination = FixedCursorBasedPagination::fromPaginationQueryParams([], $defaultCursor);
 
-        $this->assertEquals("abc", $pagination->getCursor());
+        $this->assertSame($defaultCursor, $pagination->getCursor());
     }
 
     public function testFromEmptyPaginationQueryParams(): void
     {
         $pagination = FixedCursorBasedPagination::fromPaginationQueryParams(["cursor" => ""], "abc");
 
-        $this->assertEquals("", $pagination->getCursor());
+        $this->assertSame("", $pagination->getCursor());
     }
 
     public function testGetCursor(): void
@@ -36,7 +41,7 @@ class FixedCursorBasedPaginationTest extends TestCase
 
         $cursor = $pagination->getCursor();
 
-        $this->assertEquals("abc", $cursor);
+        $this->assertSame("abc", $cursor);
     }
 
     public function testGetPaginationQueryString(): void

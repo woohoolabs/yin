@@ -134,6 +134,7 @@ abstract class AbstractRequest implements ServerRequestInterface
         return $this->serverRequest->getRequestTarget();
     }
 
+    /** @param string $requestTarget */
     public function withRequestTarget(mixed $requestTarget): static
     {
         $self = clone $this;

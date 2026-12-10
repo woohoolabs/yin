@@ -127,11 +127,11 @@ class CursorBasedPaginationProviderTraitTest extends TestCase
     }
 
     private function createProvider(
-        mixed $firstItem,
-        mixed $lastItem,
-        mixed $currentItem,
-        mixed $previousItem,
-        mixed $nextItem,
+        ?int $firstItem,
+        ?int $lastItem,
+        ?int $currentItem,
+        ?int $previousItem,
+        ?int $nextItem,
         int $size
     ): StubCursorBasedPaginationProvider {
         return new StubCursorBasedPaginationProvider($firstItem, $lastItem, $currentItem, $previousItem, $nextItem, $size);

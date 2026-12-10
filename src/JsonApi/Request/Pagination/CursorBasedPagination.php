@@ -8,10 +8,16 @@ use WoohooLabs\Yin\Utils;
 
 use function http_build_query;
 
+/** @template TCursor = mixed */
 class CursorBasedPagination
 {
     /**
-     * @param array<array-key, mixed> $paginationQueryParams
+     * @param array<array-key, TValue> $paginationQueryParams
+     * @param TDefault $defaultCursor
+     * @return CursorBasedPagination<covariant TValue|TDefault>
+     *
+     * @template TValue = never
+     * @template TDefault = null
      */
     public static function fromPaginationQueryParams(array $paginationQueryParams, mixed $defaultCursor = null, int $defaultSize = 0): CursorBasedPagination
     {
@@ -21,12 +27,14 @@ class CursorBasedPagination
         );
     }
 
+    /** @param TCursor $cursor */
     public function __construct(
         protected mixed $cursor,
         protected int $size = 0
     ) {
     }
 
+    /** @return TCursor */
     public function getCursor(): mixed
     {
         return $this->cursor;
@@ -43,7 +51,10 @@ class CursorBasedPagination
     }
 
     /**
-     * @return array{page: array{cursor: mixed, size: int}}
+     * @param TValue $cursor
+     * @return array{page: array{cursor: TValue, size: int}}
+     *
+     * @template TValue
      */
     public static function getPaginationQueryParams(mixed $cursor, int $size): array
     {

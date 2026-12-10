@@ -10,49 +10,37 @@ class StubCursorBasedPaginationProvider
 {
     use CursorBasedPaginationLinkProviderTrait;
 
-    private mixed $firstItem = null;
-
-    private mixed $lastItem = null;
-
-    private mixed $currentItem = null;
-
-    private mixed $previousItem = null;
-
-    private mixed $nextItem = null;
-
-    private int $size;
-
-    public function __construct(mixed $firstItem, mixed $lastItem, mixed $currentItem, mixed $previousItem, mixed $nextItem, int $size)
-    {
-        $this->firstItem = $firstItem;
-        $this->lastItem = $lastItem;
-        $this->currentItem = $currentItem;
-        $this->previousItem = $previousItem;
-        $this->nextItem = $nextItem;
-        $this->size = $size;
+    public function __construct(
+        private readonly ?int $firstItem,
+        private readonly ?int $lastItem,
+        private readonly ?int $currentItem,
+        private readonly ?int $previousItem,
+        private readonly ?int $nextItem,
+        private readonly int $size
+    ) {
     }
 
-    public function getFirstItem(): mixed
+    public function getFirstItem(): ?int
     {
         return $this->firstItem;
     }
 
-    public function getLastItem(): mixed
+    public function getLastItem(): ?int
     {
         return $this->lastItem;
     }
 
-    public function getCurrentItem(): mixed
+    public function getCurrentItem(): ?int
     {
         return $this->currentItem;
     }
 
-    public function getPreviousItem(): mixed
+    public function getPreviousItem(): ?int
     {
         return $this->previousItem;
     }
 
-    public function getNextItem(): mixed
+    public function getNextItem(): ?int
     {
         return $this->nextItem;
     }

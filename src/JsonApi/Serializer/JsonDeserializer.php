@@ -19,7 +19,8 @@ class JsonDeserializer implements DeserializerInterface
     ) {
     }
 
-    public function deserialize(ServerRequestInterface $request): mixed
+    /** @return array<array-key, mixed>|string|int|float|bool|null */
+    public function deserialize(ServerRequestInterface $request): array|string|int|float|bool|null
     {
         return json_decode($request->getBody()->__toString(), true, $this->depth, $this->options);
     }
