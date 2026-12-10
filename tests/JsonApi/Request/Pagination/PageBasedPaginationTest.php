@@ -9,93 +9,69 @@ use WoohooLabs\Yin\JsonApi\Request\Pagination\PageBasedPagination;
 
 class PageBasedPaginationTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParams(): void
+    public function testFromPaginationQueryParams(): void
     {
         $pagination = PageBasedPagination::fromPaginationQueryParams(["number" => 1, "size" => "10"]);
 
-        $this->assertEquals(1, $pagination->getPage());
-        $this->assertEquals(10, $pagination->getSize());
+        $this->assertSame(1, $pagination->getPage());
+        $this->assertSame(10, $pagination->getSize());
     }
 
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParamsWhenMissing(): void
+    public function testFromPaginationQueryParamsWhenMissing(): void
     {
         $pagination = PageBasedPagination::fromPaginationQueryParams([], 1, 10);
 
-        $this->assertEquals(1, $pagination->getPage());
-        $this->assertEquals(10, $pagination->getSize());
+        $this->assertSame(1, $pagination->getPage());
+        $this->assertSame(10, $pagination->getSize());
     }
 
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParamsWhenEmpty(): void
+    public function testFromPaginationQueryParamsWhenEmpty(): void
     {
         $pagination = PageBasedPagination::fromPaginationQueryParams(["number" => "", "size" => ""], 1, 10);
 
-        $this->assertEquals(1, $pagination->getPage());
-        $this->assertEquals(10, $pagination->getSize());
+        $this->assertSame(1, $pagination->getPage());
+        $this->assertSame(10, $pagination->getSize());
     }
 
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParamsWhenZero(): void
+    public function testFromPaginationQueryParamsWhenZero(): void
     {
         $pagination = PageBasedPagination::fromPaginationQueryParams(["number" => "0", "size" => "0"], 1, 10);
 
-        $this->assertEquals(0, $pagination->getPage());
-        $this->assertEquals(0, $pagination->getSize());
+        $this->assertSame(0, $pagination->getPage());
+        $this->assertSame(0, $pagination->getSize());
     }
 
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParamsWhenNonNumeric(): void
+    public function testFromPaginationQueryParamsWhenNonNumeric(): void
     {
         $pagination = PageBasedPagination::fromPaginationQueryParams(["number" => "abc", "size" => "abc"], 1, 10);
 
-        $this->assertEquals(1, $pagination->getPage());
-        $this->assertEquals(10, $pagination->getSize());
+        $this->assertSame(1, $pagination->getPage());
+        $this->assertSame(10, $pagination->getSize());
     }
 
-    /**
-     * @test
-     */
-    public function getPage(): void
+    public function testGetPage(): void
     {
         $pagination = $this->createPagination(1, 10);
 
         $page = $pagination->getPage();
 
-        $this->assertEquals(1, $page);
+        $this->assertSame(1, $page);
     }
 
-    /**
-     * @test
-     */
-    public function getSizeTest(): void
+    public function testGetSizeTest(): void
     {
         $pagination = $this->createPagination(1, 10);
 
         $size = $pagination->getSize();
 
-        $this->assertEquals(10, $size);
+        $this->assertSame(10, $size);
     }
 
-    /**
-     * @test
-     */
-    public function getPaginationQueryString(): void
+    public function testGetPaginationQueryString(): void
     {
         $queryString = PageBasedPagination::getPaginationQueryString(1, 10);
 
-        $this->assertEquals("page%5Bnumber%5D=1&page%5Bsize%5D=10", $queryString);
+        $this->assertSame("page%5Bnumber%5D=1&page%5Bsize%5D=10", $queryString);
     }
 
     private function createPagination(int $page, int $size): PageBasedPagination

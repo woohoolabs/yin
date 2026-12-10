@@ -19,6 +19,7 @@ use WoohooLabs\Yin\JsonApi\Schema\ResourceIdentifier;
 use WoohooLabs\Yin\JsonApi\Serializer\DeserializerInterface;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 
+use function array_combine;
 use function array_flip;
 use function array_key_exists;
 use function array_keys;
@@ -37,47 +38,41 @@ use function trim;
 class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 {
     /**
-     * @var ExceptionFactoryInterface
+     * @var array<array-key, array<array-key, int>>|null
      */
-    protected $exceptionFactory;
+    protected ?array $includedFields = null;
 
     /**
-     * @var array|null
+     * @var array<array-key, array<array-key, string>>|null
      */
-    protected $includedFields;
+    protected ?array $includedRelationships = null;
 
     /**
-     * @var array|null
+     * @var list<string>|null
      */
-    protected $includedRelationships;
+    protected ?array $sorting = null;
 
     /**
-     * @var array|null
+     * @var array<array-key, mixed>|null
      */
-    protected $sorting;
+    protected ?array $pagination = null;
 
     /**
-     * @var array|null
+     * @var array<array-key, mixed>|null
      */
-    protected $pagination;
+    protected ?array $filtering = null;
 
     /**
-     * @var array|null
+     * @var array<string, array<array-key, string>>
      */
-    protected $filtering;
-
-    /**
-     * @var array|null
-     */
-    protected $profiles;
+    protected array $profiles = [];
 
     public function __construct(
         ServerRequestInterface $request,
-        ExceptionFactoryInterface $exceptionFactory,
+        protected ExceptionFactoryInterface $exceptionFactory,
         ?DeserializerInterface $deserializer = null
     ) {
         parent::__construct($request, $deserializer ?? new JsonDeserializer());
-        $this->exceptionFactory = $exceptionFactory;
     }
 
     /**
@@ -199,7 +194,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
             return;
         }
 
-        $this->profiles[$key] = array_flip(explode(" ", $matches[1]));
+        $this->profiles[$key] = $this->indexProfiles($matches[1]);
     }
 
     protected function setQueryParamProfiles(string $key, string $queryParamName): void
@@ -216,11 +211,21 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
             return;
         }
 
-        $this->profiles[$key] = array_flip(explode(" ", $queryParam));
+        $this->profiles[$key] = $this->indexProfiles($queryParam);
     }
 
     /**
-     * @return string[]
+     * @return array<array-key, string>
+     */
+    private function indexProfiles(string $profiles): array
+    {
+        $names = explode(" ", $profiles);
+
+        return array_combine($names, $names);
+    }
+
+    /**
+     * @return list<string>
      */
     public function getRequestedProfiles(): array
     {
@@ -228,7 +233,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
             $this->setRequestedProfiles();
         }
 
-        return array_keys($this->profiles["requested"]);
+        return array_values($this->profiles["requested"]);
     }
 
     public function isProfileRequested(string $profile): bool
@@ -241,7 +246,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
     }
 
     /**
-     * @return string[]
+     * @return list<string>
      */
     public function getRequiredProfiles(): array
     {
@@ -249,7 +254,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
             $this->setRequiredProfiles();
         }
 
-        return array_keys($this->profiles["required"]);
+        return array_values($this->profiles["required"]);
     }
 
     public function isProfileRequired(string $profile): bool
@@ -262,7 +267,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
     }
 
     /**
-     * @return string[]
+     * @return list<string>
      */
     public function getAppliedProfiles(): array
     {
@@ -270,7 +275,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
             $this->setAppliedProfiles();
         }
 
-        return array_keys($this->profiles["applied"]);
+        return array_values($this->profiles["applied"]);
     }
 
     public function isProfileApplied(string $profile): bool
@@ -282,6 +287,9 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
         return isset($this->profiles["applied"][$profile]);
     }
 
+    /**
+     * @return array<array-key, array<array-key, int>>
+     */
     protected function setIncludedFields(): array
     {
         $includedFields = [];
@@ -365,7 +373,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
                 $this->includedRelationships[$path][$name] = $name;
 
                 $dot1 = $dot2;
-            };
+            }
         }
     }
 
@@ -433,6 +441,9 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
         return $this->sorting;
     }
 
+    /**
+     * @return list<string>
+     */
     protected function setSorting(): array
     {
         $sortingQueryParam = $this->getQueryParam("sort", "");
@@ -459,6 +470,9 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
         return $this->pagination;
     }
 
+    /**
+     * @return array<array-key, mixed>
+     */
     protected function setPagination(): array
     {
         $pagination = $this->getQueryParam("page", []);
@@ -482,17 +496,16 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
         return $this->filtering;
     }
 
-    /**
-     * @param mixed|null $default
-     * @return string|mixed
-     */
-    public function getFilteringParam(string $param, $default = null)
+    public function getFilteringParam(string $param, mixed $default = null): mixed
     {
         $filtering = $this->getFiltering();
 
         return $filtering[$param] ?? $default;
     }
 
+    /**
+     * @return array<array-key, mixed>
+     */
     protected function setFiltering(): array
     {
         $filtering = $this->getQueryParam("filter", []);
@@ -506,11 +519,8 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 
     /**
      * Returns the primary resource if it is present in the request body, or the $default value otherwise.
-     *
-     * @param mixed $default
-     * @return array|mixed
      */
-    public function getResource($default = null)
+    public function getResource(mixed $default = null): mixed
     {
         $body = (array) $this->getParsedBody();
 
@@ -519,11 +529,8 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 
     /**
      * Returns the "type" of the primary resource if it is present, or the $default value otherwise.
-     *
-     * @param mixed $default
-     * @return string|mixed
      */
-    public function getResourceType($default = null)
+    public function getResourceType(mixed $default = null): mixed
     {
         $data = $this->getResource();
 
@@ -532,11 +539,8 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 
     /**
      * Returns the "id" of the primary resource if it is present, or the $default value otherwise.
-     *
-     * @param mixed $default
-     * @return string|mixed
      */
-    public function getResourceId($default = null)
+    public function getResourceId(mixed $default = null): mixed
     {
         $data = $this->getResource();
 
@@ -555,11 +559,8 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 
     /**
      * Returns the $attribute attribute of the primary resource if it is present, or the $default value otherwise.
-     *
-     * @param mixed $default
-     * @return mixed
      */
-    public function getResourceAttribute(string $attribute, $default = null)
+    public function getResourceAttribute(string $attribute, mixed $default = null): mixed
     {
         $attributes = $this->getResourceAttributes();
 
@@ -626,11 +627,11 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
         $name = strtolower($name);
 
         if ($name === "content-type") {
-            $this->profiles["applied"] = null;
+            unset($this->profiles["applied"]);
         }
 
         if ($name === "accept") {
-            $this->profiles["requested"] = null;
+            unset($this->profiles["requested"]);
         }
     }
 
@@ -657,7 +658,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
         }
 
         if ($name === "profile") {
-            $this->profiles["required"] = null;
+            unset($this->profiles["required"]);
         }
     }
 }

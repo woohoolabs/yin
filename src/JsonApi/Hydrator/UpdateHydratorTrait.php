@@ -145,6 +145,7 @@ trait UpdateHydratorTrait
 
     /**
      * @param mixed $domainObject
+     * @param array<array-key, mixed> $data
      * @return mixed
      * @throws JsonApiExceptionInterface
      */

@@ -9,29 +9,23 @@ use WoohooLabs\Yin\JsonApi\Exception\ClientGeneratedIdAlreadyExists;
 
 class ClientGeneratedIdAlreadyExistsTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $exception = $this->createException("1");
 
         $errors = $exception->getErrorDocument()->getErrors();
 
         $this->assertCount(1, $errors);
-        $this->assertEquals("409", $errors[0]->getStatus());
+        $this->assertSame("409", $errors[0]->getStatus());
     }
 
-    /**
-     * @test
-     */
-    public function getClientGeneratedId(): void
+    public function testGetClientGeneratedId(): void
     {
         $exception = $this->createException("1");
 
         $id = $exception->getClientGeneratedId();
 
-        $this->assertEquals("1", $id);
+        $this->assertSame("1", $id);
     }
 
     private function createException(string $id): ClientGeneratedIdAlreadyExists

@@ -9,93 +9,69 @@ use WoohooLabs\Yin\JsonApi\Request\Pagination\OffsetBasedPagination;
 
 class OffsetBasedPaginationTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParams(): void
+    public function testFromPaginationQueryParams(): void
     {
         $pagination = OffsetBasedPagination::fromPaginationQueryParams(["offset" => 1, "limit" => 10]);
 
-        $this->assertEquals(1, $pagination->getOffset());
-        $this->assertEquals(10, $pagination->getLimit());
+        $this->assertSame(1, $pagination->getOffset());
+        $this->assertSame(10, $pagination->getLimit());
     }
 
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParamsWhenMissing(): void
+    public function testFromPaginationQueryParamsWhenMissing(): void
     {
         $pagination = OffsetBasedPagination::fromPaginationQueryParams([], 1, 10);
 
-        $this->assertEquals(1, $pagination->getOffset());
-        $this->assertEquals(10, $pagination->getLimit());
+        $this->assertSame(1, $pagination->getOffset());
+        $this->assertSame(10, $pagination->getLimit());
     }
 
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParamsWhenEmpty(): void
+    public function testFromPaginationQueryParamsWhenEmpty(): void
     {
         $pagination = OffsetBasedPagination::fromPaginationQueryParams(["offset" => "", "limit" => ""], 1, 10);
 
-        $this->assertEquals(1, $pagination->getOffset());
-        $this->assertEquals(10, $pagination->getLimit());
+        $this->assertSame(1, $pagination->getOffset());
+        $this->assertSame(10, $pagination->getLimit());
     }
 
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParamsWhenZero(): void
+    public function testFromPaginationQueryParamsWhenZero(): void
     {
         $pagination = OffsetBasedPagination::fromPaginationQueryParams(["offset" => "0", "limit" => "0"], 1, 10);
 
-        $this->assertEquals(0, $pagination->getOffset());
-        $this->assertEquals(0, $pagination->getLimit());
+        $this->assertSame(0, $pagination->getOffset());
+        $this->assertSame(0, $pagination->getLimit());
     }
 
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParamsWhenNonNumeric(): void
+    public function testFromPaginationQueryParamsWhenNonNumeric(): void
     {
         $pagination = OffsetBasedPagination::fromPaginationQueryParams(["offset" => "abc", "limit" => "abc"], 1, 10);
 
-        $this->assertEquals(1, $pagination->getOffset());
-        $this->assertEquals(10, $pagination->getLimit());
+        $this->assertSame(1, $pagination->getOffset());
+        $this->assertSame(10, $pagination->getLimit());
     }
 
-    /**
-     * @test
-     */
-    public function getOffset(): void
+    public function testGetOffset(): void
     {
         $pagination = $this->createPagination(1, 10);
 
         $offset = $pagination->getOffset();
 
-        $this->assertEquals(1, $offset);
+        $this->assertSame(1, $offset);
     }
 
-    /**
-     * @test
-     */
-    public function getLimit(): void
+    public function testGetLimit(): void
     {
         $pagination = $this->createPagination(1, 10);
 
         $limit = $pagination->getLimit();
 
-        $this->assertEquals(10, $limit);
+        $this->assertSame(10, $limit);
     }
 
-    /**
-     * @test
-     */
-    public function getPaginationQueryString(): void
+    public function testGetPaginationQueryString(): void
     {
         $queryString = OffsetBasedPagination::getPaginationQueryString(1, 10);
 
-        $this->assertEquals("page%5Boffset%5D=1&page%5Blimit%5D=10", $queryString);
+        $this->assertSame("page%5Boffset%5D=1&page%5Blimit%5D=10", $queryString);
     }
 
     private function createPagination(int $offset, int $limit): OffsetBasedPagination

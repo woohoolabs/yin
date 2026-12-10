@@ -11,10 +11,7 @@ use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 
 class JsonDeserializerTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function deserializeNullBody(): void
+    public function testDeserializeNullBody(): void
     {
         $request = $this->createRequestWithJsonBody(null);
 
@@ -23,19 +20,13 @@ class JsonDeserializerTest extends TestCase
         $this->assertNull($deserializer->deserialize($request));
     }
 
-    /**
-     * @test
-     */
-    public function deserializeEmptyBody(): void
+    public function testDeserializeEmptyBody(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->createRequestWithJsonBody("");
     }
 
-    /**
-     * @test
-     */
-    public function deserialize(): void
+    public function testDeserialize(): void
     {
         $parsedBody = [
             "data" => [

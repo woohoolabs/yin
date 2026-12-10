@@ -20,34 +20,15 @@ use WoohooLabs\Yin\JsonApi\Serializer\SerializerInterface;
 
 class JsonApi
 {
-    /**
-     * @var JsonApiRequestInterface
-     */
-    public $request;
-
-    /**
-     * @var ResponseInterface
-     */
-    public $response;
-
-    /**
-     * @var ExceptionFactoryInterface
-     */
-    protected $exceptionFactory;
-
-    /**
-     * @var SerializerInterface
-     */
-    protected $serializer;
+    protected ExceptionFactoryInterface $exceptionFactory;
+    protected SerializerInterface $serializer;
 
     public function __construct(
-        JsonApiRequestInterface $request,
-        ResponseInterface $response,
+        public JsonApiRequestInterface $request,
+        public ResponseInterface $response,
         ?ExceptionFactoryInterface $exceptionFactory = null,
         ?SerializerInterface $serializer = null
     ) {
-        $this->request = $request;
-        $this->response = $response;
         $this->exceptionFactory = $exceptionFactory ?? new DefaultExceptionFactory();
         $this->serializer = $serializer ?? new JsonSerializer();
     }
@@ -92,24 +73,16 @@ class JsonApi
         return new Responder($this->request, $this->response, $this->exceptionFactory, $this->serializer);
     }
 
-    /**
-     * @param mixed $object
-     * @return mixed
-     */
-    public function hydrate(HydratorInterface $hydrator, $object)
+    public function hydrate(HydratorInterface $hydrator, mixed $object): mixed
     {
         return $hydrator->hydrate($this->request, $this->exceptionFactory, $object);
     }
 
-    /**
-     * @param mixed $object
-     * @return mixed
-     */
     public function hydrateRelationship(
         string $relationship,
         UpdateRelationshipHydratorInterface $hydrator,
-        $object
-    ) {
+        mixed $object
+    ): mixed {
         return $hydrator->hydrateRelationship($relationship, $this->request, $this->exceptionFactory, $object);
     }
 

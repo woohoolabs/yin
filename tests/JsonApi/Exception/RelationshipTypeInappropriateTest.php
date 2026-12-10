@@ -9,53 +9,41 @@ use WoohooLabs\Yin\JsonApi\Exception\RelationshipTypeInappropriate;
 
 class RelationshipTypeInappropriateTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $exception = $this->createException("", "", "");
 
         $errors = $exception->getErrorDocument()->getErrors();
 
         $this->assertCount(1, $errors);
-        $this->assertEquals("400", $errors[0]->getStatus());
+        $this->assertSame("400", $errors[0]->getStatus());
     }
 
-    /**
-     * @test
-     */
-    public function getRelationshipName(): void
+    public function testGetRelationshipName(): void
     {
         $exception = $this->createException("rel", "", "");
 
         $relationshipName = $exception->getRelationshipName();
 
-        $this->assertEquals("rel", $relationshipName);
+        $this->assertSame("rel", $relationshipName);
     }
 
-    /**
-     * @test
-     */
-    public function getCurrentRelationshipType(): void
+    public function testGetCurrentRelationshipType(): void
     {
         $exception = $this->createException("", "type", "");
 
         $relationshipType = $exception->getCurrentRelationshipType();
 
-        $this->assertEquals("type", $relationshipType);
+        $this->assertSame("type", $relationshipType);
     }
 
-    /**
-     * @test
-     */
-    public function getExpectedRelationshipType(): void
+    public function testGetExpectedRelationshipType(): void
     {
         $exception = $this->createException("", "", "type");
 
         $relationshipType = $exception->getExpectedRelationshipType();
 
-        $this->assertEquals("type", $relationshipType);
+        $this->assertSame("type", $relationshipType);
     }
 
     private function createException(string $name, string $type, string $expectedType): RelationshipTypeInappropriate

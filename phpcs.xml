@@ -2,6 +2,9 @@
 <ruleset name="Yin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/squizlabs/php_codesniffer/phpcs.xsd">
     <description>PHP Coding Standards for Yin</description>
 
+    <!-- Keep auto-fixes compatible with the minimum supported PHP version. -->
+    <config name="php_version" value="80100"/>
+
     <arg name="basepath" value="."/>
     <arg name="cache" value=".phpcs-cache"/>
     <arg name="colors" />
@@ -18,7 +21,12 @@
     <file>src/</file>
     <file>tests/</file>
 
-    <rule ref="WoohooLabs"/>
+    <!-- Retain the existing docblock and closure conventions when using coding-standard 2. -->
+    <rule ref="WoohooLabs">
+        <exclude name="SlevomatCodingStandard.Commenting.RequireOneLinePropertyDocComment"/>
+        <exclude name="SlevomatCodingStandard.Commenting.DocCommentSpacing"/>
+        <exclude name="SlevomatCodingStandard.Functions.StaticClosure"/>
+    </rule>
 
     <rule ref="SlevomatCodingStandard.Namespaces.UseSpacing">
         <properties>
@@ -31,9 +39,9 @@
     <!-- Require presence of declare(strict_types=1) -->
     <rule ref="SlevomatCodingStandard.TypeHints.DeclareStrictTypes">
         <properties>
-            <property name="newlinesCountBetweenOpenTagAndDeclare" value="2"/>
+            <property name="linesCountBeforeDeclare" value="1"/>
             <property name="spacesCountAroundEqualsSign" value="0"/>
-            <property name="newlinesCountAfterDeclare" value="2"/>
+            <property name="linesCountAfterDeclare" value="1"/>
         </properties>
     </rule>
 </ruleset>

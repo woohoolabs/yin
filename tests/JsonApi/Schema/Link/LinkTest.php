@@ -9,22 +9,16 @@ use WoohooLabs\Yin\JsonApi\Schema\Link\Link;
 
 class LinkTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getHref(): void
+    public function testGetHref(): void
     {
         $href = "https://example.com";
 
         $link = $this->createLink($href);
 
-        $this->assertEquals($href, $link->getHref());
+        $this->assertSame($href, $link->getHref());
     }
 
-    /**
-     * @test
-     */
-    public function transformAbsoluteLink(): void
+    public function testTransformAbsoluteLink(): void
     {
         $href = "https://example.com/api/users";
 
@@ -33,10 +27,7 @@ class LinkTest extends TestCase
         $this->assertEquals($href, $link->transform(""));
     }
 
-    /**
-     * @test
-     */
-    public function transformRelativeLink(): void
+    public function testTransformRelativeLink(): void
     {
         $baseUri = "https://example.com/api";
         $href = "/users";

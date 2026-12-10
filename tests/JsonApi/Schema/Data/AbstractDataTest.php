@@ -9,10 +9,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\DummyData;
 
 class AbstractDataTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function setPrimaryResources(): void
+    public function testSetPrimaryResources(): void
     {
         $dummyData = new DummyData();
         $dummyData->setPrimaryResources(
@@ -26,10 +23,7 @@ class AbstractDataTest extends TestCase
         $this->assertTrue($dummyData->hasPrimaryResource("user", "2"));
     }
 
-    /**
-     * @test
-     */
-    public function addNotYetIncludedPrimaryResource(): void
+    public function testAddNotYetIncludedPrimaryResource(): void
     {
         $dummyData = new DummyData();
         $dummyData->addPrimaryResource(["type" => "user", "id" => "1"]);
@@ -37,10 +31,7 @@ class AbstractDataTest extends TestCase
         $this->assertTrue($dummyData->hasPrimaryResource("user", "1"));
     }
 
-    /**
-     * @test
-     */
-    public function addAlreadyIncludedPrimaryResource(): void
+    public function testAddAlreadyIncludedPrimaryResource(): void
     {
         $dummyData = new DummyData();
         $dummyData->addIncludedResource(["type" => "user", "id" => "1"]);

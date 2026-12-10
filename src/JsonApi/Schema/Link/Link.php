@@ -6,14 +6,9 @@ namespace WoohooLabs\Yin\JsonApi\Schema\Link;
 
 class Link
 {
-    /**
-     * @var string
-     */
-    private $href;
-
-    public function __construct(string $href)
-    {
-        $this->href = $href;
+    public function __construct(
+        private readonly string $href
+    ) {
     }
 
     public function getHref(): string
@@ -23,9 +18,9 @@ class Link
 
     /**
      * @internal
-     * @return string|mixed
+     * @return string|array<string, mixed>
      */
-    public function transform(string $baseUri)
+    public function transform(string $baseUri): string|array
     {
         return $baseUri . $this->href;
     }

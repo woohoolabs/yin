@@ -11,10 +11,7 @@ use WoohooLabs\Yin\JsonApi\Schema\Link\DocumentLinks;
 
 class ErrorDocumentTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getJsonApi(): void
+    public function testGetJsonApi(): void
     {
         $errorDocument = $this->createErrorDocument();
 
@@ -23,10 +20,7 @@ class ErrorDocumentTest extends TestCase
         $this->assertEquals(new JsonApiObject("1.0"), $errorDocument->getJsonApi());
     }
 
-    /**
-     * @test
-     */
-    public function getMeta(): void
+    public function testGetMeta(): void
     {
         $errorDocument = $this->createErrorDocument();
 
@@ -35,10 +29,7 @@ class ErrorDocumentTest extends TestCase
         $this->assertEquals(["abc" => "def"], $errorDocument->getMeta());
     }
 
-    /**
-     * @test
-     */
-    public function getLinks(): void
+    public function testGetLinks(): void
     {
         $errorDocument = $this->createErrorDocument();
 

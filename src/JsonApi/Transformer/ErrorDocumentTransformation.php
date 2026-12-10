@@ -7,12 +7,9 @@ namespace WoohooLabs\Yin\JsonApi\Transformer;
 use WoohooLabs\Yin\JsonApi\Schema\Document\ErrorDocumentInterface;
 
 /**
+ * @extends AbstractDocumentTransformation<ErrorDocumentInterface>
  * @internal
  */
 class ErrorDocumentTransformation extends AbstractDocumentTransformation
 {
-    /**
-     * @var ErrorDocumentInterface
-     */
-    public $document;
 }

@@ -14,50 +14,35 @@ use WoohooLabs\Yin\JsonApi\Schema\ResourceIdentifier;
 
 class ResourceIdentifierTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function fromArrayWithMissingType(): void
+    public function testFromArrayWithMissingType(): void
     {
         $this->expectException(ResourceIdentifierTypeMissing::class);
 
         ResourceIdentifier::fromArray(["id" => "1"], new DefaultExceptionFactory());
     }
 
-    /**
-     * @test
-     */
-    public function fromArrayWithNotStringType(): void
+    public function testFromArrayWithNotStringType(): void
     {
         $this->expectException(ResourceIdentifierTypeInvalid::class);
 
         ResourceIdentifier::fromArray(["type" => 0, "id" => 1], new DefaultExceptionFactory());
     }
 
-    /**
-     * @test
-     */
-    public function fromArrayWithMissingId(): void
+    public function testFromArrayWithMissingId(): void
     {
         $this->expectException(ResourceIdentifierIdMissing::class);
 
         ResourceIdentifier::fromArray(["type" => "user"], new DefaultExceptionFactory());
     }
 
-    /**
-     * @test
-     */
-    public function fromArrayWithNotStringId(): void
+    public function testFromArrayWithNotStringId(): void
     {
         $this->expectException(ResourceIdentifierIdInvalid::class);
 
         ResourceIdentifier::fromArray(["type" => "abc", "id" => 1], new DefaultExceptionFactory());
     }
 
-    /**
-     * @test
-     */
-    public function fromArrayWithZeroTypeAndId(): void
+    public function testFromArrayWithZeroTypeAndId(): void
     {
         $resourceIdentifier = $this->createResourceIdentifier()
             ->setType("0")
@@ -74,10 +59,7 @@ class ResourceIdentifierTest extends TestCase
         $this->assertEquals($resourceIdentifier, $resourceIdentifierFromArray);
     }
 
-    /**
-     * @test
-     */
-    public function fromArray(): void
+    public function testFromArray(): void
     {
         $resourceIdentifier = $this->createResourceIdentifier()
             ->setType("user")
@@ -94,10 +76,7 @@ class ResourceIdentifierTest extends TestCase
         $this->assertEquals($resourceIdentifier, $resourceIdentifierFromArray);
     }
 
-    /**
-     * @test
-     */
-    public function fromArrayWithMeta(): void
+    public function testFromArrayWithMeta(): void
     {
         $resourceIdentifier = $this->createResourceIdentifier()
             ->setType("user")
@@ -116,30 +95,24 @@ class ResourceIdentifierTest extends TestCase
         $this->assertEquals($resourceIdentifier, $resourceIdentifierFromArray);
     }
 
-    /**
-     * @test
-     */
-    public function getType(): void
+    public function testGetType(): void
     {
         $link = $this->createResourceIdentifier()
             ->setType("abc");
 
         $id = $link->getType();
 
-        $this->assertEquals("abc", $id);
+        $this->assertSame("abc", $id);
     }
 
-    /**
-     * @test
-     */
-    public function getId(): void
+    public function testGetId(): void
     {
         $link = $this->createResourceIdentifier()
             ->setId("123");
 
         $id = $link->getId();
 
-        $this->assertEquals("123", $id);
+        $this->assertSame("123", $id);
     }
 
     private function createResourceIdentifier(): ResourceIdentifier

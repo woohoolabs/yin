@@ -10,62 +10,44 @@ use WoohooLabs\Yin\JsonApi\Schema\Link\ResourceLinks;
 
 class ResourceLinksTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function createWithoutBaseUri(): void
+    public function testCreateWithoutBaseUri(): void
     {
         $links = ResourceLinks::createWithoutBaseUri();
 
-        $this->assertEquals("", $links->getBaseUri());
+        $this->assertSame("", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function createWithBaseUri(): void
+    public function testCreateWithBaseUri(): void
     {
         $links = ResourceLinks::createWithBaseUri("https://example.com");
 
-        $this->assertEquals("https://example.com", $links->getBaseUri());
+        $this->assertSame("https://example.com", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function setBaseUri(): void
+    public function testSetBaseUri(): void
     {
         $links = $this->createResourceLinks();
 
         $links->setBaseUri("https://example.com");
 
-        $this->assertEquals("https://example.com", $links->getBaseUri());
+        $this->assertSame("https://example.com", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function transform(): void
+    public function testTransform(): void
     {
         $links = $this->createResourceLinks("", new Link("https://example.com/articles/1"));
 
         $this->assertArrayHasKey("self", $links->transform());
     }
 
-    /**
-     * @test
-     */
-    public function getSelfWhenEmpty(): void
+    public function testGetSelfWhenEmpty(): void
     {
         $links = $this->createResourceLinks();
 
         $this->assertNull($links->getSelf());
     }
 
-    /**
-     * @test
-     */
-    public function getSelfWhenNotEmpty(): void
+    public function testGetSelfWhenNotEmpty(): void
     {
         $self = new Link("https://example.com/api/users");
 
@@ -74,20 +56,14 @@ class ResourceLinksTest extends TestCase
         $this->assertEquals($self, $links->getSelf());
     }
 
-    /**
-     * @test
-     */
-    public function getLinkWhenEmpty(): void
+    public function testGetLinkWhenEmpty(): void
     {
         $links = $this->createResourceLinks();
 
         $this->assertNull($links->getLink("self"));
     }
 
-    /**
-     * @test
-     */
-    public function getLinkWhenNotEmpty(): void
+    public function testGetLinkWhenNotEmpty(): void
     {
         $self = new Link("https://example.com/api/users");
 

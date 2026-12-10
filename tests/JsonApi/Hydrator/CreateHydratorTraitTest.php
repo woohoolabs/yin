@@ -19,10 +19,7 @@ use function json_encode;
 
 class CreateHydratorTraitTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function hydrateWhenBodyEmpty(): void
+    public function testHydrateWhenBodyEmpty(): void
     {
         $body = [];
 
@@ -32,10 +29,7 @@ class CreateHydratorTraitTest extends TestCase
         $hydrator->hydrateForCreate($this->createRequest($body), new DefaultExceptionFactory(), []);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateWhenGeneratingId(): void
+    public function testHydrateWhenGeneratingId(): void
     {
         $type = "user";
         $id = "1";
@@ -50,10 +44,7 @@ class CreateHydratorTraitTest extends TestCase
         $this->assertEquals(["id" => $id], $domainObject);
     }
 
-    /**
-     * @test
-     */
-    public function testHydrateWhenBodyDataIdNotSupported(): void
+    public function testTestHydrateWhenBodyDataIdNotSupported(): void
     {
         $type = "user";
         $id = "1";
@@ -70,10 +61,7 @@ class CreateHydratorTraitTest extends TestCase
         $hydrator->hydrateForCreate($this->createRequest($body), new DefaultExceptionFactory(), []);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateBodyDataId(): void
+    public function testHydrateBodyDataId(): void
     {
         $type = "user";
         $id = "1";
@@ -89,10 +77,7 @@ class CreateHydratorTraitTest extends TestCase
         $this->assertEquals(["id" => $id], $domainObject);
     }
 
-    /**
-     * @test
-     */
-    public function validateRequest(): void
+    public function testValidateRequest(): void
     {
         $type = "user";
         $id = "1";
@@ -110,6 +95,9 @@ class CreateHydratorTraitTest extends TestCase
         $hydrator->hydrateForCreate($this->createRequest($body), new DefaultExceptionFactory(), []);
     }
 
+    /**
+     * @param array<string, mixed> $body
+     */
     private function createRequest(array $body): JsonApiRequest
     {
         $data = json_encode($body);

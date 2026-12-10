@@ -23,6 +23,9 @@ class StubUpdateHydrator
         $this->validationException = $validationException;
     }
 
+    /**
+     * @param array<array-key, mixed> $data
+     */
     protected function validateType(array $data, ExceptionFactoryInterface $exceptionFactory): void
     {
     }
@@ -47,6 +50,7 @@ class StubUpdateHydrator
 
     /**
      * @param mixed $domainObject
+     * @param array<array-key, mixed> $data
      * @return mixed
      */
     protected function hydrateAttributes($domainObject, array $data)
@@ -56,6 +60,7 @@ class StubUpdateHydrator
 
     /**
      * @param mixed $domainObject
+     * @param array<array-key, mixed> $data
      * @return mixed
      */
     protected function hydrateRelationships($domainObject, array $data, ExceptionFactoryInterface $exceptionFactory)
@@ -73,6 +78,8 @@ class StubUpdateHydrator
 
     /**
      * @param mixed $domainObject
+     * @param array<array-key, mixed>|null $data
+     * @param array<array-key, mixed>|null $relationshipData
      * @return mixed
      */
     protected function doHydrateRelationship(

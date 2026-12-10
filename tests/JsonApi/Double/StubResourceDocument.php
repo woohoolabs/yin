@@ -21,7 +21,7 @@ class StubResourceDocument extends AbstractResourceDocument
     protected $jsonApi;
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     protected $meta;
 
@@ -36,10 +36,14 @@ class StubResourceDocument extends AbstractResourceDocument
     protected $data;
 
     /**
-     * @var array
+     * @var array<string, mixed>
      */
     protected $relationshipResponseContent;
 
+    /**
+     * @param array<mixed> $meta
+     * @param array<string, mixed> $relationshipResponseContent
+     */
     public function __construct(
         ?JsonApiObject $jsonApi = null,
         array $meta = [],
@@ -105,6 +109,9 @@ class StubResourceDocument extends AbstractResourceDocument
         return $this->exceptionFactory;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getAdditionalMeta(): array
     {
         return $this->additionalMeta;

@@ -9,43 +9,31 @@ use WoohooLabs\Yin\JsonApi\Request\Pagination\CursorBasedPagination;
 
 class CursorBasedPaginationTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function fromPaginationQueryParams(): void
+    public function testFromPaginationQueryParams(): void
     {
         $pagination = CursorBasedPagination::fromPaginationQueryParams(["cursor" => "abc", "size" => "10"]);
 
         $this->assertEquals("abc", $pagination->getCursor());
-        $this->assertEquals(10, $pagination->getSize());
+        $this->assertSame(10, $pagination->getSize());
     }
 
-    /**
-     * @test
-     */
-    public function fromMissingPaginationQueryParams(): void
+    public function testFromMissingPaginationQueryParams(): void
     {
         $pagination = CursorBasedPagination::fromPaginationQueryParams([], "abc", 10);
 
         $this->assertEquals("abc", $pagination->getCursor());
-        $this->assertEquals(10, $pagination->getSize());
+        $this->assertSame(10, $pagination->getSize());
     }
 
-    /**
-     * @test
-     */
-    public function fromEmptyPaginationQueryParams(): void
+    public function testFromEmptyPaginationQueryParams(): void
     {
         $pagination = CursorBasedPagination::fromPaginationQueryParams(["cursor" => "", "size" => ""], "abc", 10);
 
         $this->assertEquals("", $pagination->getCursor());
-        $this->assertEquals(10, $pagination->getSize());
+        $this->assertSame(10, $pagination->getSize());
     }
 
-    /**
-     * @test
-     */
-    public function getCursor(): void
+    public function testGetCursor(): void
     {
         $pagination = $this->createPagination("abc", 10);
 
@@ -53,17 +41,14 @@ class CursorBasedPaginationTest extends TestCase
         $size = $pagination->getSize();
 
         $this->assertEquals("abc", $cursor);
-        $this->assertEquals(10, $size);
+        $this->assertSame(10, $size);
     }
 
-    /**
-     * @test
-     */
-    public function getPaginationQueryString(): void
+    public function testGetPaginationQueryString(): void
     {
         $queryString = CursorBasedPagination::getPaginationQueryString("abc", 10);
 
-        $this->assertEquals("page%5Bcursor%5D=abc&page%5Bsize%5D=10", $queryString);
+        $this->assertSame("page%5Bcursor%5D=abc&page%5Bsize%5D=10", $queryString);
     }
 
     private function createPagination(string $cursor, int $page = 0): CursorBasedPagination

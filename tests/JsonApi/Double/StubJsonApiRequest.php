@@ -12,11 +12,17 @@ use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 
 class StubJsonApiRequest extends JsonApiRequest
 {
+    /**
+     * @param array<string, mixed> $queryParams
+     */
     public static function create(array $queryParams = []): StubJsonApiRequest
     {
         return new StubJsonApiRequest($queryParams);
     }
 
+    /**
+     * @param array<string, mixed> $queryParams
+     */
     public function __construct(array $queryParams = [])
     {
         $streamFactory = new StreamFactory();

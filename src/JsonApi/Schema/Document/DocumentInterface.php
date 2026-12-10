@@ -22,6 +22,7 @@ interface DocumentInterface
      *
      * The method returns an array of non-standard meta information about the document. If
      * this array is empty, the member won't appear in the response.
+     * @return array<mixed>
      */
     public function getMeta(): array;
 

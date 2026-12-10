@@ -32,6 +32,7 @@ interface ResourceInterface
      * The method returns an array of non-standard meta information about the resource. If
      * this array is empty, the member won't appear in the response.
      * @param mixed $object
+     * @return array<mixed>
      */
     public function getMeta($object): array;
 

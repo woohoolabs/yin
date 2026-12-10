@@ -11,10 +11,7 @@ use WoohooLabs\Yin\TransformerTrait;
 
 class TransformerTraitTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function transformToDecimal(): void
+    public function testTransformToDecimal(): void
     {
         $transformerTrait = $this->createTransformerTrait();
 
@@ -25,10 +22,7 @@ class TransformerTraitTest extends TestCase
         $this->assertEquals(999.36, $transformerTrait->toDecimal("999.35621", 2));
     }
 
-    /**
-     * @test
-     */
-    public function transformToIso8601Date(): void
+    public function testTransformToIso8601Date(): void
     {
         $transformerTrait = $this->createTransformerTrait();
 
@@ -38,10 +32,7 @@ class TransformerTraitTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToIso8601DateWithTimeZone(): void
+    public function testTransformToIso8601DateWithTimeZone(): void
     {
         $transformerTrait = $this->createTransformerTrait();
 
@@ -54,10 +45,7 @@ class TransformerTraitTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToIso8601Time(): void
+    public function testTransformToIso8601Time(): void
     {
         $transformerTrait = $this->createTransformerTrait();
 
@@ -67,10 +55,7 @@ class TransformerTraitTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToIso8601TimeWithTimeZone(): void
+    public function testTransformToIso8601TimeWithTimeZone(): void
     {
         $transformerTrait = $this->createTransformerTrait();
 
@@ -83,10 +68,7 @@ class TransformerTraitTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformFromSqlToIso8601Time(): void
+    public function testTransformFromSqlToIso8601Time(): void
     {
         $transformerTrait = $this->createTransformerTrait();
 
@@ -96,10 +78,7 @@ class TransformerTraitTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformFromSqlToUtcIso8601Time(): void
+    public function testTransformFromSqlToUtcIso8601Time(): void
     {
         $transformerTrait = $this->createTransformerTrait();
 
@@ -114,7 +93,9 @@ class TransformerTraitTest extends TestCase
      */
     private function createTransformerTrait()
     {
-        return $this->getObjectForTrait(TransformerTrait::class);
+        return new class {
+            use TransformerTrait;
+        };
     }
 
     private function createDateTime(string $string, string $timeZone = "UTC"): DateTimeImmutable

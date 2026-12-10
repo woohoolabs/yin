@@ -18,10 +18,7 @@ use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 
 class PaginationFactoryTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function createFixedPageBasedPagination(): void
+    public function testCreateFixedPageBasedPagination(): void
     {
         $paginationFactory = $this->createPaginationFactoryFromRequestQueryParams(
             [
@@ -34,10 +31,7 @@ class PaginationFactoryTest extends TestCase
         $this->assertEquals(new FixedPageBasedPagination(1), $pagination);
     }
 
-    /**
-     * @test
-     */
-    public function createPageBasedPagination(): void
+    public function testCreatePageBasedPagination(): void
     {
         $paginationFactory = $this->createPaginationFactoryFromRequestQueryParams(
             [
@@ -50,10 +44,7 @@ class PaginationFactoryTest extends TestCase
         $this->assertEquals(new PageBasedPagination(1, 10), $pagination);
     }
 
-    /**
-     * @test
-     */
-    public function createOffsetBasedPagination(): void
+    public function testCreateOffsetBasedPagination(): void
     {
         $paginationFactory = $this->createPaginationFactoryFromRequestQueryParams(
             [
@@ -66,10 +57,7 @@ class PaginationFactoryTest extends TestCase
         $this->assertEquals(new OffsetBasedPagination(1, 10), $pagination);
     }
 
-    /**
-     * @test
-     */
-    public function createCursorBasedPagination(): void
+    public function testCreateCursorBasedPagination(): void
     {
         $paginationFactory = $this->createPaginationFactoryFromRequestQueryParams(
             [
@@ -82,10 +70,7 @@ class PaginationFactoryTest extends TestCase
         $this->assertEquals(new CursorBasedPagination("abc", 10), $pagination);
     }
 
-    /**
-     * @test
-     */
-    public function createFixedCursorBasedPagination(): void
+    public function testCreateFixedCursorBasedPagination(): void
     {
         $paginationFactory = $this->createPaginationFactoryFromRequestQueryParams(
             [
@@ -98,11 +83,17 @@ class PaginationFactoryTest extends TestCase
         $this->assertEquals(new FixedCursorBasedPagination("abc"), $pagination);
     }
 
+    /**
+     * @param array<string, mixed> $queryParams
+     */
     private function createPaginationFactoryFromRequestQueryParams(array $queryParams): PaginationFactory
     {
         return new PaginationFactory($this->createRequestWithQueryParams($queryParams));
     }
 
+    /**
+     * @param array<string, mixed> $queryParams
+     */
     private function createRequestWithQueryParams(array $queryParams): JsonApiRequest
     {
         $psrRequest = new ServerRequest();

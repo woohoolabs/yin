@@ -21,82 +21,61 @@ use function implode;
 
 class JsonApiRequestTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function validateJsonApiContentTypeHeader(): void
+    public function testValidateJsonApiContentTypeHeader(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithHeader("content-type", "application/vnd.api+json");
 
         $request->validateContentTypeHeader();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateJsonApiContentTypeHeaderWithSemicolon(): void
+    public function testValidateJsonApiContentTypeHeaderWithSemicolon(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithHeader("content-type", "application/vnd.api+json;");
 
         $request->validateContentTypeHeader();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateEmptyContentTypeHeader(): void
+    public function testValidateEmptyContentTypeHeader(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithHeader("content-type", "");
 
         $request->validateContentTypeHeader();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateHtmlContentTypeHeader(): void
+    public function testValidateHtmlContentTypeHeader(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithHeader("content-type", "text/html; charset=utf-8");
 
         $request->validateContentTypeHeader();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateMultipleMediaTypeContentTypeHeader(): void
+    public function testValidateMultipleMediaTypeContentTypeHeader(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithHeader("content-type", "application/vnd.api+json, text/*;q=0.3, text/html;q=0.7");
 
         $request->validateContentTypeHeader();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateCaseInsensitiveContentTypeHeader(): void
+    public function testValidateCaseInsensitiveContentTypeHeader(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithHeader("content-type", "Application/vnd.Api+JSON, text/*;q=0.3, text/html;Q=0.7");
 
         $request->validateContentTypeHeader();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateInvalidContentTypeHeaderWithExtMediaType(): void
+    public function testValidateInvalidContentTypeHeaderWithExtMediaType(): void
     {
         $request = $this->createRequestWithHeader("content-type", 'application/vnd.api+json; ext="ext1,ext2"');
 
@@ -105,10 +84,7 @@ class JsonApiRequestTest extends TestCase
         $request->validateContentTypeHeader();
     }
 
-    /**
-     * @test
-     */
-    public function validateInvalidContentTypeHeaderWithWhitespaceBeforeParameter(): void
+    public function testValidateInvalidContentTypeHeaderWithWhitespaceBeforeParameter(): void
     {
         $request = $this->createRequestWithHeader("content-type", 'application/vnd.api+json ; ext="ext1,ext2"');
 
@@ -117,25 +93,19 @@ class JsonApiRequestTest extends TestCase
         $request->validateContentTypeHeader();
     }
 
-    /**
-     * @test
-     */
-    public function validateContentTypeHeaderWithJsonApiProfileMediaTypeParameter(): void
+    public function testValidateContentTypeHeaderWithJsonApiProfileMediaTypeParameter(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithHeader(
             "content-type",
             "application/vnd.api+json;profile=https://example.com/profiles/last-modified"
         );
 
         $request->validateContentTypeHeader();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateContentTypeHeaderWithInvalidMediaTypeParameter(): void
+    public function testValidateContentTypeHeaderWithInvalidMediaTypeParameter(): void
     {
         $request = $this->createRequestWithHeader("content-type", "application/vnd.api+json; Charset=utf-8");
 
@@ -144,37 +114,28 @@ class JsonApiRequestTest extends TestCase
         $request->validateContentTypeHeader();
     }
 
-    /**
-     * @test
-     */
-    public function validateAcceptHeaderWithJsonApiMediaType(): void
+    public function testValidateAcceptHeaderWithJsonApiMediaType(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithHeader("accept", "application/vnd.api+json");
 
         $request->validateAcceptHeader();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateAcceptHeaderWithJsonApiProfileMediaTypeParameter(): void
+    public function testValidateAcceptHeaderWithJsonApiProfileMediaTypeParameter(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithHeader(
             "content-type",
             "application/vnd.api+json; Profile = https://example.com/profiles/last-modified"
         );
 
         $request->validateContentTypeHeader();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateAcceptHeaderWithInvalidMediaTypeParameters(): void
+    public function testValidateAcceptHeaderWithInvalidMediaTypeParameters(): void
     {
         $request = $this->createRequestWithHeader("accept", 'application/vnd.api+json; ext="ext1,ext2"; charset=utf-8; lang=en');
 
@@ -183,23 +144,19 @@ class JsonApiRequestTest extends TestCase
         $request->validateAcceptHeader();
     }
 
-    /**
-     * @test
-     */
-    public function validateEmptyQueryParams(): void
+    public function testValidateEmptyQueryParams(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithQueryParams([]);
 
         $request->validateQueryParams();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateBasicQueryParams(): void
+    public function testValidateBasicQueryParams(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithQueryParams(
             [
                 "fields" => ["user" => "name, address"],
@@ -212,14 +169,9 @@ class JsonApiRequestTest extends TestCase
         );
 
         $request->validateQueryParams();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateInvalidQueryParams(): void
+    public function testValidateInvalidQueryParams(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -233,23 +185,19 @@ class JsonApiRequestTest extends TestCase
         $request->validateQueryParams();
     }
 
-    /**
-     * @test
-     */
-    public function validateTopLevelMembersWithoutBody(): void
+    public function testValidateTopLevelMembersWithoutBody(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequest();
 
         $request->validateTopLevelMembers();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateTopLevelMembersWhenEmpty(): void
+    public function testValidateTopLevelMembersWhenEmpty(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithJsonBody(
             []
         );
@@ -258,14 +206,9 @@ class JsonApiRequestTest extends TestCase
         // $this->expectException(RequiredTopLevelMembersMissing::class);
 
         $request->validateTopLevelMembers();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateTopLevelMembersWhenDataAndErrors(): void
+    public function testValidateTopLevelMembersWhenDataAndErrors(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -279,10 +222,7 @@ class JsonApiRequestTest extends TestCase
         $request->validateTopLevelMembers();
     }
 
-    /**
-     * @test
-     */
-    public function validateTopLevelMembersWhenIncludedWithoutData(): void
+    public function testValidateTopLevelMembersWhenIncludedWithoutData(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -296,11 +236,10 @@ class JsonApiRequestTest extends TestCase
         $request->validateTopLevelMembers();
     }
 
-    /**
-     * @test
-     */
-    public function validateTopLevelMembersWhenData(): void
+    public function testValidateTopLevelMembersWhenData(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithJsonBody(
             [
                 "data" => [],
@@ -308,15 +247,12 @@ class JsonApiRequestTest extends TestCase
         );
 
         $request->validateTopLevelMembers();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateTopLevelMembersWhenDataAndIncluded(): void
+    public function testValidateTopLevelMembersWhenDataAndIncluded(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithJsonBody(
             [
                 "data" => [],
@@ -325,15 +261,12 @@ class JsonApiRequestTest extends TestCase
         );
 
         $request->validateTopLevelMembers();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateTopLevelMembersWhenErrors(): void
+    public function testValidateTopLevelMembersWhenErrors(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequestWithJsonBody(
             [
                 "errors" => [],
@@ -341,14 +274,9 @@ class JsonApiRequestTest extends TestCase
         );
 
         $request->validateTopLevelMembers();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function getIncludedFieldsWhenEmpty(): void
+    public function testGetIncludedFieldsWhenEmpty(): void
     {
         $request = $this->createRequestWithQueryParams([]);
 
@@ -357,10 +285,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals([], $includedFields);
     }
 
-    /**
-     * @test
-     */
-    public function getIncludedFieldsForResource(): void
+    public function testGetIncludedFieldsForResource(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -375,10 +300,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals(["title", "pages"], $includedFields);
     }
 
-    /**
-     * @test
-     */
-    public function getIncludedFieldsForUnspecifiedResource(): void
+    public function testGetIncludedFieldsForUnspecifiedResource(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -393,10 +315,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals([], $includedFields);
     }
 
-    /**
-     * @test
-     */
-    public function getIncludedFieldWhenMalformed(): void
+    public function testGetIncludedFieldWhenMalformed(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -409,10 +328,7 @@ class JsonApiRequestTest extends TestCase
         $request->getIncludedFields("");
     }
 
-    /**
-     * @test
-     */
-    public function getIncludedFieldWhenFieldMalformed(): void
+    public function testGetIncludedFieldWhenFieldMalformed(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -427,10 +343,7 @@ class JsonApiRequestTest extends TestCase
         $request->getIncludedFields("");
     }
 
-    /**
-     * @test
-     */
-    public function isIncludedFieldWhenAllFieldsRequested(): void
+    public function testIsIncludedFieldWhenAllFieldsRequested(): void
     {
         $request = $this->createRequestWithQueryParams(["fields" => []]);
         $this->assertTrue($request->isIncludedField("book", "title"));
@@ -439,10 +352,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertTrue($request->isIncludedField("book", "title"));
     }
 
-    /**
-     * @test
-     */
-    public function isIncludedFieldWhenNoFieldRequested(): void
+    public function testIsIncludedFieldWhenNoFieldRequested(): void
     {
         $request = $this->createRequestWithQueryParams(["fields" => ["book1" => ""]]);
 
@@ -451,10 +361,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertFalse($isIncludedField);
     }
 
-    /**
-     * @test
-     */
-    public function isIncludedFieldWhenGivenFieldIsSpecified(): void
+    public function testIsIncludedFieldWhenGivenFieldIsSpecified(): void
     {
         $request = $this->createRequestWithQueryParams(["fields" => ["book" => "title,pages"]]);
 
@@ -463,10 +370,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertTrue($isIncludedField);
     }
 
-    /**
-     * @test
-     */
-    public function hasIncludedRelationshipsWhenTrue(): void
+    public function testHasIncludedRelationshipsWhenTrue(): void
     {
         $request = $this->createRequestWithQueryParams(["include" => "authors"]);
 
@@ -475,10 +379,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertTrue($hasIncludedRelationships);
     }
 
-    /**
-     * @test
-     */
-    public function hasIncludedRelationshipsWhenFalse(): void
+    public function testHasIncludedRelationshipsWhenFalse(): void
     {
         $queryParams = ["include" => ""];
 
@@ -491,10 +392,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertFalse($request->hasIncludedRelationships());
     }
 
-    /**
-     * @test
-     */
-    public function getIncludedEmptyRelationshipsWhenEmpty(): void
+    public function testGetIncludedEmptyRelationshipsWhenEmpty(): void
     {
         $baseRelationshipPath = "book";
         $includedRelationships = [];
@@ -503,18 +401,13 @@ class JsonApiRequestTest extends TestCase
         $request = $this->createRequestWithQueryParams($queryParams);
         $this->assertEquals($includedRelationships, $request->getIncludedRelationships($baseRelationshipPath));
 
-        $baseRelationshipPath = "book";
-        $includedRelationships = [];
         $queryParams = [];
 
         $request = $this->createRequestWithQueryParams($queryParams);
         $this->assertEquals($includedRelationships, $request->getIncludedRelationships($baseRelationshipPath));
     }
 
-    /**
-     * @test
-     */
-    public function getIncludedRelationshipsForPrimaryResource(): void
+    public function testGetIncludedRelationshipsForPrimaryResource(): void
     {
         $baseRelationshipPath = "";
         $includedRelationships = ["authors"];
@@ -524,10 +417,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals($includedRelationships, $request->getIncludedRelationships($baseRelationshipPath));
     }
 
-    /**
-     * @test
-     */
-    public function getIncludedRelationshipsForEmbeddedResource(): void
+    public function testGetIncludedRelationshipsForEmbeddedResource(): void
     {
         $baseRelationshipPath = "book";
         $includedRelationships = ["authors"];
@@ -537,10 +427,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals($includedRelationships, $request->getIncludedRelationships($baseRelationshipPath));
     }
 
-    /**
-     * @test
-     */
-    public function getIncludedRelationshipsForMultipleEmbeddedResource(): void
+    public function testGetIncludedRelationshipsForMultipleEmbeddedResource(): void
     {
         $baseRelationshipPath = "book.authors";
         $includedRelationships = ["contacts", "address"];
@@ -550,10 +437,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals($includedRelationships, $request->getIncludedRelationships($baseRelationshipPath));
     }
 
-    /**
-     * @test
-     */
-    public function getIncludedRelationshipsWhenMalformed(): void
+    public function testGetIncludedRelationshipsWhenMalformed(): void
     {
         $this->expectException(QueryParamMalformed::class);
 
@@ -563,10 +447,7 @@ class JsonApiRequestTest extends TestCase
         $request->getIncludedRelationships("");
     }
 
-    /**
-     * @test
-     */
-    public function isIncludedRelationshipForPrimaryResourceWhenEmpty(): void
+    public function testIsIncludedRelationshipForPrimaryResourceWhenEmpty(): void
     {
         $baseRelationshipPath = "";
         $requiredRelationship = "authors";
@@ -579,10 +460,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function isIncludedRelationshipForPrimaryResourceWhenEmptyWithDefault(): void
+    public function testIsIncludedRelationshipForPrimaryResourceWhenEmptyWithDefault(): void
     {
         $baseRelationshipPath = "";
         $requiredRelationship = "authors";
@@ -595,10 +473,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function isIncludedRelationshipForPrimaryResourceWithDefault(): void
+    public function testIsIncludedRelationshipForPrimaryResourceWithDefault(): void
     {
         $baseRelationshipPath = "";
         $requiredRelationship = "authors";
@@ -611,10 +486,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function isIncludedRelationshipForEmbeddedResource(): void
+    public function testIsIncludedRelationshipForEmbeddedResource(): void
     {
         $baseRelationshipPath = "authors";
         $requiredRelationship = "contacts";
@@ -627,10 +499,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function isIncludedRelationshipForEmbeddedResourceWhenDefaulted(): void
+    public function testIsIncludedRelationshipForEmbeddedResourceWhenDefaulted(): void
     {
         $baseRelationshipPath = "authors";
         $requiredRelationship = "contacts";
@@ -643,10 +512,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getSortingWhenEmpty(): void
+    public function testGetSortingWhenEmpty(): void
     {
         $sorting = [];
         $queryParams = ["sort" => ""];
@@ -655,10 +521,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals($sorting, $request->getSorting());
     }
 
-    /**
-     * @test
-     */
-    public function getSortingWhenNotEmpty(): void
+    public function testGetSortingWhenNotEmpty(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -671,10 +534,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals(["name", "age", "sex"], $sorting);
     }
 
-    /**
-     * @test
-     */
-    public function getSortingWhenMalformed(): void
+    public function testGetSortingWhenMalformed(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -687,10 +547,7 @@ class JsonApiRequestTest extends TestCase
         $request->getSorting();
     }
 
-    /**
-     * @test
-     */
-    public function getPaginationWhenEmpty(): void
+    public function testGetPaginationWhenEmpty(): void
     {
         $pagination = [];
         $queryParams = ["page" => []];
@@ -699,10 +556,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals($pagination, $request->getPagination());
     }
 
-    /**
-     * @test
-     */
-    public function getPaginationWhenNotEmpty(): void
+    public function testGetPaginationWhenNotEmpty(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -715,10 +569,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals(["number" => "1", "size" => "10"], $pagination);
     }
 
-    /**
-     * @test
-     */
-    public function getPaginationWhenMalformed(): void
+    public function testGetPaginationWhenMalformed(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -731,10 +582,7 @@ class JsonApiRequestTest extends TestCase
         $request->getPagination();
     }
 
-    /**
-     * @test
-     */
-    public function getFilteringWhenEmpty(): void
+    public function testGetFilteringWhenEmpty(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -744,13 +592,10 @@ class JsonApiRequestTest extends TestCase
 
         $filtering = $request->getFiltering();
 
-        $this->assertEmpty($filtering);
+        $this->assertSame([], $filtering);
     }
 
-    /**
-     * @test
-     */
-    public function getFilteringWhenNotEmpty(): void
+    public function testGetFilteringWhenNotEmpty(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -763,10 +608,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals(["name" => "John"], $filtering);
     }
 
-    /**
-     * @test
-     */
-    public function getFilteringWhenMalformed(): void
+    public function testGetFilteringWhenMalformed(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -779,10 +621,7 @@ class JsonApiRequestTest extends TestCase
         $request->getFiltering();
     }
 
-    /**
-     * @test
-     */
-    public function getFilteringParam(): void
+    public function testGetFilteringParam(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -795,10 +634,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals("John", $filteringParam);
     }
 
-    /**
-     * @test
-     */
-    public function getDefaultFilteringParamWhenNotFound(): void
+    public function testGetDefaultFilteringParamWhenNotFound(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -811,22 +647,45 @@ class JsonApiRequestTest extends TestCase
         $this->assertFalse($filteringParam);
     }
 
-    /**
-     * @test
-     */
-    public function getAppliedProfilesWhenEmpty(): void
+    public function testReplacingQueryParamsInvalidatesRemovedProfilesOnTheClone(): void
+    {
+        $request = $this->createRequestWithQueryParams(["profile" => "https://example.com/p"]);
+        $this->assertSame(["https://example.com/p"], $request->getRequiredProfiles());
+
+        $replacement = $request->withQueryParams([0 => "value"]);
+
+        $this->assertSame([0 => "value"], $replacement->getQueryParams());
+        $this->assertSame([], $replacement->getRequiredProfiles());
+        $this->assertSame(["https://example.com/p"], $request->getRequiredProfiles());
+    }
+
+    public function testProfileListsPreserveTheParsedTokensAsStrings(): void
+    {
+        $profiles = "https://example.com/profiles/42 42 007 42";
+        $expected = ["https://example.com/profiles/42", "42", "007"];
+        $mediaType = 'application/vnd.api+json;profile="' . $profiles . '"';
+        $request = $this->createRequestWithQueryParams(["profile" => $profiles])
+            ->withHeader("Accept", $mediaType)
+            ->withHeader("Content-Type", $mediaType);
+
+        $this->assertSame($expected, $request->getRequestedProfiles());
+        $this->assertSame($expected, $request->getAppliedProfiles());
+        $this->assertSame($expected, $request->getRequiredProfiles());
+        $this->assertTrue($request->isProfileRequested("42"));
+        $this->assertTrue($request->isProfileApplied("007"));
+        $this->assertFalse($request->isProfileRequired("7"));
+    }
+
+    public function testGetAppliedProfilesWhenEmpty(): void
     {
         $request = $this->createRequestWithHeader("content-type", "application/vnd.api+json");
 
         $profiles = $request->getAppliedProfiles();
 
-        $this->assertEmpty($profiles);
+        $this->assertSame([], $profiles);
     }
 
-    /**
-     * @test
-     */
-    public function getAppliedProfilesWhenOneProfile(): void
+    public function testGetAppliedProfilesWhenOneProfile(): void
     {
         $request = $this->createRequestWithHeader(
             "content-type",
@@ -843,10 +702,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getAppliedProfilesWhenTwoProfiles(): void
+    public function testGetAppliedProfilesWhenTwoProfiles(): void
     {
         $request = $this->createRequestWithHeader(
             "content-type",
@@ -864,10 +720,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getAppliedProfilesWhenMultipleJsonApiContentTypes(): void
+    public function testGetAppliedProfilesWhenMultipleJsonApiContentTypes(): void
     {
         $request = $this->createRequestWithHeader(
             "content-type",
@@ -886,10 +739,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function isProfileAppliedWhenTrue(): void
+    public function testIsProfileAppliedWhenTrue(): void
     {
         $request = $this->createRequestWithHeader(
             "content-type",
@@ -901,10 +751,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertTrue($isProfileApplied);
     }
 
-    /**
-     * @test
-     */
-    public function isProfileAppliedWhenFalse(): void
+    public function testIsProfileAppliedWhenFalse(): void
     {
         $request = $this->createRequestWithHeader(
             "content-type",
@@ -916,22 +763,16 @@ class JsonApiRequestTest extends TestCase
         $this->assertFalse($isProfileApplied);
     }
 
-    /**
-     * @test
-     */
-    public function getRequestedProfilesWhenEmpty(): void
+    public function testGetRequestedProfilesWhenEmpty(): void
     {
         $request = $this->createRequestWithHeader("accept", "application/vnd.api+json");
 
         $profiles = $request->getRequestedProfiles();
 
-        $this->assertEmpty($profiles);
+        $this->assertSame([], $profiles);
     }
 
-    /**
-     * @test
-     */
-    public function getRequestedProfilesWhenTwoProfiles(): void
+    public function testGetRequestedProfilesWhenTwoProfiles(): void
     {
         $request = $this->createRequestWithHeader(
             "accept",
@@ -949,10 +790,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function isProfileRequestedWhenTrue(): void
+    public function testIsProfileRequestedWhenTrue(): void
     {
         $request = $this->createRequestWithHeader(
             "accept",
@@ -964,10 +802,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertTrue($isProfileRequested);
     }
 
-    /**
-     * @test
-     */
-    public function isProfileRequestedWhenFalse(): void
+    public function testIsProfileRequestedWhenFalse(): void
     {
         $request = $this->createRequestWithHeader(
             "accept",
@@ -979,10 +814,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertFalse($isProfileRequested);
     }
 
-    /**
-     * @test
-     */
-    public function getRequiredProfilesWhenMalformed(): void
+    public function testGetRequiredProfilesWhenMalformed(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -995,10 +827,7 @@ class JsonApiRequestTest extends TestCase
         $request->getRequiredProfiles();
     }
 
-    /**
-     * @test
-     */
-    public function getRequiredProfilesWhenEmpty(): void
+    public function testGetRequiredProfilesWhenEmpty(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -1008,13 +837,10 @@ class JsonApiRequestTest extends TestCase
 
         $profiles = $request->getRequiredProfiles();
 
-        $this->assertEmpty($profiles);
+        $this->assertSame([], $profiles);
     }
 
-    /**
-     * @test
-     */
-    public function getRequiredProfilesWhenTwoProfiles(): void
+    public function testGetRequiredProfilesWhenTwoProfiles(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -1033,10 +859,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function isProfileRequiredWhenTrue(): void
+    public function testIsProfileRequiredWhenTrue(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -1049,10 +872,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertTrue($isProfileRequired);
     }
 
-    /**
-     * @test
-     */
-    public function isProfileRequiredWhenFalse(): void
+    public function testIsProfileRequiredWhenFalse(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -1065,10 +885,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertFalse($isProfileRequired);
     }
 
-    /**
-     * @test
-     */
-    public function withHeaderInvalidatesParsedJsonApiHeaders(): void
+    public function testWithHeaderInvalidatesParsedJsonApiHeaders(): void
     {
         $request = $this->createRequest()
             ->withHeader(
@@ -1097,10 +914,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals(["https://example.com/profiles/created"], $request->getRequestedProfiles());
     }
 
-    /**
-     * @test
-     */
-    public function getResourceWhenEmpty(): void
+    public function testGetResourceWhenEmpty(): void
     {
         $request = $this->createRequestWithJsonBody([]);
 
@@ -1109,10 +923,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertNull($resource);
     }
 
-    /**
-     * @test
-     */
-    public function getResource(): void
+    public function testGetResource(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1125,10 +936,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals([], $resource);
     }
 
-    /**
-     * @test
-     */
-    public function getResourceTypeWhenEmpty(): void
+    public function testGetResourceTypeWhenEmpty(): void
     {
         $request = $this->createRequestWithJsonBody([]);
 
@@ -1137,10 +945,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertNull($type);
     }
 
-    /**
-     * @test
-     */
-    public function getResourceType(): void
+    public function testGetResourceType(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1155,10 +960,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals("user", $type);
     }
 
-    /**
-     * @test
-     */
-    public function getResourceIdWhenEmpty(): void
+    public function testGetResourceIdWhenEmpty(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1171,10 +973,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertNull($id);
     }
 
-    /**
-     * @test
-     */
-    public function getResourceId(): void
+    public function testGetResourceId(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1189,10 +988,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals("1", $id);
     }
 
-    /**
-     * @test
-     */
-    public function getResourceAttributes(): void
+    public function testGetResourceAttributes(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1216,10 +1012,7 @@ class JsonApiRequestTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getResourceAttribute(): void
+    public function testGetResourceAttribute(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1238,10 +1031,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals("Hot dog", $name);
     }
 
-    /**
-     * @test
-     */
-    public function hasToOneRelationshipWhenTrue(): void
+    public function testHasToOneRelationshipWhenTrue(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1262,10 +1052,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertTrue($hasToOneRelationship);
     }
 
-    /**
-     * @test
-     */
-    public function hasToOneRelationshipWhenFalse(): void
+    public function testHasToOneRelationshipWhenFalse(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1282,10 +1069,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertFalse($hasToOneRelationship);
     }
 
-    /**
-     * @test
-     */
-    public function getToOneRelationship(): void
+    public function testGetToOneRelationship(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1305,14 +1089,11 @@ class JsonApiRequestTest extends TestCase
         $type = $resourceIdentifier !== null ? $resourceIdentifier->getType() : "";
         $id = $resourceIdentifier !== null ? $resourceIdentifier->getId() : "";
 
-        $this->assertEquals("human", $type);
-        $this->assertEquals("1", $id);
+        $this->assertSame("human", $type);
+        $this->assertSame("1", $id);
     }
 
-    /**
-     * @test
-     */
-    public function getDeletingToOneRelationship(): void
+    public function testGetDeletingToOneRelationship(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1333,10 +1114,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertTrue($isEmpty);
     }
 
-    /**
-     * @test
-     */
-    public function getToOneRelationshiWhenNotExists(): void
+    public function testGetToOneRelationshiWhenNotExists(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1354,10 +1132,7 @@ class JsonApiRequestTest extends TestCase
         $request->getToOneRelationship("owner");
     }
 
-    /**
-     * @test
-     */
-    public function hasToManyRelationshipWhenTrue(): void
+    public function testHasToManyRelationshipWhenTrue(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1381,10 +1156,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertTrue($hasRelationship);
     }
 
-    /**
-     * @test
-     */
-    public function hasToManyRelationshipWhenFalse(): void
+    public function testHasToManyRelationshipWhenFalse(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1402,10 +1174,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertFalse($hasRelationship);
     }
 
-    /**
-     * @test
-     */
-    public function getToManyRelationship(): void
+    public function testGetToManyRelationship(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1426,16 +1195,13 @@ class JsonApiRequestTest extends TestCase
 
         $resourceIdentifiers = $request->getToManyRelationship("friends")->getResourceIdentifiers();
 
-        $this->assertEquals("dog", $resourceIdentifiers[0]->getType());
-        $this->assertEquals("2", $resourceIdentifiers[0]->getId());
-        $this->assertEquals("dog", $resourceIdentifiers[1]->getType());
-        $this->assertEquals("3", $resourceIdentifiers[1]->getId());
+        $this->assertSame("dog", $resourceIdentifiers[0]->getType());
+        $this->assertSame("2", $resourceIdentifiers[0]->getId());
+        $this->assertSame("dog", $resourceIdentifiers[1]->getType());
+        $this->assertSame("3", $resourceIdentifiers[1]->getId());
     }
 
-    /**
-     * @test
-     */
-    public function getToManyRelationshipWhenNotExists(): void
+    public function testGetToManyRelationshipWhenNotExists(): void
     {
         $request = $this->createRequestWithJsonBody(
             [
@@ -1453,10 +1219,7 @@ class JsonApiRequestTest extends TestCase
         $request->getToManyRelationship("friends");
     }
 
-    /**
-     * @test
-     */
-    public function withQueryParamsInvalidatesParsedJsonApiQueryParams(): void
+    public function testWithQueryParamsInvalidatesParsedJsonApiQueryParams(): void
     {
         $request = $this->createRequestWithQueryParams(
             [
@@ -1500,6 +1263,9 @@ class JsonApiRequestTest extends TestCase
         return new JsonApiRequest(new ServerRequest(), new DefaultExceptionFactory(), new JsonDeserializer());
     }
 
+    /**
+     * @param array<string, mixed> $body
+     */
     private function createRequestWithJsonBody(array $body): JsonApiRequest
     {
         $psrRequest = new ServerRequest();
@@ -1510,11 +1276,14 @@ class JsonApiRequestTest extends TestCase
 
     private function createRequestWithHeader(string $headerName, string $headerValue): JsonApiRequest
     {
-        $psrRequest = new ServerRequest([], [], null, null, "php://temp", [$headerName => $headerValue]);
+        $psrRequest = (new ServerRequest())->withHeader($headerName, $headerValue);
 
         return new JsonApiRequest($psrRequest, new DefaultExceptionFactory(), new JsonDeserializer());
     }
 
+    /**
+     * @param array<string, mixed> $queryParams
+     */
     private function createRequestWithQueryParams(array $queryParams): JsonApiRequest
     {
         $psrRequest = new ServerRequest();

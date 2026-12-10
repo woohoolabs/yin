@@ -14,24 +14,18 @@ use WoohooLabs\Yin\JsonApi\Serializer\JsonSerializer;
 
 class ResponseValidatorTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function validateJsonBodySuccessfully(): void
+    public function testValidateJsonBodySuccessfully(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $response = new Response();
         $response->getBody()->write('{"data": {"type":"abc", "id":"cde"}}');
         $validator = new ResponseValidator(new JsonSerializer(), new DefaultExceptionFactory());
 
         $validator->validateJsonBody($response);
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateJsonBodyUnsuccessfully(): void
+    public function testValidateJsonBodyUnsuccessfully(): void
     {
         $response = new Response();
         $response->getBody()->write('{"type');
@@ -42,10 +36,7 @@ class ResponseValidatorTest extends TestCase
         $validator->validateJsonBody($response);
     }
 
-    /**
-     * @test
-     */
-    public function validateJsonApiBodySuccessfully(): void
+    public function testValidateJsonApiBodySuccessfully(): void
     {
         $response = new Response();
         $response->getBody()->write(
@@ -65,26 +56,20 @@ EOF
 
         $validator->validateJsonApiBody($response);
 
-        $this->addToAssertionCount(1);
+        $this->assertSame(200, $response->getStatusCode());
     }
 
-    /**
-     * @test
-     */
-    public function validateJsonApiSuccessfullyWhenEmptyBody(): void
+    public function testValidateJsonApiSuccessfullyWhenEmptyBody(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $response = new Response();
         $validator = new ResponseValidator(new JsonSerializer(), new DefaultExceptionFactory());
 
         $validator->validateJsonApiBody($response);
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateJsonApiBodyUnsuccessfully(): void
+    public function testValidateJsonApiBodyUnsuccessfully(): void
     {
         $response = new Response();
         $response->getBody()->write('{"type":"abc", "id":"cde"}');

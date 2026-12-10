@@ -12,7 +12,7 @@ class ToOneRelationship extends AbstractRelationship
 {
     /**
      * @internal
-     * @return array|false|null
+     * @return array<string, mixed>|false|null
      */
     protected function transformData(
         ResourceTransformation $transformation,

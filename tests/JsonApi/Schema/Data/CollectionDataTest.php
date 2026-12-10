@@ -9,10 +9,7 @@ use WoohooLabs\Yin\JsonApi\Schema\Data\CollectionData;
 
 class CollectionDataTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function transformSinglePrimaryResourcesInTheOrderDefined(): void
+    public function testTransformSinglePrimaryResourcesInTheOrderDefined(): void
     {
         $data = new CollectionData();
         $data->addPrimaryResource(["type" => "user", "id" => "1"]);
@@ -25,10 +22,7 @@ class CollectionDataTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformMultiplePrimaryResourcesInTheOrderDefined(): void
+    public function testTransformMultiplePrimaryResourcesInTheOrderDefined(): void
     {
         $data = new CollectionData();
         $data->setPrimaryResources(

@@ -26,6 +26,7 @@ class ResourceIdentifier
     private $id;
 
     /**
+     * @param array<array-key, mixed> $array
      * @throws JsonApiExceptionInterface
      */
     public static function fromArray(array $array, ExceptionFactoryInterface $exceptionFactory): ResourceIdentifier

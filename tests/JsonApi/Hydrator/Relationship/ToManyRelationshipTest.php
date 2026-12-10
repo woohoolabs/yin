@@ -10,10 +10,7 @@ use WoohooLabs\Yin\JsonApi\Schema\ResourceIdentifier;
 
 class ToManyRelationshipTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getResourceIdentifiers(): void
+    public function testGetResourceIdentifiers(): void
     {
         $resourceIdentifier1 = (new ResourceIdentifier())->setType("user")->setId("1");
         $resourceIdentifier2 = (new ResourceIdentifier())->setType("user")->setId("2");
@@ -24,10 +21,7 @@ class ToManyRelationshipTest extends TestCase
         $this->assertEquals([$resourceIdentifier1, $resourceIdentifier2], $relationship->getResourceIdentifiers());
     }
 
-    /**
-     * @test
-     */
-    public function getResourceIdentifierTypes(): void
+    public function testGetResourceIdentifierTypes(): void
     {
         $type = "user";
         $resourceIdentifier1 = (new ResourceIdentifier())->setType($type)->setId("1");
@@ -39,10 +33,7 @@ class ToManyRelationshipTest extends TestCase
         $this->assertEquals([$type, $type], $relationship->getResourceIdentifierTypes());
     }
 
-    /**
-     * @test
-     */
-    public function getResourceIdentifierIds(): void
+    public function testGetResourceIdentifierIds(): void
     {
         $id1 = "1";
         $resourceIdentifier1 = (new ResourceIdentifier())->setType("user")->setId($id1);
@@ -55,10 +46,7 @@ class ToManyRelationshipTest extends TestCase
         $this->assertEquals([$id1, $id2], $relationship->getResourceIdentifierIds());
     }
 
-    /**
-     * @test
-     */
-    public function isEmptyIsFalse(): void
+    public function testIsEmptyIsFalse(): void
     {
         $relationship = $this->createRelationship()
             ->addResourceIdentifier((new ResourceIdentifier()));
@@ -66,10 +54,7 @@ class ToManyRelationshipTest extends TestCase
         $this->assertFalse($relationship->isEmpty());
     }
 
-    /**
-     * @test
-     */
-    public function isEmptyIsTrue(): void
+    public function testIsEmptyIsTrue(): void
     {
         $relationship = $this->createRelationship();
 

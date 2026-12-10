@@ -9,10 +9,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubOffsetBasedPaginationProvider;
 
 class OffsetBasedPaginationProviderTraitTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenOffsetIsNegative(): void
+    public function testGetSelfLinkWhenOffsetIsNegative(): void
     {
         $provider = $this->createProvider(10, -6, 10);
 
@@ -21,23 +18,17 @@ class OffsetBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenOffsetIsZero(): void
+    public function testGetSelfLinkWhenOffsetIsZero(): void
     {
         $provider = $this->createProvider(10, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenLimitIsNegative(): void
+    public function testGetSelfLinkWhenLimitIsNegative(): void
     {
         $provider = $this->createProvider(10, 0, -1);
 
@@ -46,10 +37,7 @@ class OffsetBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenLimitIsZero(): void
+    public function testGetSelfLinkWhenLimitIsZero(): void
     {
         $provider = $this->createProvider(10, 1, 0);
 
@@ -58,10 +46,7 @@ class OffsetBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenTotalItemsIsNegative(): void
+    public function testGetSelfLinkWhenTotalItemsIsNegative(): void
     {
         $provider = $this->createProvider(-30, 1, 0);
 
@@ -70,10 +55,7 @@ class OffsetBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenTotalItemsIsZero(): void
+    public function testGetSelfLinkWhenTotalItemsIsZero(): void
     {
         $provider = $this->createProvider(0, 0, 10);
 
@@ -82,10 +64,7 @@ class OffsetBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenOffsetIsTooMuch(): void
+    public function testGetSelfLinkWhenOffsetIsTooMuch(): void
     {
         $provider = $this->createProvider(30, 30, 10);
 
@@ -94,75 +73,57 @@ class OffsetBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenOnlyPathIsProvided(): void
+    public function testGetSelfLinkWhenOnlyPathIsProvided(): void
     {
         $provider = $this->createProvider(10, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathWithQueryStringSeparatorIsProvided(): void
+    public function testGetSelfLinkWhenPathWithQueryStringSeparatorIsProvided(): void
     {
         $provider = $this->createProvider(10, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users?", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathWithQueryStringIsProvided(): void
+    public function testGetSelfLinkWhenPathWithQueryStringIsProvided(): void
     {
         $provider = $this->createProvider(10, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users?a=b", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?a=b&page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?a=b&page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathAndAdditionalQueryStringIsProvided(): void
+    public function testGetSelfLinkWhenPathAndAdditionalQueryStringIsProvided(): void
     {
         $provider = $this->createProvider(10, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users?a=b", "a=c&b=d");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?a=c&b=d&page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?a=c&b=d&page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathAndAdditionalPaginationQueryStringIsProvided(): void
+    public function testGetSelfLinkWhenPathAndAdditionalPaginationQueryStringIsProvided(): void
     {
         $provider = $this->createProvider(10, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users", "page[offset]=0&page[limit]=0");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getFirstLinkWhenTotalItemsIsZero(): void
+    public function testGetFirstLinkWhenTotalItemsIsZero(): void
     {
         $provider = $this->createProvider(0, 2, 10);
 
@@ -171,10 +132,7 @@ class OffsetBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getFirstLinkWhenLimitIsZero(): void
+    public function testGetFirstLinkWhenLimitIsZero(): void
     {
         $provider = $this->createProvider(10, 0, 0);
 
@@ -183,49 +141,37 @@ class OffsetBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getFirstLink(): void
+    public function testGetFirstLink(): void
     {
         $provider = $this->createProvider(10, 2, 10);
 
         $link = $provider->getFirstLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getLastLink(): void
+    public function testGetLastLink(): void
     {
         $provider = $this->createProvider(50, 2, 10);
 
         $link = $provider->getLastLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Boffset%5D=40&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Boffset%5D=40&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getLastLinkWhenQueryStringIsProvided(): void
+    public function testGetLastLinkWhenQueryStringIsProvided(): void
     {
         $provider = $this->createProvider(50, 2, 10);
 
         $link = $provider->getLastLink("https://example.com/api/users?a=b", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?a=b&page%5Boffset%5D=40&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?a=b&page%5Boffset%5D=40&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getPrevLinkWhenOffsetIsZero(): void
+    public function testGetPrevLinkWhenOffsetIsZero(): void
     {
         $provider = $this->createProvider(50, 0, 10);
 
@@ -234,49 +180,37 @@ class OffsetBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getPrevLinkWhenPageIsTruncated(): void
+    public function testGetPrevLinkWhenPageIsTruncated(): void
     {
         $provider = $this->createProvider(50, 9, 10);
 
         $link = $provider->getPrevLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getPrevLink(): void
+    public function testGetPrevLink(): void
     {
         $provider = $this->createProvider(50, 10, 10);
 
         $link = $provider->getPrevLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Boffset%5D=0&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getPrevLinkWhenOffsetIsMoreThanLimit(): void
+    public function testGetPrevLinkWhenOffsetIsMoreThanLimit(): void
     {
         $provider = $this->createProvider(50, 16, 10);
 
         $link = $provider->getPrevLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Boffset%5D=6&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Boffset%5D=6&page%5Blimit%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getNextLinkWhenOffsetIsLast(): void
+    public function testGetNextLinkWhenOffsetIsLast(): void
     {
         $provider = $this->createProvider(50, 41, 10);
 
@@ -285,17 +219,14 @@ class OffsetBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getNextLink(): void
+    public function testGetNextLink(): void
     {
         $provider = $this->createProvider(50, 10, 10);
 
         $link = $provider->getNextLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Boffset%5D=20&page%5Blimit%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Boffset%5D=20&page%5Blimit%5D=10", $href);
     }
 
     private function createProvider(int $totalItems, int $offset, int $limit): StubOffsetBasedPaginationProvider

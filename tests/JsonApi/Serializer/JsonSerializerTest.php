@@ -12,10 +12,7 @@ use function json_encode;
 
 class JsonSerializerTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function serializeBody(): void
+    public function testSerializeBody(): void
     {
         $serializer = new JsonSerializer();
 
@@ -42,16 +39,13 @@ class JsonSerializerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function getBodyAsString(): void
+    public function testGetBodyAsString(): void
     {
         $response = new Response();
         $response->getBody()->write("abc");
 
         $serializer = new JsonSerializer();
 
-        $this->assertEquals("abc", $serializer->getBodyAsString($response));
+        $this->assertSame("abc", $serializer->getBodyAsString($response));
     }
 }

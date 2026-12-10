@@ -9,10 +9,7 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class ErrorSourceTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function createFromPointer(): void
+    public function testCreateFromPointer(): void
     {
         $pointer = "/data/attributes/name";
 
@@ -20,10 +17,7 @@ class ErrorSourceTest extends TestCase
         $this->assertEquals($errorSource, ErrorSource::fromPointer($pointer));
     }
 
-    /**
-     * @test
-     */
-    public function createFromParameter(): void
+    public function testCreateFromParameter(): void
     {
         $parameter = "name";
 
@@ -31,32 +25,23 @@ class ErrorSourceTest extends TestCase
         $this->assertEquals($errorSource, ErrorSource::fromParameter($parameter));
     }
 
-    /**
-     * @test
-     */
-    public function getPointer(): void
+    public function testGetPointer(): void
     {
         $pointer = "/data/attributes/name";
 
         $errorSource = $this->createErrorSource($pointer, "");
-        $this->assertEquals($pointer, $errorSource->getPointer());
+        $this->assertSame($pointer, $errorSource->getPointer());
     }
 
-    /**
-     * @test
-     */
-    public function getParameter(): void
+    public function testGetParameter(): void
     {
         $parameter = "name";
 
         $errorSource = $this->createErrorSource("", $parameter);
-        $this->assertEquals($parameter, $errorSource->getParameter());
+        $this->assertSame($parameter, $errorSource->getParameter());
     }
 
-    /**
-     * @test
-     */
-    public function transformWithPointer(): void
+    public function testTransformWithPointer(): void
     {
         $pointer = "/data/attributes/name";
 
@@ -68,10 +53,7 @@ class ErrorSourceTest extends TestCase
         $this->assertEquals($transformedErrorSource, $errorSource->transform());
     }
 
-    /**
-     * @test
-     */
-    public function transformWithParameter(): void
+    public function testTransformWithParameter(): void
     {
         $parameter = "name";
 
@@ -83,10 +65,7 @@ class ErrorSourceTest extends TestCase
         $this->assertEquals($transformedErrorSource, $errorSource->transform());
     }
 
-    /**
-     * @test
-     */
-    public function transformWithBothAttributes(): void
+    public function testTransformWithBothAttributes(): void
     {
         $pointer = "/data/attributes/name";
         $parameter = "name";

@@ -139,6 +139,7 @@ class Error
 
     /**
      * @internal
+     * @return array<string, mixed>
      */
     public function transform(): array
     {
@@ -156,6 +157,9 @@ class Error
         return $content;
     }
 
+    /**
+     * @param array<string, mixed> $content
+     */
     protected function transformId(array &$content): void
     {
         if ($this->id !== "") {
@@ -163,6 +167,9 @@ class Error
         }
     }
 
+    /**
+     * @param array<string, mixed> $content
+     */
     protected function transformMeta(array &$content): void
     {
         if (empty($this->meta) === false) {
@@ -170,6 +177,9 @@ class Error
         }
     }
 
+    /**
+     * @param array<string, mixed> $content
+     */
     protected function transformLinks(array &$content): void
     {
         if ($this->links !== null) {
@@ -177,6 +187,9 @@ class Error
         }
     }
 
+    /**
+     * @param array<string, mixed> $content
+     */
     protected function transformStatus(array &$content): void
     {
         if ($this->status !== "") {
@@ -184,6 +197,9 @@ class Error
         }
     }
 
+    /**
+     * @param array<string, mixed> $content
+     */
     protected function transformCode(array &$content): void
     {
         if ($this->code !== "") {
@@ -191,6 +207,9 @@ class Error
         }
     }
 
+    /**
+     * @param array<string, mixed> $content
+     */
     protected function transformTitle(array &$content): void
     {
         if ($this->title !== "") {
@@ -198,6 +217,9 @@ class Error
         }
     }
 
+    /**
+     * @param array<string, mixed> $content
+     */
     protected function transformDetail(array &$content): void
     {
         if ($this->detail !== "") {
@@ -205,6 +227,9 @@ class Error
         }
     }
 
+    /**
+     * @param array<string, mixed> $content
+     */
     protected function transformSource(array &$content): void
     {
         if ($this->source !== null) {

@@ -19,6 +19,9 @@ interface ResourceDocumentInterface extends DocumentInterface
      */
     public function getLinks(): ?DocumentLinks;
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getRelationshipData(
         ResourceDocumentTransformation $transformation,
         ResourceTransformer $transformer,

@@ -106,6 +106,7 @@ trait CreateHydratorTrait
 
     /**
      * @param mixed $domainObject
+     * @param array<array-key, mixed> $data
      * @return mixed
      */
     protected function hydrateIdForCreate(

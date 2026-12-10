@@ -13,10 +13,7 @@ class Collection implements IteratorAggregate, PaginationLinkProviderInterface
 {
     use PageBasedPaginationLinkProviderTrait;
 
-    /**
-     * @var ArrayIterator
-     */
-    private $items;
+    private ArrayIterator $items;
 
     /**
      * @var int
@@ -41,7 +38,7 @@ class Collection implements IteratorAggregate, PaginationLinkProviderInterface
         $this->size = $size;
     }
 
-    public function getIterator(): iterable
+    public function getIterator(): ArrayIterator
     {
         return $this->items;
     }

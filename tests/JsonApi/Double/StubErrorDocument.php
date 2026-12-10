@@ -17,7 +17,7 @@ class StubErrorDocument extends AbstractErrorDocument
     protected $jsonApi;
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     protected $meta;
 
@@ -28,6 +28,7 @@ class StubErrorDocument extends AbstractErrorDocument
 
     /**
      * @param Error[] $errors
+     * @param array<mixed> $meta
      */
     public function __construct(?JsonApiObject $jsonApi = null, array $meta = [], ?DocumentLinks $links = null, array $errors = [])
     {

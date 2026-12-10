@@ -11,15 +11,8 @@ use function http_build_query;
 class OffsetBasedPagination
 {
     /**
-     * @var int
+     * @param array<array-key, mixed> $paginationQueryParams
      */
-    protected $offset;
-
-    /**
-     * @var int
-     */
-    protected $limit;
-
     public static function fromPaginationQueryParams(
         array $paginationQueryParams,
         int $defaultOffset = 0,
@@ -31,10 +24,10 @@ class OffsetBasedPagination
         );
     }
 
-    public function __construct(int $offset, int $limit)
-    {
-        $this->offset = $offset;
-        $this->limit = $limit;
+    public function __construct(
+        protected int $offset,
+        protected int $limit
+    ) {
     }
 
     public function getOffset(): int
@@ -52,6 +45,9 @@ class OffsetBasedPagination
         return http_build_query(static::getPaginationQueryParams($offset, $limit));
     }
 
+    /**
+     * @return array{page: array{offset: int, limit: int}}
+     */
     public static function getPaginationQueryParams(int $offset, int $limit): array
     {
         return [

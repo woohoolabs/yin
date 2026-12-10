@@ -53,6 +53,7 @@ interface JsonApiRequestInterface extends ServerRequestInterface
 
     /**
      * Returns a list of field names for the given resource type which should be present in the response.
+     * @return list<array-key>
      */
     public function getIncludedFields(string $resourceType): array;
 
@@ -68,67 +69,72 @@ interface JsonApiRequestInterface extends ServerRequestInterface
 
     /**
      * Returns a list of relationship paths for a given parent path which should be included in the response.
+     * @return list<string>
      */
     public function getIncludedRelationships(string $baseRelationshipPath): array;
 
     /**
      * Determines if a given relationship name that is a child of the $baseRelationshipPath should be included
      * in the response.
+     * @param array<array-key, mixed> $defaultRelationships
      */
     public function isIncludedRelationship(string $baseRelationshipPath, string $relationshipName, array $defaultRelationships): bool;
 
     /**
      * Returns the "sort[]" query parameters.
+     * @return list<string>
      */
     public function getSorting(): array;
 
     /**
      * Returns the "page[]" query parameters.
+     * @return array<array-key, mixed>
      */
     public function getPagination(): array;
 
     /**
      * Returns the "filter[]" query parameters.
+     * @return array<array-key, mixed>
      */
     public function getFiltering(): array;
 
     /**
      * Returns the value of the "filter[$param]" query parameter if present or $default value otherwise
-     * @param mixed|null $default
-     * @return string|mixed
      */
-    public function getFilteringParam(string $param, $default = null);
+    public function getFilteringParam(string $param, mixed $default = null): mixed;
 
     /**
      * Returns the value of the "$name" query parameter if present or the $default value otherwise.
-     * @param mixed $default
-     * @return array|string|mixed
      */
-    public function getQueryParam(string $name, $default = null);
+    public function getQueryParam(string $name, mixed $default = null): mixed;
 
     /**
      * Returns a new request with the "$name" query parameter.
-     * @param mixed $value
-     * @return $this
      */
-    public function withQueryParam(string $name, $value);
+    public function withQueryParam(string $name, mixed $value): static;
 
     /**
-     * @return string[]
+     * Lists the profiles from the Content-Type header.
+     *
+     * @return list<string>
      */
     public function getAppliedProfiles(): array;
 
     public function isProfileApplied(string $profile): bool;
 
     /**
-     * @return string[]
+     * Lists the profiles from the Yin-specific profile query parameter.
+     *
+     * @return list<string>
      */
     public function getRequiredProfiles(): array;
 
     public function isProfileRequired(string $profile): bool;
 
     /**
-     * @return string[]
+     * Lists the profiles from the Accept header.
+     *
+     * @return list<string>
      */
     public function getRequestedProfiles(): array;
 
@@ -136,36 +142,29 @@ interface JsonApiRequestInterface extends ServerRequestInterface
 
     /**
      * Returns the primary resource if it is present in the request body, or the $default value otherwise.
-     * @param mixed $default
-     * @return array|mixed
      */
-    public function getResource($default = null);
+    public function getResource(mixed $default = null): mixed;
 
     /**
      * Returns the "type" of the primary resource if it is present, or the $default value otherwise.
-     * @param mixed $default
-     * @return string|mixed
      */
-    public function getResourceType($default = null);
+    public function getResourceType(mixed $default = null): mixed;
 
     /**
      * Returns the "id" of the primary resource if it is present, or the $default value otherwise.
-     * @param mixed $default
-     * @return string|mixed
      */
-    public function getResourceId($default = null);
+    public function getResourceId(mixed $default = null): mixed;
 
     /**
      * Returns the "attributes" of the primary resource.
+     * @return array<string, mixed>
      */
     public function getResourceAttributes(): array;
 
     /**
      * Returns the $attribute attribute of the primary resource if it is present, or the $default value otherwise.
-     * @param mixed $default
-     * @return mixed
      */
-    public function getResourceAttribute(string $attribute, $default = null);
+    public function getResourceAttribute(string $attribute, mixed $default = null): mixed;
 
     /**
      * Returns if the $relationship to-one relationship of the primary resource is present.

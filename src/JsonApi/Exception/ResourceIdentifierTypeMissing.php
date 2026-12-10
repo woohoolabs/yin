@@ -9,10 +9,13 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\Error;
 class ResourceIdentifierTypeMissing extends AbstractJsonApiException
 {
     /**
-     * @var array
+     * @var array<array-key, mixed>
      */
     private $resourceIdentifier;
 
+    /**
+     * @param array<array-key, mixed> $resourceIdentifier
+     */
     public function __construct(array $resourceIdentifier)
     {
         parent::__construct("A type for the resource identifier must be included!", 400);
@@ -30,6 +33,9 @@ class ResourceIdentifierTypeMissing extends AbstractJsonApiException
         ];
     }
 
+    /**
+     * @return array<array-key, mixed>
+     */
     public function getResourceIdentifier(): array
     {
         return $this->resourceIdentifier;

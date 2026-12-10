@@ -6,34 +6,25 @@ namespace WoohooLabs\Yin\JsonApi\Request;
 
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\StreamInterface;
+use Psr\Http\Message\UploadedFileInterface;
 use Psr\Http\Message\UriInterface;
 use WoohooLabs\Yin\JsonApi\Serializer\DeserializerInterface;
 
-abstract class AbstractRequest
+abstract class AbstractRequest implements ServerRequestInterface
 {
-    /**
-     * @var ServerRequestInterface
-     */
-    protected $serverRequest;
+    protected ServerRequestInterface $serverRequest;
 
-    /**
-     * @var DeserializerInterface
-     */
-    protected $deserializer;
-
-    /**
-     * @var bool
-     */
-    protected $isParsed = false;
+    protected bool $isParsed = false;
 
     abstract protected function headerChanged(string $name): void;
 
     abstract protected function queryParamChanged(string $name): void;
 
-    public function __construct(ServerRequestInterface $request, DeserializerInterface $deserializer)
-    {
+    public function __construct(
+        ServerRequestInterface $request,
+        protected DeserializerInterface $deserializer
+    ) {
         $this->serverRequest = $request;
-        $this->deserializer = $deserializer;
     }
 
     public function getProtocolVersion(): string
@@ -43,9 +34,8 @@ abstract class AbstractRequest
 
     /**
      * @param string $version HTTP protocol version
-     * @return static
      */
-    public function withProtocolVersion($version)
+    public function withProtocolVersion($version): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withProtocolVersion($version);
@@ -91,9 +81,8 @@ abstract class AbstractRequest
     /**
      * @param string $name Case-insensitive header field name.
      * @param string|string[] $value Header value(s).
-     * @return static
      */
-    public function withHeader($name, $value)
+    public function withHeader($name, $value): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withHeader($name, $value);
@@ -105,9 +94,8 @@ abstract class AbstractRequest
     /**
      * @param string $name Case-insensitive header field name to add.
      * @param string|string[] $value Header value(s).
-     * @return static
      */
-    public function withAddedHeader($name, $value)
+    public function withAddedHeader($name, $value): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withAddedHeader($name, $value);
@@ -118,9 +106,8 @@ abstract class AbstractRequest
 
     /**
      * @param string $name
-     * @return static
      */
-    public function withoutHeader($name)
+    public function withoutHeader($name): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withoutHeader($name);
@@ -134,10 +121,7 @@ abstract class AbstractRequest
         return $this->serverRequest->getBody();
     }
 
-    /**
-     * @return static
-     */
-    public function withBody(StreamInterface $body)
+    public function withBody(StreamInterface $body): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withBody($body);
@@ -152,9 +136,8 @@ abstract class AbstractRequest
 
     /**
      * @param mixed $requestTarget
-     * @return static
      */
-    public function withRequestTarget($requestTarget)
+    public function withRequestTarget($requestTarget): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withRequestTarget($requestTarget);
@@ -169,9 +152,8 @@ abstract class AbstractRequest
 
     /**
      * @param string $method Case-sensitive method.
-     * @return static
      */
-    public function withMethod($method)
+    public function withMethod($method): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withMethod($method);
@@ -186,9 +168,8 @@ abstract class AbstractRequest
 
     /**
      * @param bool $preserveHost Preserve the original state of the Host header.
-     * @return static
      */
-    public function withUri(UriInterface $uri, $preserveHost = false)
+    public function withUri(UriInterface $uri, $preserveHost = false): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withUri($uri, $preserveHost);
@@ -196,20 +177,26 @@ abstract class AbstractRequest
         return $self;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getServerParams(): array
     {
         return $this->serverRequest->getServerParams();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getCookieParams(): array
     {
         return $this->serverRequest->getCookieParams();
     }
 
     /**
-     * @return static
+     * @param array<mixed> $cookies
      */
-    public function withCookieParams(array $cookies)
+    public function withCookieParams(array $cookies): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withCookieParams($cookies);
@@ -218,7 +205,7 @@ abstract class AbstractRequest
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<mixed>
      */
     public function getQueryParams(): array
     {
@@ -226,36 +213,28 @@ abstract class AbstractRequest
     }
 
     /**
-     * @return static
+     * @param array<mixed> $query
      */
-    public function withQueryParams(array $query)
+    public function withQueryParams(array $query): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withQueryParams($query);
 
-        foreach ($query as $name => $value) {
-            $self->queryParamChanged($name);
+        foreach ($query + $this->getQueryParams() as $name => $value) {
+            $self->queryParamChanged((string) $name);
         }
 
         return $self;
     }
 
-    /**
-     * @param mixed $default
-     * @return array|string|mixed
-     */
-    public function getQueryParam(string $name, $default = null)
+    public function getQueryParam(string $name, mixed $default = null): mixed
     {
         $queryParams = $this->serverRequest->getQueryParams();
 
         return $queryParams[$name] ?? $default;
     }
 
-    /**
-     * @param mixed $value
-     * @return $this
-     */
-    public function withQueryParam(string $name, $value)
+    public function withQueryParam(string $name, mixed $value): static
     {
         $self = clone $this;
         $queryParams = $this->serverRequest->getQueryParams();
@@ -266,15 +245,18 @@ abstract class AbstractRequest
         return $self;
     }
 
+    /**
+     * @return array<UploadedFileInterface|array<mixed>>
+     */
     public function getUploadedFiles(): array
     {
         return $this->serverRequest->getUploadedFiles();
     }
 
     /**
-     * @return static
+     * @param array<mixed> $uploadedFiles Tree of uploaded files as specified by PSR-7.
      */
-    public function withUploadedFiles(array $uploadedFiles)
+    public function withUploadedFiles(array $uploadedFiles): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withUploadedFiles($uploadedFiles);
@@ -283,9 +265,9 @@ abstract class AbstractRequest
     }
 
     /**
-     * @return array|object|null
+     * @return array<array-key, mixed>|object|null
      */
-    public function getParsedBody()
+    public function getParsedBody(): array|object|null
     {
         if ($this->isParsed === false) {
             $parsedBody = $this->serverRequest->getParsedBody();
@@ -300,10 +282,9 @@ abstract class AbstractRequest
     }
 
     /**
-     * @param array|object|null $data
-     * @return static
+     * @param array<array-key, mixed>|object|null $data
      */
-    public function withParsedBody($data)
+    public function withParsedBody($data): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withParsedBody($data);
@@ -312,6 +293,9 @@ abstract class AbstractRequest
         return $self;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getAttributes(): array
     {
         return $this->serverRequest->getAttributes();
@@ -319,20 +303,16 @@ abstract class AbstractRequest
 
     /**
      * @param string $name
-     * @param mixed $default
-     * @return mixed
      */
-    public function getAttribute($name, $default = null)
+    public function getAttribute($name, mixed $default = null): mixed
     {
         return $this->serverRequest->getAttribute($name, $default);
     }
 
     /**
      * @param string $name
-     * @param mixed $value
-     * @return static
      */
-    public function withAttribute($name, $value)
+    public function withAttribute($name, mixed $value): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withAttribute($name, $value);
@@ -342,9 +322,8 @@ abstract class AbstractRequest
 
     /**
      * @param string $name The attribute name.
-     * @return static
      */
-    public function withoutAttribute($name)
+    public function withoutAttribute($name): static
     {
         $self = clone $this;
         $self->serverRequest = $this->serverRequest->withoutAttribute($name);

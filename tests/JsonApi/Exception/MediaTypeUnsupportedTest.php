@@ -9,29 +9,23 @@ use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnsupported;
 
 class MediaTypeUnsupportedTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $exception = $this->createException("");
 
         $errors = $exception->getErrorDocument()->getErrors();
 
         $this->assertCount(1, $errors);
-        $this->assertEquals("415", $errors[0]->getStatus());
+        $this->assertSame("415", $errors[0]->getStatus());
     }
 
-    /**
-     * @test
-     */
-    public function getMediaTypeName(): void
+    public function testGetMediaTypeName(): void
     {
         $exception = $this->createException("media-type");
 
         $mediaTypeName = $exception->getMediaTypeName();
 
-        $this->assertEquals("media-type", $mediaTypeName);
+        $this->assertSame("media-type", $mediaTypeName);
     }
 
     private function createException(string $mediaType): MediaTypeUnsupported

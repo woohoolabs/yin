@@ -26,7 +26,7 @@ abstract class AbstractResourceDocument implements ResourceDocumentInterface
     protected $exceptionFactory;
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     protected $additionalMeta = [];
 

@@ -9,40 +9,28 @@ use WoohooLabs\Yin\JsonApi\Schema\Link\ProfileLinkObject;
 
 class ProfileLinkObjectTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getAliases(): void
+    public function testGetAliases(): void
     {
         $link = $this->createProfileLinkObject(["keyword" => "alias"]);
 
         $this->assertEquals(["keyword" => "alias"], $link->getAliases());
     }
 
-    /**
-     * @test
-     */
-    public function getAliasWhenPresent(): void
+    public function testGetAliasWhenPresent(): void
     {
         $link = $this->createProfileLinkObject(["keyword" => "alias"]);
 
-        $this->assertEquals("alias", $link->getAlias("keyword"));
+        $this->assertSame("alias", $link->getAlias("keyword"));
     }
 
-    /**
-     * @test
-     */
-    public function getAliasWhenNotPresent(): void
+    public function testGetAliasWhenNotPresent(): void
     {
         $link = $this->createProfileLinkObject(["keyword" => "alias"]);
 
-        $this->assertEquals("", $link->getAlias("key"));
+        $this->assertSame("", $link->getAlias("key"));
     }
 
-    /**
-     * @test
-     */
-    public function addAliases(): void
+    public function testAddAliases(): void
     {
         $link = $this->createProfileLinkObject();
 
@@ -52,10 +40,7 @@ class ProfileLinkObjectTest extends TestCase
         $this->assertEquals(["keyword1" => "alias1", "keyword2" => "alias2"], $link->getAliases());
     }
 
-    /**
-     * @test
-     */
-    public function transformLinkWithAlias(): void
+    public function testTransformLinkWithAlias(): void
     {
         $link = $this->createProfileLinkObject(["keyword" => "alias"]);
 
@@ -65,10 +50,7 @@ class ProfileLinkObjectTest extends TestCase
         $this->assertEquals(["keyword" => "alias"], $transformedLink["aliases"]);
     }
 
-    /**
-     * @test
-     */
-    public function transformLinkWithoutAlias(): void
+    public function testTransformLinkWithoutAlias(): void
     {
         $link = $this->createProfileLinkObject([]);
 
@@ -77,6 +59,9 @@ class ProfileLinkObjectTest extends TestCase
         $this->assertArrayNotHasKey("aliases", $transformedLink);
     }
 
+    /**
+     * @param array<string, string> $aliases
+     */
     private function createProfileLinkObject(array $aliases = []): ProfileLinkObject
     {
         return new ProfileLinkObject("", [], $aliases);

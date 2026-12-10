@@ -18,10 +18,7 @@ use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 
 class JsonApiTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getRequest(): void
+    public function testGetRequest(): void
     {
         $request = $this->createRequest();
         $request = $request->withMethod("PUT");
@@ -31,10 +28,7 @@ class JsonApiTest extends TestCase
         $this->assertEquals($request, $jsonApi->getRequest());
     }
 
-    /**
-     * @test
-     */
-    public function setRequest(): void
+    public function testSetRequest(): void
     {
         $request = $this->createRequest()
             ->withMethod("PUT");
@@ -45,10 +39,7 @@ class JsonApiTest extends TestCase
         $this->assertEquals($request, $jsonApi->getRequest());
     }
 
-    /**
-     * @test
-     */
-    public function getResponse(): void
+    public function testGetResponse(): void
     {
         $response = $this->createResponse()
             ->withStatus(404);
@@ -58,10 +49,7 @@ class JsonApiTest extends TestCase
         $this->assertEquals($response, $jsonApi->getResponse());
     }
 
-    /**
-     * @test
-     */
-    public function setResponse(): void
+    public function testSetResponse(): void
     {
         $response = $this->createResponse()
             ->withStatus(404);
@@ -72,22 +60,16 @@ class JsonApiTest extends TestCase
         $this->assertEquals($response, $jsonApi->getResponse());
     }
 
-    /**
-     * @test
-     */
-    public function getPaginationFactory(): void
+    public function testGetPaginationFactory(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $jsonApi = $this->createJsonApi();
 
         $jsonApi->getPaginationFactory();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function getExceptionFactory(): void
+    public function testGetExceptionFactory(): void
     {
         $exceptionFactory = new DefaultExceptionFactory();
 
@@ -96,10 +78,7 @@ class JsonApiTest extends TestCase
         $this->assertEquals($exceptionFactory, $jsonApi->getExceptionFactory());
     }
 
-    /**
-     * @test
-     */
-    public function setExceptionFactory(): void
+    public function testSetExceptionFactory(): void
     {
         $exceptionFactory = new DefaultExceptionFactory();
 
@@ -109,22 +88,16 @@ class JsonApiTest extends TestCase
         $this->assertEquals($exceptionFactory, $jsonApi->getExceptionFactory());
     }
 
-    /**
-     * @test
-     */
-    public function disableIncludesWhenMissing(): void
+    public function testDisableIncludesWhenMissing(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequest();
 
         $this->createJsonApi($request)->disableIncludes();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function disableIncludesWhenEmpty(): void
+    public function testDisableIncludesWhenEmpty(): void
     {
         $request = $this->createRequest()
             ->withQueryParams(["include" => ""]);
@@ -134,10 +107,7 @@ class JsonApiTest extends TestCase
         $this->createJsonApi($request)->disableIncludes();
     }
 
-    /**
-     * @test
-     */
-    public function disableIncludesWhenSet(): void
+    public function testDisableIncludesWhenSet(): void
     {
         $request = $this->createRequest()
             ->withQueryParams(["include" => "users"]);
@@ -147,22 +117,16 @@ class JsonApiTest extends TestCase
         $this->createJsonApi($request)->disableIncludes();
     }
 
-    /**
-     * @test
-     */
-    public function disableSortingWhenMissing(): void
+    public function testDisableSortingWhenMissing(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $request = $this->createRequest();
 
         $this->createJsonApi($request)->disableSorting();
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function disableSortingWhenEmpty(): void
+    public function testDisableSortingWhenEmpty(): void
     {
         $request = $this->createRequest()
             ->withQueryParams(["sort" => ""]);
@@ -172,10 +136,7 @@ class JsonApiTest extends TestCase
         $this->createJsonApi($request)->disableSorting();
     }
 
-    /**
-     * @test
-     */
-    public function disableSortingWhenSet(): void
+    public function testDisableSortingWhenSet(): void
     {
         $request = $this->createRequest()
             ->withQueryParams(["sort" => "firstname"]);

@@ -20,22 +20,16 @@ use function json_decode;
 
 class ResponderTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function ok(): void
+    public function testOk(): void
     {
         $response = $this->createResponder()->ok(new StubResourceDocument(), []);
 
         $statusCode = $response->getStatusCode();
 
-        $this->assertEquals(200, $statusCode);
+        $this->assertSame(200, $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function okWithoutLinks(): void
+    public function testOkWithoutLinks(): void
     {
         $response = $this->createResponder()->ok(
             new StubResourceDocument(),
@@ -44,13 +38,10 @@ class ResponderTest extends TestCase
 
         $contentType = $response->getHeaderLine("content-type");
 
-        $this->assertEquals("application/vnd.api+json", $contentType);
+        $this->assertSame("application/vnd.api+json", $contentType);
     }
 
-    /**
-     * @test
-     */
-    public function okWithLinksWithoutProfiles(): void
+    public function testOkWithLinksWithoutProfiles(): void
     {
         $response = $this->createResponder()->ok(
             new StubResourceDocument(
@@ -63,13 +54,10 @@ class ResponderTest extends TestCase
 
         $contentType = $response->getHeaderLine("content-type");
 
-        $this->assertEquals("application/vnd.api+json", $contentType);
+        $this->assertSame("application/vnd.api+json", $contentType);
     }
 
-    /**
-     * @test
-     */
-    public function nokWithProfiles(): void
+    public function testNokWithProfiles(): void
     {
         $response = $this->createResponder()->ok(
             new StubResourceDocument(
@@ -84,56 +72,44 @@ class ResponderTest extends TestCase
 
         $contentType = $response->getHeaderLine("content-type");
 
-        $this->assertEquals(
+        $this->assertSame(
             'application/vnd.api+json;profile="https://example.com/profiles/last-modified https://example.com/profiles/created"',
             $contentType
         );
     }
 
-    /**
-     * @test
-     */
-    public function okWithMeta(): void
+    public function testOkWithMeta(): void
     {
         $response = $this->createResponder()->okWithMeta(new StubResourceDocument(null, ["abc" => "def"]), []);
 
         $statusCode = $response->getStatusCode();
         $meta = json_decode($response->getBody()->__toString(), true)["meta"];
 
-        $this->assertEquals(200, $statusCode);
+        $this->assertSame(200, $statusCode);
         $this->assertEquals("def", $meta["abc"]);
     }
 
-    /**
-     * @test
-     */
-    public function okWithRelationship(): void
+    public function testOkWithRelationship(): void
     {
         $response = $this->createResponder()->okWithRelationship("", new StubResourceDocument(), []);
 
         $statusCode = $response->getStatusCode();
 
-        $this->assertEquals(200, $statusCode);
+        $this->assertSame(200, $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function created(): void
+    public function testCreated(): void
     {
         $response = $this->createResponder()->created(new StubResourceDocument(), []);
 
         $statusCode = $response->getStatusCode();
         $body = json_decode($response->getBody()->__toString(), true);
 
-        $this->assertEquals(201, $statusCode);
-        $this->assertNotEmpty($body);
+        $this->assertSame(201, $statusCode);
+        $this->assertArrayHasKey("data", $body);
     }
 
-    /**
-     * @test
-     */
-    public function createdWithLinks(): void
+    public function testCreatedWithLinks(): void
     {
         $response = $this->createResponder()->created(
             new StubResourceDocument(
@@ -149,10 +125,7 @@ class ResponderTest extends TestCase
         $this->assertEquals(["https://example.com/users"], $location);
     }
 
-    /**
-     * @test
-     */
-    public function createdWithMeta(): void
+    public function testCreatedWithMeta(): void
     {
         $response = $this->createResponder()->createdWithMeta(
             new StubResourceDocument(
@@ -167,75 +140,58 @@ class ResponderTest extends TestCase
         $location = $response->getHeader("location");
         $body = json_decode($response->getBody()->__toString(), true);
 
-        $this->assertEquals(201, $statusCode);
+        $this->assertSame(201, $statusCode);
         $this->assertEquals(["https://example.com/users"], $location);
-        $this->assertNotEmpty($body);
+        $this->assertArrayHasKey("links", $body);
+        $this->assertArrayNotHasKey("data", $body);
     }
 
-    /**
-     * @test
-     */
-    public function createdWithRelationship(): void
+    public function testCreatedWithRelationship(): void
     {
         $response = $this->createResponder()->createdWithRelationship("", new StubResourceDocument(), []);
 
         $statusCode = $response->getStatusCode();
 
-        $this->assertEquals(201, $statusCode);
+        $this->assertSame(201, $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function accepted(): void
+    public function testAccepted(): void
     {
         $response = $this->createResponder()->accepted();
 
         $statusCode = $response->getStatusCode();
 
-        $this->assertEquals(202, $statusCode);
+        $this->assertSame(202, $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function noContent(): void
+    public function testNoContent(): void
     {
         $response = $this->createResponder()->noContent();
 
         $statusCode = $response->getStatusCode();
 
-        $this->assertEquals(204, $statusCode);
+        $this->assertSame(204, $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function forbidden(): void
+    public function testForbidden(): void
     {
         $response = $this->createResponder()->forbidden(new ErrorDocument());
 
         $statusCode = $response->getStatusCode();
 
-        $this->assertEquals(403, $statusCode);
+        $this->assertSame(403, $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function notFound(): void
+    public function testNotFound(): void
     {
         $response = $this->createResponder()->notFound(new ErrorDocument());
 
         $statusCode = $response->getStatusCode();
 
-        $this->assertEquals(404, $statusCode);
+        $this->assertSame(404, $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function notFoundWithProfiles(): void
+    public function testNotFoundWithProfiles(): void
     {
         $response = $this->createResponder()->notFound(
             ErrorDocument::create()
@@ -248,40 +204,31 @@ class ResponderTest extends TestCase
 
         $contentType = $response->getHeaderLine("content-type");
 
-        $this->assertEquals(
+        $this->assertSame(
             'application/vnd.api+json;profile="https://example.com/profiles/last-modified https://example.com/profiles/created"',
             $contentType
         );
     }
 
-    /**
-     * @test
-     */
-    public function conflict(): void
+    public function testConflict(): void
     {
         $response = $this->createResponder()->conflict(new ErrorDocument());
 
         $statusCode = $response->getStatusCode();
 
-        $this->assertEquals(409, $statusCode);
+        $this->assertSame(409, $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function genericSuccess(): void
+    public function testGenericSuccess(): void
     {
         $response = $this->createResponder()->genericSuccess(201);
 
         $statusCode = $response->getStatusCode();
 
-        $this->assertEquals(201, $statusCode);
+        $this->assertSame(201, $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function genericError(): void
+    public function testGenericError(): void
     {
         $response = $this->createResponder()->genericError(
             new ErrorDocument([new Error(), new Error()]),
@@ -291,7 +238,7 @@ class ResponderTest extends TestCase
         $statusCode = $response->getStatusCode();
         $errors = json_decode($response->getBody()->__toString(), true)["errors"];
 
-        $this->assertEquals(418, $statusCode);
+        $this->assertSame(418, $statusCode);
         $this->assertCount(2, $errors);
     }
 

@@ -11,19 +11,9 @@ use function http_build_query;
 class CursorBasedPagination
 {
     /**
-     * @var mixed|null
+     * @param array<array-key, mixed> $paginationQueryParams
      */
-    protected $cursor;
-
-    /**
-     * @var int
-     */
-    protected $size;
-
-    /**
-     * @param mixed $defaultCursor
-     */
-    public static function fromPaginationQueryParams(array $paginationQueryParams, $defaultCursor = null, int $defaultSize = 0): CursorBasedPagination
+    public static function fromPaginationQueryParams(array $paginationQueryParams, mixed $defaultCursor = null, int $defaultSize = 0): CursorBasedPagination
     {
         return new CursorBasedPagination(
             $paginationQueryParams["cursor"] ?? $defaultCursor,
@@ -31,19 +21,13 @@ class CursorBasedPagination
         );
     }
 
-    /**
-     * @param mixed $cursor
-     */
-    public function __construct($cursor, int $size = 0)
-    {
-        $this->cursor = $cursor;
-        $this->size = $size;
+    public function __construct(
+        protected mixed $cursor,
+        protected int $size = 0
+    ) {
     }
 
-    /**
-     * @return mixed
-     */
-    public function getCursor()
+    public function getCursor(): mixed
     {
         return $this->cursor;
     }
@@ -53,18 +37,15 @@ class CursorBasedPagination
         return $this->size;
     }
 
-    /**
-     * @param mixed $cursor
-     */
-    public static function getPaginationQueryString($cursor, int $size): string
+    public static function getPaginationQueryString(mixed $cursor, int $size): string
     {
         return http_build_query(static::getPaginationQueryParams($cursor, $size));
     }
 
     /**
-     * @param mixed $cursor
+     * @return array{page: array{cursor: mixed, size: int}}
      */
-    public static function getPaginationQueryParams($cursor, int $size): array
+    public static function getPaginationQueryParams(mixed $cursor, int $size): array
     {
         return [
             "page" => [

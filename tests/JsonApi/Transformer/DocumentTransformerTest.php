@@ -26,10 +26,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubResourceDocument;
 
 class DocumentTransformerTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function transformMetaDocumentWithoutJsonApiObject(): void
+    public function testTransformMetaDocumentWithoutJsonApiObject(): void
     {
         $document = $this->createDocument(null);
 
@@ -41,10 +38,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformMetaDocumentWithJsonApiObject(): void
+    public function testTransformMetaDocumentWithJsonApiObject(): void
     {
         $document = $this->createDocument(new JsonApiObject("1.0"));
 
@@ -60,10 +54,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformMetaDocumentWithMeta(): void
+    public function testTransformMetaDocumentWithMeta(): void
     {
         $document = $this->createDocument(null, ["abc" => "def"]);
 
@@ -79,10 +70,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformMetaDocumentWithEmptyLinks(): void
+    public function testTransformMetaDocumentWithEmptyLinks(): void
     {
         $document = $this->createDocument(null, [], new DocumentLinks());
 
@@ -96,10 +84,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformResourceDocumentWithEmptyData(): void
+    public function testTransformResourceDocumentWithEmptyData(): void
     {
         $document = $this->createDocument(null, [], null, new SingleResourceData());
 
@@ -113,10 +98,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformResourceDocumentWithEmptyIncluded(): void
+    public function testTransformResourceDocumentWithEmptyIncluded(): void
     {
         $document = $this->createDocument(null, [], null, new SingleResourceData());
 
@@ -131,10 +113,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformRelationshipDocumentWithEmptyIncluded(): void
+    public function testTransformRelationshipDocumentWithEmptyIncluded(): void
     {
         $document = $this->createDocument(
             null,
@@ -157,10 +136,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformRelationshipDocumentWithIncluded(): void
+    public function testTransformRelationshipDocumentWithIncluded(): void
     {
         $document = $this->createDocument(
             null,
@@ -200,10 +176,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformRelationshipDocumentByIncludedQueryParam(): void
+    public function testTransformRelationshipDocumentByIncludedQueryParam(): void
     {
         $document = $this->createDocument();
 
@@ -217,10 +190,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformErrorDocumentWithoutJsonApiObject(): void
+    public function testTransformErrorDocumentWithoutJsonApiObject(): void
     {
         $document = $this->createErrorDocument(null);
 
@@ -232,10 +202,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformErrorDocumentWithJsonApiObject(): void
+    public function testTransformErrorDocumentWithJsonApiObject(): void
     {
         $document = $this->createErrorDocument(new JsonApiObject(""));
 
@@ -249,10 +216,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformErrorDocumentWithMeta(): void
+    public function testTransformErrorDocumentWithMeta(): void
     {
         $document = $this->createErrorDocument(null, ["abc" => "def"]);
 
@@ -268,10 +232,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformErrorDocumentWithLinks(): void
+    public function testTransformErrorDocumentWithLinks(): void
     {
         $document = $this->createErrorDocument(null, [], new DocumentLinks());
 
@@ -285,10 +246,7 @@ class DocumentTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformErrorDocumentWithErrors(): void
+    public function testTransformErrorDocumentWithErrors(): void
     {
         $document = $this->createErrorDocument(null, [], null, [new Error(), new Error()]);
 
@@ -307,6 +265,7 @@ class DocumentTransformerTest extends TestCase
 
     /**
      * @param mixed $object
+     * @return array<string, mixed>
      */
     private function toMetaDocument(
         ResourceDocumentInterface $document,
@@ -335,6 +294,7 @@ class DocumentTransformerTest extends TestCase
 
     /**
      * @param mixed $object
+     * @return array<string, mixed>
      */
     private function toResourceDocument(
         ResourceDocumentInterface $document,
@@ -363,6 +323,7 @@ class DocumentTransformerTest extends TestCase
 
     /**
      * @param mixed $object
+     * @return array<string, mixed>
      */
     private function toRelationshipDocument(
         ResourceDocumentInterface $document,
@@ -389,6 +350,9 @@ class DocumentTransformerTest extends TestCase
         return $transformer->transformRelationshipDocument($transformation)->result;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function toErrorDocument(ErrorDocumentInterface $document, ?JsonApiRequestInterface $request = null): array
     {
         $transformation = new ErrorDocumentTransformation(
@@ -407,6 +371,10 @@ class DocumentTransformerTest extends TestCase
         return $transformer->transformErrorDocument($transformation)->result;
     }
 
+    /**
+     * @param array<mixed> $meta
+     * @param array<string, mixed> $relationshipResponseContent
+     */
     private function createDocument(
         ?JsonApiObject $jsonApi = null,
         array $meta = [],
@@ -425,6 +393,7 @@ class DocumentTransformerTest extends TestCase
 
     /**
      * @param Error[] $errors
+     * @param array<mixed> $meta
      */
     private function createErrorDocument(
         ?JsonApiObject $jsonApi = null,

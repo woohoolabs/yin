@@ -7,6 +7,9 @@ namespace WoohooLabs\Yin\JsonApi\Exception;
 use Psr\Http\Message\ResponseInterface;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 
+/**
+ * @phpstan-type ValidationError array{message: string, property?: string, ...}
+ */
 interface ExceptionFactoryInterface
 {
     public function createApplicationErrorException(JsonApiRequestInterface $request): JsonApiExceptionInterface;
@@ -26,6 +29,9 @@ interface ExceptionFactoryInterface
 
     public function createInclusionUnsupportedException(JsonApiRequestInterface $request): JsonApiExceptionInterface;
 
+    /**
+     * @param array<string> $unrecognizedInclusions
+     */
     public function createInclusionUnrecognizedException(
         JsonApiRequestInterface $request,
         array $unrecognizedInclusions
@@ -77,6 +83,9 @@ interface ExceptionFactoryInterface
         bool $includeOriginalBody
     ): JsonApiExceptionInterface;
 
+    /**
+     * @param array<ValidationError> $validationErrors
+     */
     public function createRequestBodyInvalidJsonApiException(
         JsonApiRequestInterface $request,
         array $validationErrors,
@@ -85,10 +94,16 @@ interface ExceptionFactoryInterface
 
     public function createResourceIdentifierIdInvalidException(string $type): JsonApiExceptionInterface;
 
+    /**
+     * @param array<array-key, mixed> $resourceIdentifier
+     */
     public function createResourceIdentifierIdMissingException(array $resourceIdentifier): JsonApiExceptionInterface;
 
     public function createResourceIdentifierTypeInvalidException(string $type): JsonApiExceptionInterface;
 
+    /**
+     * @param array<array-key, mixed> $resourceIdentifier
+     */
     public function createResourceIdentifierTypeMissingException(array $resourceIdentifier): JsonApiExceptionInterface;
 
     /**
@@ -104,6 +119,7 @@ interface ExceptionFactoryInterface
 
     /**
      * @param mixed $currentType
+     * @param array<string> $acceptedTypes
      */
     public function createResourceTypeUnacceptableException($currentType, array $acceptedTypes): JsonApiExceptionInterface;
 
@@ -113,6 +129,9 @@ interface ExceptionFactoryInterface
         bool $includeOriginalBody
     ): JsonApiExceptionInterface;
 
+    /**
+     * @param array<ValidationError> $validationErrors
+     */
     public function createResponseBodyInvalidJsonApiException(
         ResponseInterface $response,
         array $validationErrors,

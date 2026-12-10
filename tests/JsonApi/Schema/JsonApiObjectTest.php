@@ -9,22 +9,16 @@ use WoohooLabs\Yin\JsonApi\Schema\JsonApiObject;
 
 class JsonApiObjectTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getVersion(): void
+    public function testGetVersion(): void
     {
         $jsonApi = $this->createJsonApiObject("1.0");
 
         $version = $jsonApi->getVersion();
 
-        $this->assertEquals("1.0", $version);
+        $this->assertSame("1.0", $version);
     }
 
-    /**
-     * @test
-     */
-    public function getMeta(): void
+    public function testGetMeta(): void
     {
         $jsonApi = $this->createJsonApiObject("", ["abc" => "def"]);
 
@@ -33,10 +27,7 @@ class JsonApiObjectTest extends TestCase
         $this->assertEquals(["abc" => "def"], $meta);
     }
 
-    /**
-     * @test
-     */
-    public function setMeta(): void
+    public function testSetMeta(): void
     {
         $jsonApi = $this->createJsonApiObject("")
             ->setMeta(["abc" => "def"]);
@@ -46,10 +37,7 @@ class JsonApiObjectTest extends TestCase
         $this->assertEquals(["abc" => "def"], $meta);
     }
 
-    /**
-     * @test
-     */
-    public function transformWithEmptyVersion(): void
+    public function testTransformWithEmptyVersion(): void
     {
         $jsonApi = $this->createJsonApiObject("", ["abc" => "def"]);
 
@@ -63,10 +51,7 @@ class JsonApiObjectTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformWithEmptyMeta(): void
+    public function testTransformWithEmptyMeta(): void
     {
         $jsonApi = $this->createJsonApiObject("1.0", ["abc" => "def"]);
 
@@ -81,6 +66,9 @@ class JsonApiObjectTest extends TestCase
         );
     }
 
+    /**
+     * @param array<mixed> $meta
+     */
     private function createJsonApiObject(string $version, array $meta = []): JsonApiObject
     {
         return new JsonApiObject($version, $meta);

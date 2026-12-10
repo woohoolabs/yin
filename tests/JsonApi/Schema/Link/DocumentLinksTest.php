@@ -12,42 +12,30 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubPaginationLinkProvider;
 
 class DocumentLinksTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function createWithoutBaseUri(): void
+    public function testCreateWithoutBaseUri(): void
     {
         $links = DocumentLinks::createWithoutBaseUri([]);
 
-        $this->assertEquals("", $links->getBaseUri());
+        $this->assertSame("", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function createWithBaseUri(): void
+    public function testCreateWithBaseUri(): void
     {
         $links = DocumentLinks::createWithBaseUri("https://example.com", []);
 
-        $this->assertEquals("https://example.com", $links->getBaseUri());
+        $this->assertSame("https://example.com", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function setBaseUri(): void
+    public function testSetBaseUri(): void
     {
         $links = $this->createLinks();
 
         $links->setBaseUri("https://example.com");
 
-        $this->assertEquals("https://example.com", $links->getBaseUri());
+        $this->assertSame("https://example.com", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function transform(): void
+    public function testTransform(): void
     {
         $links = $this->createLinks(
             "",
@@ -63,20 +51,14 @@ class DocumentLinksTest extends TestCase
         $this->assertArrayHasKey("related", $transformedLinks);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfWhenEmpty(): void
+    public function testGetSelfWhenEmpty(): void
     {
         $links = $this->createLinks();
 
         $this->assertNull($links->getSelf());
     }
 
-    /**
-     * @test
-     */
-    public function getSelfWhenNotEmpty(): void
+    public function testGetSelfWhenNotEmpty(): void
     {
         $self = new Link("https://example.com/api/users");
 
@@ -85,10 +67,7 @@ class DocumentLinksTest extends TestCase
         $this->assertEquals($self, $links->getSelf());
     }
 
-    /**
-     * @test
-     */
-    public function getRelatedWhenNotEmpty(): void
+    public function testGetRelatedWhenNotEmpty(): void
     {
         $related = new Link("https://example.com/api/users");
 
@@ -97,20 +76,14 @@ class DocumentLinksTest extends TestCase
         $this->assertEquals($related, $links->getRelated());
     }
 
-    /**
-     * @test
-     */
-    public function getFirstWhenEmpty(): void
+    public function testGetFirstWhenEmpty(): void
     {
         $linksObject = $this->createLinks();
 
         $this->assertNull($linksObject->getFirst());
     }
 
-    /**
-     * @test
-     */
-    public function getFirstWhenNotEmpty(): void
+    public function testGetFirstWhenNotEmpty(): void
     {
         $first = new Link("https://example.com/api/users?page[number]=1");
 
@@ -119,10 +92,7 @@ class DocumentLinksTest extends TestCase
         $this->assertEquals($first, $links->getFirst());
     }
 
-    /**
-     * @test
-     */
-    public function getLastWhenNotEmpty(): void
+    public function testGetLastWhenNotEmpty(): void
     {
         $last = new Link("https://example.com/api/users?page[number]=10");
 
@@ -131,10 +101,7 @@ class DocumentLinksTest extends TestCase
         $this->assertEquals($last, $links->getLast());
     }
 
-    /**
-     * @test
-     */
-    public function getPrevWhenNotEmpty(): void
+    public function testGetPrevWhenNotEmpty(): void
     {
         $prev = new Link("https://example.com/api/users?page[number]=4");
 
@@ -143,10 +110,7 @@ class DocumentLinksTest extends TestCase
         $this->assertEquals($prev, $links->getPrev());
     }
 
-    /**
-     * @test
-     */
-    public function getNextWhenNotEmpty(): void
+    public function testGetNextWhenNotEmpty(): void
     {
         $next = new Link("https://example.com/api/users?page[number]=6");
 
@@ -155,10 +119,7 @@ class DocumentLinksTest extends TestCase
         $this->assertEquals($next, $links->getNext());
     }
 
-    /**
-     * @test
-     */
-    public function setPagination(): void
+    public function testSetPagination(): void
     {
         $pagination = new StubPaginationLinkProvider();
 
@@ -171,10 +132,7 @@ class DocumentLinksTest extends TestCase
         $this->assertEquals(new Link("https://example.com/api/users/next"), $links->getNext());
     }
 
-    /**
-     * @test
-     */
-    public function getLink(): void
+    public function testGetLink(): void
     {
         $self = new Link("https://example.com/api/users");
 
@@ -183,10 +141,7 @@ class DocumentLinksTest extends TestCase
         $this->assertEquals($self, $links->getLink("self"));
     }
 
-    /**
-     * @test
-     */
-    public function getMultipleLinks(): void
+    public function testGetMultipleLinks(): void
     {
         $self = new Link("https://example.com/api/users/1");
         $related = new Link("https://example.com/api/people/1");
@@ -198,10 +153,7 @@ class DocumentLinksTest extends TestCase
         $this->assertEquals($related, $links->getLink("related"));
     }
 
-    /**
-     * @test
-     */
-    public function getProfiles(): void
+    public function testGetProfiles(): void
     {
         $profile1 = new ProfileLinkObject("href1");
         $profile2 = new ProfileLinkObject("href2");
@@ -213,10 +165,7 @@ class DocumentLinksTest extends TestCase
         $this->assertEquals($profile2, $links->getProfiles()[1]);
     }
 
-    /**
-     * @test
-     */
-    public function addProfilesWithSameHref(): void
+    public function testAddProfilesWithSameHref(): void
     {
         $profile = new ProfileLinkObject("");
 

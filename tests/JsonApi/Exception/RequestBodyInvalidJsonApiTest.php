@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\Tests\JsonApi\Exception;
 
 use PHPUnit\Framework\TestCase;
+use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJsonApi;
 use WoohooLabs\Yin\Tests\JsonApi\Double\StubJsonApiRequest;
 
+/**
+ * @phpstan-import-type ValidationError from ExceptionFactoryInterface
+ */
 class RequestBodyInvalidJsonApiTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrorsWithTwoErrors(): void
+    public function testGetErrorsWithTwoErrors(): void
     {
         $exception = $this->createException(
             "",
@@ -33,30 +34,24 @@ class RequestBodyInvalidJsonApiTest extends TestCase
         $source = $errors[0]->getSource();
 
         $this->assertCount(2, $errors);
-        $this->assertEquals("400", $errors[0]->getStatus());
-        $this->assertEquals("Abc", $errors[0]->getDetail());
-        $this->assertEquals("property1", $source !== null ? $source->getPointer() : null);
-        $this->assertEquals("400", $errors[1]->getStatus());
-        $this->assertEquals("Cde", $errors[1]->getDetail());
+        $this->assertSame("400", $errors[0]->getStatus());
+        $this->assertSame("Abc", $errors[0]->getDetail());
+        $this->assertSame("property1", $source !== null ? $source->getPointer() : null);
+        $this->assertSame("400", $errors[1]->getStatus());
+        $this->assertSame("Cde", $errors[1]->getDetail());
         $this->assertNull($errors[1]->getSource());
     }
 
-    /**
-     * @test
-     */
-    public function getErrorDocumentWhenNotIncludeOriginal(): void
+    public function testGetErrorDocumentWhenNotIncludeOriginal(): void
     {
         $exception = $this->createException("abc", [], false);
 
         $meta = $exception->getErrorDocument()->getMeta();
 
-        $this->assertEmpty($meta);
+        $this->assertSame([], $meta);
     }
 
-    /**
-     * @test
-     */
-    public function getErrorDocumentWhenIncludeOriginal(): void
+    public function testGetErrorDocumentWhenIncludeOriginal(): void
     {
         $exception = $this->createException("\"abc\"", [], true);
 
@@ -65,18 +60,19 @@ class RequestBodyInvalidJsonApiTest extends TestCase
         $this->assertEquals(["original" => "abc"], $meta);
     }
 
-    /**
-     * @test
-     */
-    public function getValidationErrors(): void
+    public function testGetValidationErrors(): void
     {
-        $exception = $this->createException("", ["abc", "def"]);
+        $expected = [["message" => "abc"], ["message" => "def"]];
+        $exception = $this->createException("", $expected);
 
         $validationErrors = $exception->getValidationErrors();
 
-        $this->assertEquals(["abc", "def"], $validationErrors);
+        $this->assertSame($expected, $validationErrors);
     }
 
+    /**
+     * @param array<ValidationError> $validationErrors
+     */
     private function createException(string $body = "", array $validationErrors = [], bool $includeOriginal = false): RequestBodyInvalidJsonApi
     {
         $request = StubJsonApiRequest::create();

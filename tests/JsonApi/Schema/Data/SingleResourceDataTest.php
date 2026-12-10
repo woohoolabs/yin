@@ -9,10 +9,7 @@ use WoohooLabs\Yin\JsonApi\Schema\Data\SingleResourceData;
 
 class SingleResourceDataTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getNonExistentResource(): void
+    public function testGetNonExistentResource(): void
     {
         $resources = [
             [
@@ -26,10 +23,7 @@ class SingleResourceDataTest extends TestCase
         $this->assertNull($data->getResource("resources", "1"));
     }
 
-    /**
-     * @test
-     */
-    public function getResource(): void
+    public function testGetResource(): void
     {
         $resource = [
             "type" => "resource",
@@ -40,19 +34,13 @@ class SingleResourceDataTest extends TestCase
         $this->assertEquals($resource, $data->getResource("resource", "1"));
     }
 
-    /**
-     * @test
-     */
-    public function isEmptyByDefault(): void
+    public function testIsEmptyByDefault(): void
     {
         $included = $this->createData();
         $this->assertFalse($included->hasIncludedResources());
     }
 
-    /**
-     * @test
-     */
-    public function isEmptyWhenIncludingNoResource(): void
+    public function testIsEmptyWhenIncludingNoResource(): void
     {
         $resources = [
             [
@@ -65,10 +53,7 @@ class SingleResourceDataTest extends TestCase
         $this->assertTrue($data->hasIncludedResources());
     }
 
-    /**
-     * @test
-     */
-    public function isEmptyWhenIncludingResources(): void
+    public function testIsEmptyWhenIncludingResources(): void
     {
         $resources = [];
 
@@ -76,10 +61,7 @@ class SingleResourceDataTest extends TestCase
         $this->assertFalse($data->hasIncludedResources());
     }
 
-    /**
-     * @test
-     */
-    public function addResource(): void
+    public function testAddResource(): void
     {
         $resource = [
             "type" => "resource",
@@ -90,20 +72,14 @@ class SingleResourceDataTest extends TestCase
         $this->assertEquals($resource, $data->getResource("resource", "1"));
     }
 
-    /**
-     * @test
-     */
-    public function transformEmpty(): void
+    public function testTransformEmpty(): void
     {
         $data = $this->createData();
 
         $this->assertEquals([], $data->transformIncluded());
     }
 
-    /**
-     * @test
-     */
-    public function transform(): void
+    public function testTransform(): void
     {
         $data = $this->createData()->setIncludedResources([
             ["type" => "item", "id" => "1"],
@@ -125,10 +101,7 @@ class SingleResourceDataTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformSinglePrimaryResources(): void
+    public function testTransformSinglePrimaryResources(): void
     {
         $data = $this->createData();
 
@@ -137,10 +110,7 @@ class SingleResourceDataTest extends TestCase
         $this->assertEquals(["type" => "user", "id" => "1"], $data->transformPrimaryData());
     }
 
-    /**
-     * @test
-     */
-    public function transformMultiplePrimaryResources(): void
+    public function testTransformMultiplePrimaryResources(): void
     {
         $data = $this->createData();
 

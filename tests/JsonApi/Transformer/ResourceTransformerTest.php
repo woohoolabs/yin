@@ -23,10 +23,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubResource;
 
 class ResourceTransformerTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function transformToResourceIdentifierWhenObjectIsNull(): void
+    public function testTransformToResourceIdentifierWhenObjectIsNull(): void
     {
         $resource = $this->createResource();
 
@@ -35,10 +32,7 @@ class ResourceTransformerTest extends TestCase
         $this->assertNull($resourceIdentifier);
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceIdentifierWhenObjectIsNotNull(): void
+    public function testTransformToResourceIdentifierWhenObjectIsNotNull(): void
     {
         $resource = $this->createResource("user", "1");
 
@@ -53,10 +47,7 @@ class ResourceTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceIdentifierWithMeta(): void
+    public function testTransformToResourceIdentifierWithMeta(): void
     {
         $resource = $this->createResource("user", "1", ["abc" => "def"]);
 
@@ -72,10 +63,7 @@ class ResourceTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceObjectWhenNull(): void
+    public function testTransformToResourceObjectWhenNull(): void
     {
         $resource = $this->createResource("user", "1");
 
@@ -84,10 +72,7 @@ class ResourceTransformerTest extends TestCase
         $this->assertNull($resourceObject);
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceObjectWhenAlmostEmpty(): void
+    public function testTransformToResourceObjectWhenAlmostEmpty(): void
     {
         $resource = $this->createResource("user", "1");
 
@@ -102,10 +87,7 @@ class ResourceTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceObjectWithMeta(): void
+    public function testTransformToResourceObjectWithMeta(): void
     {
         $resource = $this->createResource("", "", ["abc" => "def"]);
 
@@ -121,10 +103,7 @@ class ResourceTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceObjectWithLinks(): void
+    public function testTransformToResourceObjectWithLinks(): void
     {
         $resource = $this->createResource("", "", [], new ResourceLinks());
 
@@ -140,10 +119,7 @@ class ResourceTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceObjectWithMetaAndLinks(): void
+    public function testTransformToResourceObjectWithMetaAndLinks(): void
     {
         $resource = $this->createResource("user", "1", ["abc" => "def"], new ResourceLinks());
 
@@ -160,10 +136,7 @@ class ResourceTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceObjectWithAttributes(): void
+    public function testTransformToResourceObjectWithAttributes(): void
     {
         $resource = $this->createResource(
             "user",
@@ -203,10 +176,7 @@ class ResourceTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceObjectWithDefaultRelationship(): void
+    public function testTransformToResourceObjectWithDefaultRelationship(): void
     {
         $resource = $this->createResource(
             "user",
@@ -242,10 +212,7 @@ class ResourceTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceObjectWithoutRelationships(): void
+    public function testTransformToResourceObjectWithoutRelationships(): void
     {
         $resource = $this->createResource(
             "user",
@@ -272,10 +239,7 @@ class ResourceTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceObjectWithInvalidRelationship(): void
+    public function testTransformToResourceObjectWithInvalidRelationship(): void
     {
         $resource = $this->createResource(
             "user",
@@ -296,10 +260,7 @@ class ResourceTransformerTest extends TestCase
         $this->toResourceObject($resource, [], StubJsonApiRequest::create(["include" => "mother"]));
     }
 
-    /**
-     * @test
-     */
-    public function transformToResourceObjectWithRelationships(): void
+    public function testTransformToResourceObjectWithRelationships(): void
     {
         $resource = $this->createResource(
             "user",
@@ -332,10 +293,7 @@ class ResourceTransformerTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformToRelationshipObjectWhenEmpty(): void
+    public function testTransformToRelationshipObjectWhenEmpty(): void
     {
         $resource = $this->createResource(
             "user",
@@ -352,10 +310,7 @@ class ResourceTransformerTest extends TestCase
         $this->toRelationshipObject($resource, [], null, "father");
     }
 
-    /**
-     * @test
-     */
-    public function transformToRelationshipObjectWhenNotFound(): void
+    public function testTransformToRelationshipObjectWhenNotFound(): void
     {
         $resource = $this->createResource(
             "user",
@@ -377,10 +332,7 @@ class ResourceTransformerTest extends TestCase
         $this->toRelationshipObject($resource, [], null, "mother");
     }
 
-    /**
-     * @test
-     */
-    public function transformToRelationshipObject(): void
+    public function testTransformToRelationshipObject(): void
     {
         $resource = $this->createResource(
             "user",
@@ -412,6 +364,7 @@ class ResourceTransformerTest extends TestCase
 
     /**
      * @param mixed $object
+     * @return array<string, mixed>|null
      */
     private function toResourceIdentifier(
         ResourceInterface $resource,
@@ -440,6 +393,7 @@ class ResourceTransformerTest extends TestCase
 
     /**
      * @param mixed $object
+     * @return array<string, mixed>|null
      */
     private function toResourceObject(
         ResourceInterface $resource,
@@ -468,6 +422,7 @@ class ResourceTransformerTest extends TestCase
 
     /**
      * @param mixed $object
+     * @return array<string, mixed>|null
      */
     private function toRelationshipObject(
         ResourceInterface $resource,
@@ -495,6 +450,12 @@ class ResourceTransformerTest extends TestCase
         return $transformer->transformToRelationshipObject($transformation, new DummyData());
     }
 
+    /**
+     * @param array<string, callable> $attributes
+     * @param array<string> $defaultRelationships
+     * @param array<mixed> $meta
+     * @param array<string, callable> $relationships
+     */
     private function createResource(
         string $type = "",
         string $id = "",

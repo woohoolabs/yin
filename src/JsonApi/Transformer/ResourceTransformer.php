@@ -6,6 +6,7 @@ namespace WoohooLabs\Yin\JsonApi\Transformer;
 
 use WoohooLabs\Yin\JsonApi\Schema\Data\DataInterface;
 use WoohooLabs\Yin\JsonApi\Schema\Relationship\AbstractRelationship;
+use WoohooLabs\Yin\JsonApi\Schema\Resource\ResourceInterface;
 
 use function array_diff;
 use function array_flip;
@@ -13,12 +14,14 @@ use function array_keys;
 use function assert;
 
 /**
+ * @phpstan-import-type ResourceObject from DataInterface
  * @internal
  */
 final class ResourceTransformer
 {
     /**
      * Transforms the original resource to a JSON:API resource object.
+     * @return ResourceObject|null
      */
     public function transformToResourceObject(ResourceTransformation $transformation, DataInterface $data): ?array
     {
@@ -32,7 +35,7 @@ final class ResourceTransformer
             $transformation->exceptionFactory
         );
 
-        $this->transformResourceIdentifier($transformation);
+        $this->transformResourceIdentifier($transformation, $transformation->resource);
         $this->transformLinksObject($transformation);
         $this->transformAttributesObject($transformation);
         $this->transformRelationshipsObject($transformation, $data);
@@ -45,6 +48,7 @@ final class ResourceTransformer
 
     /**
      * Transforms the original resource to a JSON:API resource identifier.
+     * @return ResourceObject|null
      */
     public function transformToResourceIdentifier(ResourceTransformation $transformation): ?array
     {
@@ -58,7 +62,7 @@ final class ResourceTransformer
             $transformation->exceptionFactory
         );
 
-        $this->transformResourceIdentifier($transformation);
+        $this->transformResourceIdentifier($transformation, $transformation->resource);
 
         assert($transformation->resource !== null);
         $transformation->resource->clearTransformation();
@@ -68,6 +72,7 @@ final class ResourceTransformer
 
     /**
      * Transforms a relationship of the original resource to a JSON:API relationship.
+     * @return array<string, mixed>|null
      */
     public function transformToRelationshipObject(ResourceTransformation $transformation, DataInterface $data): ?array
     {
@@ -92,22 +97,21 @@ final class ResourceTransformer
         return $transformation->result;
     }
 
-    private function transformResourceIdentifier(ResourceTransformation $transformation): void
+    /**
+     * @phpstan-assert ResourceTransformation&object{result: ResourceObject} $transformation
+     */
+    private function transformResourceIdentifier(ResourceTransformation $transformation, ResourceInterface $resource): void
     {
-        if ($transformation->object === null || $transformation->resource === null) {
-            return;
-        }
-
-        $type = $transformation->resource->getType($transformation->object);
+        $type = $resource->getType($transformation->object);
         $transformation->resourceType = $type;
-        $id = $transformation->resource->getId($transformation->object);
+        $id = $resource->getId($transformation->object);
 
         $transformation->result = [
             "type" => $type,
             "id" => $id,
         ];
 
-        $meta = $transformation->resource->getMeta($transformation->object);
+        $meta = $resource->getMeta($transformation->object);
         if (empty($meta) === false) {
             $transformation->result["meta"] = $meta;
         }
@@ -169,6 +173,10 @@ final class ResourceTransformer
         $transformation->currentRelationshipName = "";
     }
 
+    /**
+     * @param array<array-key, mixed> $defaultRelationships
+     * @return array<string, mixed>|null
+     */
     private function transformRelationshipObject(
         ResourceTransformation $transformation,
         DataInterface $data,
@@ -190,6 +198,9 @@ final class ResourceTransformer
         return $relationship->transform($transformation, $this, $data, $defaultRelationships);
     }
 
+    /**
+     * @param array<string, callable> $relationships
+     */
     private function validateRelationships(ResourceTransformation $transformation, array $relationships): void
     {
         $requestedRelationships = $transformation->request->getIncludedRelationships($transformation->basePath);

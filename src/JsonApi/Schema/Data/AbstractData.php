@@ -7,22 +7,23 @@ namespace WoohooLabs\Yin\JsonApi\Schema\Data;
 use function array_values;
 
 /**
+ * @phpstan-import-type ResourceObject from DataInterface
  * @internal
  */
 abstract class AbstractData implements DataInterface
 {
     /**
-     * @var array
+     * @var array<string, ResourceObject>
      */
     protected $resources = [];
 
     /**
-     * @var array
+     * @var array<string, ResourceObject>
      */
     protected $primaryKeys = [];
 
     /**
-     * @var array
+     * @var array<string, ResourceObject>
      */
     protected $includedKeys = [];
 
@@ -67,7 +68,7 @@ abstract class AbstractData implements DataInterface
     /**
      * @return $this
      */
-    public function addPrimaryResource(array $transformedResource = [])
+    public function addPrimaryResource(array $transformedResource)
     {
         $type = $transformedResource["type"];
         $id = $transformedResource["id"];
@@ -110,6 +111,9 @@ abstract class AbstractData implements DataInterface
         return array_values($this->includedKeys);
     }
 
+    /**
+     * @param ResourceObject $transformedResource
+     */
     protected function addResourceToPrimaryData(array $transformedResource): void
     {
         $type = $transformedResource["type"];
@@ -120,6 +124,9 @@ abstract class AbstractData implements DataInterface
         $this->primaryKeys[$key] = &$this->resources[$key];
     }
 
+    /**
+     * @param ResourceObject $transformedResource
+     */
     protected function addResourceToIncludedData(array $transformedResource): void
     {
         $type = $transformedResource["type"];

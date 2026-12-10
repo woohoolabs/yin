@@ -16,7 +16,7 @@ class ErrorDocument extends AbstractErrorDocument
     protected $jsonApi;
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     protected $meta = [];
 
@@ -60,6 +60,9 @@ class ErrorDocument extends AbstractErrorDocument
         return $this->meta;
     }
 
+    /**
+     * @param array<mixed> $meta
+     */
     public function setMeta(array $meta): ErrorDocument
     {
         $this->meta = $meta;

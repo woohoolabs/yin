@@ -9,15 +9,11 @@ use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\Yin\JsonApi\Schema\Document\ResourceDocumentInterface;
 
 /**
+ * @extends AbstractDocumentTransformation<ResourceDocumentInterface>
  * @internal
  */
 class ResourceDocumentTransformation extends AbstractDocumentTransformation
 {
-    /**
-     * @var ResourceDocumentInterface
-     */
-    public $document;
-
     /**
      * @var mixed
      */
@@ -35,6 +31,7 @@ class ResourceDocumentTransformation extends AbstractDocumentTransformation
 
     /**
      * @param mixed $object
+     * @param array<mixed> $additionalMeta
      */
     public function __construct(
         ResourceDocumentInterface $document,

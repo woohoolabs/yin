@@ -9,26 +9,20 @@ use WoohooLabs\Yin\JsonApi\Exception\InclusionUnsupported;
 
 class InclusionUnsupportedTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getMessage(): void
+    public function testGetMessage(): void
     {
         $exception = $this->createException();
-        $this->assertEquals("Inclusion is not supported!", $exception->getMessage());
+        $this->assertSame("Inclusion is not supported!", $exception->getMessage());
     }
 
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $exception = $this->createException();
 
         $errors = $exception->getErrorDocument()->getErrors();
 
         $this->assertCount(1, $errors);
-        $this->assertEquals("400", $errors[0]->getStatus());
+        $this->assertSame("400", $errors[0]->getStatus());
     }
 
     private function createException(): InclusionUnsupported
