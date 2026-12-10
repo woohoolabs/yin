@@ -15,30 +15,21 @@ use WoohooLabs\Yin\JsonApi\Transformer\ResourceTransformer;
 
 class StubResourceDocument extends AbstractResourceDocument
 {
-    /**
-     * @var JsonApiObject|null
-     */
-    protected $jsonApi;
+    protected ?JsonApiObject $jsonApi = null;
 
     /**
      * @var array<mixed>
      */
-    protected $meta;
+    protected array $meta;
 
-    /**
-     * @var DocumentLinks|null
-     */
-    protected $links;
+    protected ?DocumentLinks $links = null;
 
-    /**
-     * @var DataInterface|null
-     */
-    protected $data;
+    protected ?DataInterface $data = null;
 
     /**
      * @var array<string, mixed>
      */
-    protected $relationshipResponseContent;
+    protected array $relationshipResponseContent;
 
     /**
      * @param array<mixed> $meta
@@ -96,10 +87,7 @@ class StubResourceDocument extends AbstractResourceDocument
         return $this->request;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getObject()
+    public function getObject(): mixed
     {
         return $this->object;
     }

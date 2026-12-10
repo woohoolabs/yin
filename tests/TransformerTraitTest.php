@@ -88,10 +88,7 @@ class TransformerTraitTest extends TestCase
         );
     }
 
-    /**
-     * @return mixed
-     */
-    private function createTransformerTrait()
+    private function createTransformerTrait(): mixed
     {
         return new class {
             use TransformerTrait;

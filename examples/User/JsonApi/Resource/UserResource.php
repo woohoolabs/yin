@@ -12,10 +12,7 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\AbstractResource;
 
 class UserResource extends AbstractResource
 {
-    /**
-     * @var ContactResource
-     */
-    private $contactTransformer;
+    private ContactResource $contactTransformer;
 
     public function __construct(ContactResource $contactTransformer)
     {
@@ -29,7 +26,7 @@ class UserResource extends AbstractResource
      *
      * @param array $user
      */
-    public function getType($user): string
+    public function getType(mixed $user): string
     {
         return "users";
     }
@@ -41,7 +38,7 @@ class UserResource extends AbstractResource
      *
      * @param array $user
      */
-    public function getId($user): string
+    public function getId(mixed $user): string
     {
         return (string) $user["id"];
     }
@@ -54,7 +51,7 @@ class UserResource extends AbstractResource
      *
      * @param array $user
      */
-    public function getMeta($user): array
+    public function getMeta(mixed $user): array
     {
         return [];
     }
@@ -67,7 +64,7 @@ class UserResource extends AbstractResource
      *
      * @param array $user
      */
-    public function getLinks($user): ?ResourceLinks
+    public function getLinks(mixed $user): ?ResourceLinks
     {
         return null;
     }
@@ -82,13 +79,13 @@ class UserResource extends AbstractResource
      * @param array $user
      * @return callable[]
      */
-    public function getAttributes($user): array
+    public function getAttributes(mixed $user): array
     {
         return [
-            "firstname" => function (array $user) {
+            "firstname" => function (array $user): string {
                 return $user["firstname"];
             },
-            "surname" => function (array $user) {
+            "surname" => function (array $user): string {
                 return $user["lastname"];
             },
         ];
@@ -99,7 +96,7 @@ class UserResource extends AbstractResource
      *
      * @param array $user
      */
-    public function getDefaultIncludedRelationships($user): array
+    public function getDefaultIncludedRelationships(mixed $user): array
     {
         return [];
     }
@@ -114,10 +111,10 @@ class UserResource extends AbstractResource
      * @param array $user
      * @return callable[]
      */
-    public function getRelationships($user): array
+    public function getRelationships(mixed $user): array
     {
         return [
-            "contacts" => function (array $user) {
+            "contacts" => function (array $user): ToManyRelationship {
                 return ToManyRelationship::create()
                         ->setLinks(
                             RelationshipLinks::createWithoutBaseUri(
@@ -125,7 +122,7 @@ class UserResource extends AbstractResource
                                 new Link("/users/" . $user["id"] . "/relationships/contacts")
                             )
                         )
-                        ->setDataAsCallable(function () use ($user) {
+                        ->setDataAsCallable(function () use ($user): array {
                             return $user["contacts"];
                         }, $this->contactTransformer)
                         ->omitDataWhenNotIncluded();

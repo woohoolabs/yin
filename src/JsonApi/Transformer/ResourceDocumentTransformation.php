@@ -14,28 +14,18 @@ use WoohooLabs\Yin\JsonApi\Schema\Document\ResourceDocumentInterface;
  */
 class ResourceDocumentTransformation extends AbstractDocumentTransformation
 {
-    /**
-     * @var mixed
-     */
-    public $object;
+    public mixed $object = null;
+
+    public string $basePath;
+
+    public string $requestedRelationshipName;
 
     /**
-     * @var string
-     */
-    public $basePath;
-
-    /**
-     * @var string
-     */
-    public $requestedRelationshipName;
-
-    /**
-     * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
     public function __construct(
         ResourceDocumentInterface $document,
-        $object,
+        mixed $object,
         JsonApiRequestInterface $request,
         string $basePath,
         string $relationpshipName,

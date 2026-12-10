@@ -26,17 +26,15 @@ class Responder extends AbstractResponder
 
     /**
      * Returns a "200 Ok" response, containing a document in the body with the resource.
-     * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
-    public function ok(ResourceDocumentInterface $document, $object, array $additionalMeta = []): ResponseInterface
+    public function ok(ResourceDocumentInterface $document, mixed $object, array $additionalMeta = []): ResponseInterface
     {
         return $this->getResourceResponse($document, $object, 200, $additionalMeta);
     }
 
     /**
      * Returns a "200 Ok" response, containing a document in the body with the resource metadata.
-     * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
     public function okWithMeta(DocumentInterface $document, mixed $object = null, array $additionalMeta = []): ResponseInterface
@@ -47,13 +45,12 @@ class Responder extends AbstractResponder
     /**
      * Returns a "200 Ok" response, containing a document in the body with the relationship. You can also
      * pass additional meta information for the document in the $additionalMeta argument.
-     * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
     public function okWithRelationship(
         string $relationshipName,
         ResourceDocumentInterface $document,
-        $object,
+        mixed $object,
         array $additionalMeta = []
     ): ResponseInterface {
         return $this->getRelationshipResponse(
@@ -68,10 +65,9 @@ class Responder extends AbstractResponder
     /**
      * Returns a "201 Created" response, containing a document in the body with the newly created resource. You can also
      * pass additional meta information for the document in the $additionalMeta argument.
-     * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
-    public function created(ResourceDocumentInterface $document, $object, array $additionalMeta = []): ResponseInterface
+    public function created(ResourceDocumentInterface $document, mixed $object, array $additionalMeta = []): ResponseInterface
     {
         return $this->getResourceResponse($document, $object, 201, $additionalMeta);
     }
@@ -79,7 +75,6 @@ class Responder extends AbstractResponder
     /**
      * Returns a "201 Created" response, containing a document in the body with the newly created resource metadata.
      * You can also pass additional meta information for the document in the $additionalMeta argument.
-     * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
     public function createdWithMeta(DocumentInterface $document, mixed $object = null, array $additionalMeta = []): ResponseInterface
@@ -92,13 +87,12 @@ class Responder extends AbstractResponder
     /**
      * Returns a "200 Ok" response, containing a document in the body with the relationship. You can also
      * pass additional meta information for the document in the $additionalMeta argument.
-     * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
     public function createdWithRelationship(
         string $relationshipName,
         ResourceDocumentInterface $document,
-        $object,
+        mixed $object,
         array $additionalMeta = []
     ): ResponseInterface {
         return $this->getRelationshipResponse(

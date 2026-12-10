@@ -11,7 +11,7 @@ class ResourceIdentifierIdMissing extends AbstractJsonApiException
     /**
      * @var array<array-key, mixed>
      */
-    private $resourceIdentifier;
+    private array $resourceIdentifier;
 
     /**
      * @param array<array-key, mixed> $resourceIdentifier

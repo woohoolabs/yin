@@ -13,7 +13,7 @@ abstract class AbstractErrorDocument implements ErrorDocumentInterface
     /**
      * @var Error[]
      */
-    protected $errors = [];
+    protected array $errors = [];
 
     /**
      * @return Error[]
@@ -27,7 +27,7 @@ abstract class AbstractErrorDocument implements ErrorDocumentInterface
      * Includes a new error in the error document.
      * @return $this
      */
-    public function addError(Error $error)
+    public function addError(Error $error): static
     {
         $this->errors[] = $error;
 

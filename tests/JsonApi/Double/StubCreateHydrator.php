@@ -13,20 +13,11 @@ class StubCreateHydrator
 {
     use CreateHydratorTrait;
 
-    /**
-     * @var bool
-     */
-    private $isClientGeneratedIdException;
+    private bool $isClientGeneratedIdException;
 
-    /**
-     * @var string
-     */
-    private $generatedId;
+    private string $generatedId;
 
-    /**
-     * @var bool
-     */
-    private $logicException;
+    private bool $logicException;
 
     public function __construct(bool $isClientGeneratedIdException, string $generatedId, bool $logicException)
     {
@@ -58,10 +49,9 @@ class StubCreateHydrator
     }
 
     /**
-     * @param mixed $domainObject
-     * @return mixed|void
+     * @return array<array-key, mixed>
      */
-    protected function setId($domainObject, string $id)
+    protected function setId(mixed $domainObject, string $id): array
     {
         $domainObject["id"] = $id;
 
@@ -76,21 +66,17 @@ class StubCreateHydrator
     }
 
     /**
-     * @param mixed $domainObject
      * @param array<array-key, mixed> $data
-     * @return mixed
      */
-    protected function hydrateAttributes($domainObject, array $data)
+    protected function hydrateAttributes(mixed $domainObject, array $data): mixed
     {
         return $domainObject;
     }
 
     /**
-     * @param mixed $domainObject
      * @param array<array-key, mixed> $data
-     * @return mixed
      */
-    protected function hydrateRelationships($domainObject, array $data, ExceptionFactoryInterface $exceptionFactory)
+    protected function hydrateRelationships(mixed $domainObject, array $data, ExceptionFactoryInterface $exceptionFactory): mixed
     {
         return $domainObject;
     }

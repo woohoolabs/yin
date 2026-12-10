@@ -6,6 +6,7 @@ ADDED:
 
 CHANGED:
 
+- Declare native types on resource, relationship, responder and hydrator APIs. Update overridden methods and redeclared properties to match their parent signatures (__BREAKING CHANGE__)
 - Overrides of `okWithMeta()` and `createdWithMeta()` must accept `DocumentInterface` and an optional domain object (__BREAKING CHANGE__)
 - [#99](https://github.com/woohoolabs/yin/issues/99): Pass a PSR-17 response factory to `JsonApi` and `Responder`. Each response gets its own body stream. Migrate uses of `JsonApi::$response`, `getResponse()` and `setResponse()` to the response returned by the responder (__BREAKING CHANGE__)
 

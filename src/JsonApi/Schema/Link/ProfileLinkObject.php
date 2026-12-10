@@ -9,7 +9,7 @@ class ProfileLinkObject extends LinkObject
     /**
      * @var string[]
      */
-    private $aliases;
+    private array $aliases;
 
     /**
      * @param array<string, string> $aliases

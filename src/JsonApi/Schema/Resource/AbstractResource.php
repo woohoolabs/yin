@@ -12,26 +12,16 @@ abstract class AbstractResource implements ResourceInterface
 {
     use TransformerTrait;
 
-    /**
-     * @var JsonApiRequestInterface|null
-     */
-    protected $request;
+    protected ?JsonApiRequestInterface $request = null;
 
-    /**
-     * @var mixed
-     */
-    protected $object;
+    protected mixed $object = null;
 
-    /**
-     * @var ExceptionFactoryInterface|null
-     */
-    protected $exceptionFactory;
+    protected ?ExceptionFactoryInterface $exceptionFactory = null;
 
     /**
      * @internal
-     * @param mixed $object
      */
-    public function initializeTransformation(JsonApiRequestInterface $request, $object, ExceptionFactoryInterface $exceptionFactory): void
+    public function initializeTransformation(JsonApiRequestInterface $request, mixed $object, ExceptionFactoryInterface $exceptionFactory): void
     {
         $this->request = $request;
         $this->object = $object;

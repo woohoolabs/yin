@@ -13,57 +13,30 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\ResourceInterface;
  */
 class ResourceTransformation
 {
-    /**
-     * @var ResourceInterface|null
-     */
-    public $resource;
+    public ?ResourceInterface $resource = null;
 
-    /**
-     * @var mixed
-     */
-    public $object;
+    public mixed $object = null;
 
-    /**
-     * @var string
-     */
-    public $resourceType;
+    public string $resourceType;
 
-    /**
-     * @var JsonApiRequestInterface
-     */
-    public $request;
+    public JsonApiRequestInterface $request;
 
-    /**
-     * @var string
-     */
-    public $basePath;
+    public string $basePath;
 
-    /**
-     * @var string
-     */
-    public $requestedRelationshipName;
+    public string $requestedRelationshipName;
 
-    /**
-     * @var string
-     */
-    public $currentRelationshipName;
+    public string $currentRelationshipName;
 
-    /**
-     * @var ExceptionFactoryInterface
-     */
-    public $exceptionFactory;
+    public ExceptionFactoryInterface $exceptionFactory;
 
     /**
      * @var array<string, mixed>|null
      */
-    public $result;
+    public ?array $result = null;
 
-    /**
-     * @param mixed $object
-     */
     public function __construct(
         ?ResourceInterface $resource,
-        $object,
+        mixed $object,
         string $resourceType,
         JsonApiRequestInterface $request,
         string $basePath,

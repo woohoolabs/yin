@@ -19,20 +19,14 @@ use function ucfirst;
  */
 class ResponseBodyInvalidJsonApi extends AbstractJsonApiException
 {
-    /**
-     * @var ResponseInterface
-     */
-    protected $response;
+    protected ResponseInterface $response;
 
     /**
      * @var array<ValidationError>
      */
-    protected $validationErrors;
+    protected array $validationErrors;
 
-    /**
-     * @var bool
-     */
-    protected $includeOriginalBody;
+    protected bool $includeOriginalBody;
 
     /**
      * @param array<ValidationError> $validationErrors

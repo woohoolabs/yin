@@ -19,10 +19,7 @@ class MetaTraitTest extends TestCase
         $this->assertEquals(["abc" => "def"], $meta);
     }
 
-    /**
-     * @return mixed
-     */
-    private function createMetaTrait()
+    private function createMetaTrait(): mixed
     {
         return new class {
             use MetaTrait;

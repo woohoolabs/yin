@@ -114,14 +114,11 @@ class CreateHydratorTraitTest extends TestCase
         return new JsonApiRequest($psrRequest, new DefaultExceptionFactory(), new JsonDeserializer());
     }
 
-    /**
-     * @return StubCreateHydrator
-     */
     private function createHydrator(
         bool $clientGeneratedIdException = false,
         string $generatedId = "",
         bool $logicException = false
-    ) {
+    ): StubCreateHydrator {
         return new StubCreateHydrator($clientGeneratedIdException, $generatedId, $logicException);
     }
 }

@@ -40,10 +40,7 @@ class JsonDeserializerTest extends TestCase
         $this->assertEquals($parsedBody, $request->getParsedBody());
     }
 
-    /**
-     * @param mixed $body
-     */
-    private function createRequestWithJsonBody($body): ServerRequest
+    private function createRequestWithJsonBody(mixed $body): ServerRequest
     {
         $request = new ServerRequest();
 

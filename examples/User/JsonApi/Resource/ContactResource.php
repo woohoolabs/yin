@@ -17,7 +17,7 @@ class ContactResource extends AbstractResource
      *
      * @param array $contact
      */
-    public function getType($contact): string
+    public function getType(mixed $contact): string
     {
         return "contacts";
     }
@@ -29,7 +29,7 @@ class ContactResource extends AbstractResource
      *
      * @param array $contact
      */
-    public function getId($contact): string
+    public function getId(mixed $contact): string
     {
         return (string) $contact["id"];
     }
@@ -42,7 +42,7 @@ class ContactResource extends AbstractResource
      *
      * @param array $contact
      */
-    public function getMeta($contact): array
+    public function getMeta(mixed $contact): array
     {
         return [];
     }
@@ -55,7 +55,7 @@ class ContactResource extends AbstractResource
      *
      * @param array $contact
      */
-    public function getLinks($contact): ?ResourceLinks
+    public function getLinks(mixed $contact): ?ResourceLinks
     {
         return ResourceLinks::createWithoutBaseUri(new Link("/contacts/" . $this->getId($contact)));
     }
@@ -65,7 +65,7 @@ class ContactResource extends AbstractResource
      *
      * @param array $contact
      */
-    public function getDefaultIncludedRelationships($contact): array
+    public function getDefaultIncludedRelationships(mixed $contact): array
     {
         return [];
     }
@@ -80,10 +80,10 @@ class ContactResource extends AbstractResource
      * @param array $contact
      * @return callable[]
      */
-    public function getAttributes($contact): array
+    public function getAttributes(mixed $contact): array
     {
         return [
-            $contact["type"] => function (array $contact) {
+            $contact["type"] => function (array $contact): string {
                 return $contact["value"];
             },
         ];
@@ -99,7 +99,7 @@ class ContactResource extends AbstractResource
      * @param array $contact
      * @return callable[]
      */
-    public function getRelationships($contact): array
+    public function getRelationships(mixed $contact): array
     {
         return [];
     }

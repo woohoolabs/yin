@@ -10,25 +10,16 @@ use WoohooLabs\Yin\JsonApi\Transformer\ResourceDocumentTransformation;
 
 abstract class AbstractResourceDocument implements ResourceDocumentInterface
 {
-    /**
-     * @var JsonApiRequestInterface
-     */
-    protected $request;
+    protected ?JsonApiRequestInterface $request = null;
 
-    /**
-     * @var mixed
-     */
-    protected $object;
+    protected mixed $object = null;
 
-    /**
-     * @var ExceptionFactoryInterface
-     */
-    protected $exceptionFactory;
+    protected ?ExceptionFactoryInterface $exceptionFactory = null;
 
     /**
      * @var array<mixed>
      */
-    protected $additionalMeta = [];
+    protected array $additionalMeta = [];
 
     /**
      * @internal

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Schema\Document;
 
+use TypeError;
 use WoohooLabs\Yin\JsonApi\Schema\Data\DataInterface;
 use WoohooLabs\Yin\JsonApi\Schema\Data\SingleResourceData;
 use WoohooLabs\Yin\JsonApi\Schema\Resource\ResourceInterface;
@@ -13,10 +14,7 @@ use WoohooLabs\Yin\JsonApi\Transformer\ResourceTransformer;
 
 abstract class AbstractSingleResourceDocument extends AbstractResourceDocument
 {
-    /**
-     * @var ResourceInterface
-     */
-    protected $resource;
+    protected ResourceInterface $resource;
 
     public function __construct(ResourceInterface $resource)
     {
@@ -25,6 +23,10 @@ abstract class AbstractSingleResourceDocument extends AbstractResourceDocument
 
     public function getResource(): ResourceInterface
     {
+        if ($this->request === null || $this->exceptionFactory === null) {
+            throw new TypeError("Initialize the document transformation before accessing its resource.");
+        }
+
         $this->resource->initializeTransformation($this->request, $this->object, $this->exceptionFactory);
 
         return $this->resource;

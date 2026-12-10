@@ -23,10 +23,7 @@ class FakeRelationship extends AbstractRelationship
         return [];
     }
 
-    /**
-     * @return mixed
-     */
-    public function getRelationshipData()
+    public function getRelationshipData(): mixed
     {
         return $this->getData();
     }

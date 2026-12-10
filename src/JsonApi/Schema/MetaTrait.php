@@ -9,7 +9,7 @@ trait MetaTrait
     /**
      * @var array<mixed>
      */
-    protected $meta = [];
+    protected array $meta = [];
 
     /**
      * @return array<mixed>
@@ -23,7 +23,7 @@ trait MetaTrait
      * @param array<mixed> $meta
      * @return $this
      */
-    public function setMeta(array $meta)
+    public function setMeta(array $meta): static
     {
         $this->meta = $meta;
 

@@ -10,44 +10,19 @@ class StubCursorBasedPaginationProvider
 {
     use CursorBasedPaginationLinkProviderTrait;
 
-    /**
-     * @var mixed
-     */
-    private $firstItem;
+    private mixed $firstItem = null;
 
-    /**
-     * @var mixed
-     */
-    private $lastItem;
+    private mixed $lastItem = null;
 
-    /**
-     * @var mixed
-     */
-    private $currentItem;
+    private mixed $currentItem = null;
 
-    /**
-     * @var mixed
-     */
-    private $previousItem;
+    private mixed $previousItem = null;
 
-    /**
-     * @var mixed
-     */
-    private $nextItem;
+    private mixed $nextItem = null;
 
-    /**
-     * @var int
-     */
-    private $size;
+    private int $size;
 
-    /**
-     * @param mixed $firstItem
-     * @param mixed $lastItem
-     * @param mixed $currentItem
-     * @param mixed $previousItem
-     * @param mixed $nextItem
-     */
-    public function __construct($firstItem, $lastItem, $currentItem, $previousItem, $nextItem, int $size)
+    public function __construct(mixed $firstItem, mixed $lastItem, mixed $currentItem, mixed $previousItem, mixed $nextItem, int $size)
     {
         $this->firstItem = $firstItem;
         $this->lastItem = $lastItem;
@@ -57,42 +32,27 @@ class StubCursorBasedPaginationProvider
         $this->size = $size;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getFirstItem()
+    public function getFirstItem(): mixed
     {
         return $this->firstItem;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getLastItem()
+    public function getLastItem(): mixed
     {
         return $this->lastItem;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getCurrentItem()
+    public function getCurrentItem(): mixed
     {
         return $this->currentItem;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getPreviousItem()
+    public function getPreviousItem(): mixed
     {
         return $this->previousItem;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getNextItem()
+    public function getNextItem(): mixed
     {
         return $this->nextItem;
     }

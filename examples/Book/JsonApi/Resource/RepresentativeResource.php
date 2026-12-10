@@ -16,7 +16,7 @@ class RepresentativeResource extends AbstractResource
      *
      * @param array $representative
      */
-    public function getType($representative): string
+    public function getType(mixed $representative): string
     {
         return "representatives";
     }
@@ -28,7 +28,7 @@ class RepresentativeResource extends AbstractResource
      *
      * @param array $representative
      */
-    public function getId($representative): string
+    public function getId(mixed $representative): string
     {
         return (string) $representative["id"];
     }
@@ -41,7 +41,7 @@ class RepresentativeResource extends AbstractResource
      *
      * @param array $representative
      */
-    public function getMeta($representative): array
+    public function getMeta(mixed $representative): array
     {
         return [];
     }
@@ -54,7 +54,7 @@ class RepresentativeResource extends AbstractResource
      *
      * @param array $representative
      */
-    public function getLinks($representative): ?ResourceLinks
+    public function getLinks(mixed $representative): ?ResourceLinks
     {
         return null;
     }
@@ -69,13 +69,13 @@ class RepresentativeResource extends AbstractResource
      * @param array $representative
      * @return callable[]
      */
-    public function getAttributes($representative): array
+    public function getAttributes(mixed $representative): array
     {
         return [
-            "name" => function (array $representative) {
+            "name" => function (array $representative): string {
                 return $representative["name"];
             },
-            "email" => function (array $representative) {
+            "email" => function (array $representative): string {
                 return $representative["email"];
             },
         ];
@@ -86,7 +86,7 @@ class RepresentativeResource extends AbstractResource
      *
      * @param array $representative
      */
-    public function getDefaultIncludedRelationships($representative): array
+    public function getDefaultIncludedRelationships(mixed $representative): array
     {
         return [];
     }
@@ -101,7 +101,7 @@ class RepresentativeResource extends AbstractResource
      * @param array $representative
      * @return callable[]
      */
-    public function getRelationships($representative): array
+    public function getRelationships(mixed $representative): array
     {
         return [];
     }

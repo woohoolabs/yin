@@ -46,7 +46,7 @@ $routes = [
             ->withAttribute("action", GetAuthorsOfBookAction::class)
             ->withAttribute("id", $matches[1]);
     },
-    "POST /books" => function (JsonApiRequest $request) {
+    "POST /books" => function (JsonApiRequest $request): JsonApiRequest {
         return $request
             ->withAttribute("action", CreateBookAction::class);
     },

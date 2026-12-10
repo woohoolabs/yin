@@ -88,7 +88,7 @@ class AbstractHydratorTest extends TestCase
             ],
         ];
         $attributeHydrator = [
-            "height" => function (array &$elephant, $attribute): void {
+            "height" => function (array &$elephant, ?int $attribute): void {
                 $elephant["height"] = $attribute;
             },
         ];
@@ -110,7 +110,7 @@ class AbstractHydratorTest extends TestCase
             ],
         ];
         $attributeHydrator = [
-            "weight" => function (array &$elephant, $attribute): void {
+            "weight" => function (array &$elephant, int $attribute): void {
                 $elephant["weight"] = $attribute;
             },
         ];
@@ -133,7 +133,7 @@ class AbstractHydratorTest extends TestCase
             ],
         ];
         $attributeHydrator = [
-            "weight" => function (array &$elephant, $attribute): void {
+            "weight" => function (array &$elephant, int $attribute): void {
                 $elephant["weight"] = $attribute;
             },
         ];
@@ -156,7 +156,7 @@ class AbstractHydratorTest extends TestCase
             ],
         ];
         $attributeHydrator = [
-            "weight" => function (array $elephant, $attribute): array {
+            "weight" => function (array $elephant, int $attribute): array {
                 $elephant["weight"] = $attribute;
                 return $elephant;
             },

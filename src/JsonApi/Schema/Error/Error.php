@@ -11,40 +11,19 @@ class Error
 {
     use MetaTrait;
 
-    /**
-     * @var string
-     */
-    protected $id = "";
+    protected string $id = "";
 
-    /**
-     * @var ErrorLinks|null
-     */
-    protected $links;
+    protected ?ErrorLinks $links = null;
 
-    /**
-     * @var string
-     */
-    protected $status = "";
+    protected string $status = "";
 
-    /**
-     * @var string
-     */
-    protected $code = "";
+    protected string $code = "";
 
-    /**
-     * @var string
-     */
-    protected $title = "";
+    protected string $title = "";
 
-    /**
-     * @var string
-     */
-    protected $detail = "";
+    protected string $detail = "";
 
-    /**
-     * @var ErrorSource|null
-     */
-    protected $source;
+    protected ?ErrorSource $source = null;
 
     public static function create(): Error
     {

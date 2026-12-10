@@ -17,20 +17,11 @@ use function realpath;
  */
 abstract class AbstractMessageValidator
 {
-    /**
-     * @var ExceptionFactoryInterface
-     */
-    protected $exceptionFactory;
+    protected ExceptionFactoryInterface $exceptionFactory;
 
-    /**
-     * @var bool
-     */
-    protected $includeOriginalMessage;
+    protected bool $includeOriginalMessage;
 
-    /**
-     * @var string|null
-     */
-    protected $customSchemaPath;
+    protected ?string $customSchemaPath = null;
 
     public function __construct(
         ExceptionFactoryInterface $exceptionFactory,

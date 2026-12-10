@@ -22,11 +22,9 @@ abstract class AbstractHydrator implements HydratorInterface, UpdateRelationship
      * If the request method is POST then the domain object is hydrated
      * as a create. If it is a PATCH request then the domain object is
      * hydrated as an update.
-     * @param mixed $domainObject
-     * @return mixed
      * @throws ResourceTypeMissing|JsonApiExceptionInterface
      */
-    public function hydrate(JsonApiRequestInterface $request, ExceptionFactoryInterface $exceptionFactory, $domainObject)
+    public function hydrate(JsonApiRequestInterface $request, ExceptionFactoryInterface $exceptionFactory, mixed $domainObject): mixed
     {
         if ($request->getMethod() === "POST") {
             $domainObject = $this->hydrateForCreate($request, $exceptionFactory, $domainObject);
@@ -40,27 +38,24 @@ abstract class AbstractHydrator implements HydratorInterface, UpdateRelationship
     }
 
     /**
-     * @param mixed $domainObject
-     * @return mixed
      * @throws RelationshipNotExists|JsonApiExceptionInterface
      */
     public function hydrateRelationship(
         string $relationship,
         JsonApiRequestInterface $request,
         ExceptionFactoryInterface $exceptionFactory,
-        $domainObject
-    ) {
+        mixed $domainObject
+    ): mixed {
         return $this->hydrateForRelationshipUpdate($relationship, $request, $exceptionFactory, $domainObject);
     }
 
     /**
      * You can validate the domain object after it has been hydrated from the request.
-     * @param mixed $domainObject
      */
     protected function validateDomainObject(
         JsonApiRequestInterface $request,
         ExceptionFactoryInterface $exceptionFactory,
-        $domainObject
+        mixed $domainObject
     ): void {
     }
 }

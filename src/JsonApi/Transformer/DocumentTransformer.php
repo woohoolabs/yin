@@ -14,10 +14,7 @@ use function array_is_list;
  */
 final class DocumentTransformer
 {
-    /**
-     * @var ResourceTransformer
-     */
-    private $resourceTransformer;
+    private ResourceTransformer $resourceTransformer;
 
     public function __construct()
     {

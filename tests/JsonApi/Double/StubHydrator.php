@@ -13,17 +13,17 @@ class StubHydrator extends AbstractHydrator
     /**
      * @var list<string>
      */
-    private $acceptedTypes;
+    private array $acceptedTypes;
 
     /**
      * @var array<string, callable>
      */
-    private $attributeHydrator;
+    private array $attributeHydrator;
 
     /**
      * @var array<string, callable>
      */
-    private $relationshipHydrator;
+    private array $relationshipHydrator;
 
     /**
      * @param list<string> $acceptedTypes
@@ -57,10 +57,7 @@ class StubHydrator extends AbstractHydrator
         return "1";
     }
 
-    /**
-     * @return void
-     */
-    protected function setId($domainObject, string $id)
+    protected function setId(mixed $domainObject, string $id): void
     {
     }
 
@@ -68,12 +65,12 @@ class StubHydrator extends AbstractHydrator
     {
     }
 
-    protected function getAttributeHydrator($domainObject): array
+    protected function getAttributeHydrator(mixed $domainObject): array
     {
         return $this->attributeHydrator;
     }
 
-    protected function getRelationshipHydrator($domainObject): array
+    protected function getRelationshipHydrator(mixed $domainObject): array
     {
         return $this->relationshipHydrator;
     }

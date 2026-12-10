@@ -13,15 +13,9 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\AbstractResource;
 
 class BookResource extends AbstractResource
 {
-    /**
-     * @var AuthorResource
-     */
-    private $authorResource;
+    private AuthorResource $authorResource;
 
-    /**
-     * @var PublisherResource
-     */
-    private $publisherResource;
+    private PublisherResource $publisherResource;
 
     public function __construct(
         AuthorResource $authorResource,
@@ -38,7 +32,7 @@ class BookResource extends AbstractResource
      *
      * @param array $book
      */
-    public function getType($book): string
+    public function getType(mixed $book): string
     {
         return "books";
     }
@@ -50,7 +44,7 @@ class BookResource extends AbstractResource
      *
      * @param array $book
      */
-    public function getId($book): string
+    public function getId(mixed $book): string
     {
         return (string) $book["id"];
     }
@@ -63,7 +57,7 @@ class BookResource extends AbstractResource
      *
      * @param array $book
      */
-    public function getMeta($book): array
+    public function getMeta(mixed $book): array
     {
         return [];
     }
@@ -76,7 +70,7 @@ class BookResource extends AbstractResource
      *
      * @param array $book
      */
-    public function getLinks($book): ?ResourceLinks
+    public function getLinks(mixed $book): ?ResourceLinks
     {
         return ResourceLinks::createWithoutBaseUri(new Link($this->getSelfLinkHref($book)));
     }
@@ -98,22 +92,22 @@ class BookResource extends AbstractResource
      * @param array $book
      * @return callable[]
      */
-    public function getAttributes($book): array
+    public function getAttributes(mixed $book): array
     {
         return [
-            "title" => function (array $book) {
+            "title" => function (array $book): string {
                 return $book["title"];
             },
-            "isbn13" => function (array $book) {
+            "isbn13" => function (array $book): string {
                 return $book["isbn13"];
             },
-            "releaseDate" => function (array $book) {
+            "releaseDate" => function (array $book): string {
                 return $book["release_date"];
             },
-            "hardCover" => function (array $book) {
+            "hardCover" => function (array $book): bool {
                 return $book["hard_cover"];
             },
-            "pages" => function (array $book) {
+            "pages" => function (array $book): int {
                 return (int) $book["pages"];
             },
         ];
@@ -124,7 +118,7 @@ class BookResource extends AbstractResource
      *
      * @param array $book
      */
-    public function getDefaultIncludedRelationships($book): array
+    public function getDefaultIncludedRelationships(mixed $book): array
     {
         return ["authors"];
     }
@@ -139,17 +133,17 @@ class BookResource extends AbstractResource
      * @param array $book
      * @return callable[]
      */
-    public function getRelationships($book): array
+    public function getRelationships(mixed $book): array
     {
         return [
-            "authors" => function (array $book) {
+            "authors" => function (array $book): ToManyRelationship {
                 return ToManyRelationship::create()
                         ->setLinks(
                             new RelationshipLinks($this->getSelfLinkHref($book), new Link("/relationships/authors"))
                         )
                         ->setData($book["authors"], $this->authorResource);
             },
-            "publisher" => function ($book) {
+            "publisher" => function (array $book): ToOneRelationship {
                 return ToOneRelationship::create()
                         ->setLinks(
                             RelationshipLinks::createWithoutBaseUri()

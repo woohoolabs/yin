@@ -43,10 +43,9 @@ trait HydratorTrait
      * to be hydrated as their arguments, and they should mutate the state of the domain object.
      * If it is an immutable object or an array (and passing by reference isn't used),
      * the callable should return the domain object.
-     * @param mixed $domainObject
      * @return array<string, callable>
      */
-    abstract protected function getAttributeHydrator($domainObject): array;
+    abstract protected function getAttributeHydrator(mixed $domainObject): array;
 
     /**
      * Provides the relationship hydrators.
@@ -60,10 +59,9 @@ trait HydratorTrait
      * they should mutate the state of the domain object.
      * If it is an immutable object or an array (and passing by reference isn't used),
      * the callable should return the domain object.
-     * @param mixed $domainObject
      * @return array<string, callable>
      */
-    abstract protected function getRelationshipHydrator($domainObject): array;
+    abstract protected function getRelationshipHydrator(mixed $domainObject): array;
 
     /**
      * @param array<array-key, mixed> $data
@@ -83,11 +81,9 @@ trait HydratorTrait
     }
 
     /**
-     * @param mixed $domainObject
      * @param array<array-key, mixed> $data
-     * @return mixed
      */
-    protected function hydrateAttributes($domainObject, array $data)
+    protected function hydrateAttributes(mixed $domainObject, array $data): mixed
     {
         if (empty($data["attributes"])) {
             return $domainObject;
@@ -109,11 +105,9 @@ trait HydratorTrait
     }
 
     /**
-     * @param mixed $domainObject
      * @param array<array-key, mixed> $data
-     * @return mixed
      */
-    protected function hydrateRelationships($domainObject, array $data, ExceptionFactoryInterface $exceptionFactory)
+    protected function hydrateRelationships(mixed $domainObject, array $data, ExceptionFactoryInterface $exceptionFactory): mixed
     {
         if (empty($data["relationships"])) {
             return $domainObject;
@@ -139,19 +133,17 @@ trait HydratorTrait
     }
 
     /**
-     * @param mixed $domainObject
      * @param array<array-key, mixed>|null $data
      * @param array<array-key, mixed>|null $relationshipData
-     * @return mixed
      */
     protected function doHydrateRelationship(
-        $domainObject,
+        mixed $domainObject,
         string $relationshipName,
         callable $hydrator,
         ExceptionFactoryInterface $exceptionFactory,
         ?array $relationshipData,
         ?array $data
-    ) {
+    ): mixed {
         $relationshipObject = $this->createRelationship(
             $relationshipData,
             $exceptionFactory
@@ -176,20 +168,17 @@ trait HydratorTrait
     }
 
     /**
-     * @param mixed $domainObject
-     * @param ToOneRelationship|ToManyRelationship $relationshipObject
      * @param array<array-key, mixed>|null $data
-     * @return mixed
      * @throws RelationshipTypeInappropriate|JsonApiExceptionInterface
      */
     protected function getRelationshipHydratorResult(
         string $relationshipName,
         callable $hydrator,
-        $domainObject,
-        $relationshipObject,
+        mixed $domainObject,
+        ToOneRelationship|ToManyRelationship $relationshipObject,
         ?array $data,
         ExceptionFactoryInterface $exceptionFactory
-    ) {
+    ): mixed {
         // Checking if the current and expected relationship types match
         $relationshipType = $this->getRelationshipType($relationshipObject);
         $expectedRelationshipType = $this->getRelationshipType($this->getArgumentTypeHintFromCallable($hydrator));
@@ -224,10 +213,7 @@ trait HydratorTrait
         return $type->getName();
     }
 
-    /**
-     * @param object|string|null $object
-     */
-    protected function getRelationshipType($object): string
+    protected function getRelationshipType(object|string|null $object): string
     {
         if ($object instanceof ToOneRelationship || $object === ToOneRelationship::class) {
             return "to-one";
@@ -242,9 +228,8 @@ trait HydratorTrait
 
     /**
      * @param array<array-key, mixed>|null $relationship
-     * @return ToOneRelationship|ToManyRelationship|null
      */
-    private function createRelationship(?array $relationship, ExceptionFactoryInterface $exceptionFactory)
+    private function createRelationship(?array $relationship, ExceptionFactoryInterface $exceptionFactory): ToOneRelationship|ToManyRelationship|null
     {
         if ($relationship === null || array_key_exists("data", $relationship) === false) {
             return null;

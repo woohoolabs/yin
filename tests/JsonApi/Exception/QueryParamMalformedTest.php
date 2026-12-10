@@ -27,10 +27,7 @@ class QueryParamMalformedTest extends TestCase
         $this->assertEquals(["field" => "value"], $exception->getMalformedQueryParamValue());
     }
 
-    /**
-     * @param mixed $queryParamValue
-     */
-    private function createException(string $queryParam, $queryParamValue): QueryParamMalformed
+    private function createException(string $queryParam, mixed $queryParamValue): QueryParamMalformed
     {
         return new QueryParamMalformed($queryParam, $queryParamValue);
     }

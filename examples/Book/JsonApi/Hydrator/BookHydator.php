@@ -47,7 +47,7 @@ class BookHydator extends AbstractHydrator
         string $clientGeneratedId,
         JsonApiRequestInterface $request,
         ExceptionFactoryInterface $exceptionFactory
-    ) {
+    ): void {
         if ($clientGeneratedId !== null) {
             throw $exceptionFactory->createClientGeneratedIdNotSupportedException($request, $clientGeneratedId);
         }
@@ -71,9 +71,9 @@ class BookHydator extends AbstractHydrator
      * object can be returned.
      *
      * @param array $book
-     * @return mixed|void
+     * @return array<array-key, mixed>
      */
-    protected function setId($book, string $id)
+    protected function setId(mixed $book, string $id): array
     {
         $book["id"] = $id;
 
@@ -108,14 +108,14 @@ class BookHydator extends AbstractHydrator
      * @param array $book
      * @return array<string, callable>
      */
-    protected function getAttributeHydrator($book): array
+    protected function getAttributeHydrator(mixed $book): array
     {
         return [
-            "title" => function (array $book, $attribute, $data) {
+            "title" => function (array $book, string $attribute): array {
                 $book["title"] = $attribute;
                 return $book;
             },
-            "pages" => function (array &$book, $attribute, $data) {
+            "pages" => function (array &$book, int $attribute): void {
                 $book["pages"] = $attribute;
             },
         ];
@@ -137,10 +137,10 @@ class BookHydator extends AbstractHydrator
      * @param array $book
      * @return array<string, callable>
      */
-    protected function getRelationshipHydrator($book): array
+    protected function getRelationshipHydrator(mixed $book): array
     {
         return [
-            "authors" => function (array $book, ToManyRelationship $authors, $data, $relationshipName) {
+            "authors" => function (array $book, ToManyRelationship $authors): array {
                 if ($authors->isEmpty()) {
                     $book["authors"] = [];
                 } else {
@@ -149,7 +149,7 @@ class BookHydator extends AbstractHydrator
 
                 return $book;
             },
-            "publisher" => function (array &$book, ToOneRelationship $publisher, $data, $relationshipName) {
+            "publisher" => function (array &$book, ToOneRelationship $publisher): void {
                 if ($publisher->isEmpty()) {
                     $book["publisher"] = null;
                 } else {

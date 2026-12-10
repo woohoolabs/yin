@@ -19,7 +19,7 @@ class ToOneRelationship extends AbstractRelationship
         ResourceTransformer $resourceTransformer,
         DataInterface $data,
         array $defaultRelationships
-    ) {
+    ): array|false|null {
         if ($this->resource === null) {
             return false;
         }

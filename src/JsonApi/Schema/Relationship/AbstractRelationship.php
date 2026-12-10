@@ -17,30 +17,15 @@ abstract class AbstractRelationship
 {
     use MetaTrait;
 
-    /**
-     * @var RelationshipLinks|null
-     */
-    protected $links;
+    protected ?RelationshipLinks $links = null;
 
-    /**
-     * @var mixed
-     */
-    private $data;
+    private mixed $data = null;
 
-    /**
-     * @var bool
-     */
-    protected $isCallableData;
+    protected bool $isCallableData;
 
-    /**
-     * @var bool
-     */
-    protected $omitDataWhenNotIncluded;
+    protected bool $omitDataWhenNotIncluded;
 
-    /**
-     * @var ResourceInterface|null
-     */
-    protected $resource;
+    protected ?ResourceInterface $resource = null;
 
     /**
      * @internal
@@ -52,50 +37,41 @@ abstract class AbstractRelationship
         ResourceTransformer $resourceTransformer,
         DataInterface $data,
         array $defaultRelationships
-    );
+    ): array|false|null;
 
-    /**
-     * @return static
-     */
-    public static function create()
+    public static function create(): static
     {
         return new static();
     }
 
     /**
      * @param array<mixed> $meta
-     * @return static
      */
-    public static function createWithMeta(array $meta)
+    public static function createWithMeta(array $meta): static
     {
         return new static($meta);
     }
 
-    /**
-     * @return static
-     */
-    public static function createWithLinks(?RelationshipLinks $links)
+    public static function createWithLinks(?RelationshipLinks $links): static
     {
         return new static([], $links);
     }
 
     /**
      * @param array<array-key, mixed> $data
-     * @return static
      */
-    public static function createWithData(array $data, ResourceInterface $resource)
+    public static function createWithData(array $data, ResourceInterface $resource): static
     {
         return new static([], null, $data, $resource);
     }
 
     /**
-     * @param mixed $data
      * @param array<mixed> $meta
      */
     final public function __construct(
         array $meta = [],
         ?RelationshipLinks $links = null,
-        $data = null,
+        mixed $data = null,
         ?ResourceInterface $resource = null
     ) {
         $this->meta = $meta;
@@ -114,7 +90,7 @@ abstract class AbstractRelationship
     /**
      * @return $this
      */
-    public function setLinks(RelationshipLinks $links)
+    public function setLinks(RelationshipLinks $links): static
     {
         $this->links = $links;
 
@@ -122,10 +98,9 @@ abstract class AbstractRelationship
     }
 
     /**
-     * @param mixed $data
      * @return $this
      */
-    public function setData($data, ResourceInterface $resource)
+    public function setData(mixed $data, ResourceInterface $resource): static
     {
         $this->data = $data;
         $this->isCallableData = false;
@@ -137,7 +112,7 @@ abstract class AbstractRelationship
     /**
      * @return $this
      */
-    public function setDataAsCallable(callable $callableData, ResourceInterface $resource)
+    public function setDataAsCallable(callable $callableData, ResourceInterface $resource): static
     {
         $this->data = $callableData;
         $this->isCallableData = true;
@@ -149,7 +124,7 @@ abstract class AbstractRelationship
     /**
      * @return $this
      */
-    public function omitDataWhenNotIncluded()
+    public function omitDataWhenNotIncluded(): static
     {
         $this->omitDataWhenNotIncluded = true;
 
@@ -158,9 +133,8 @@ abstract class AbstractRelationship
 
     /**
      * @internal
-     * @return mixed
      */
-    protected function getData()
+    protected function getData(): mixed
     {
         return $this->isCallableData ? call_user_func($this->data, $this) : $this->data;
     }
@@ -223,7 +197,6 @@ abstract class AbstractRelationship
 
     /**
      * @internal
-     * @param mixed $object
      * @param array<array-key, mixed> $defaultRelationships
      * @return array<string, mixed>|null
      */
@@ -231,7 +204,7 @@ abstract class AbstractRelationship
         ResourceTransformation $transformation,
         ResourceTransformer $resourceTransformer,
         DataInterface $data,
-        $object,
+        mixed $object,
         array $defaultRelationships
     ): ?array {
         $relationshipTransformation = clone $transformation;

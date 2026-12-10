@@ -14,7 +14,7 @@ class InclusionUnrecognized extends AbstractJsonApiException
     /**
      * @var array<string>
      */
-    protected $unrecognizedIncludes;
+    protected array $unrecognizedIncludes;
 
     /**
      * @param array<string> $unrecognizedIncludes

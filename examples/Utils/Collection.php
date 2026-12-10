@@ -15,20 +15,11 @@ class Collection implements IteratorAggregate, PaginationLinkProviderInterface
 
     private ArrayIterator $items;
 
-    /**
-     * @var int
-     */
-    private $totalItems;
+    private int $totalItems;
 
-    /**
-     * @var int
-     */
-    private $page;
+    private int $page;
 
-    /**
-     * @var int
-     */
-    private $size;
+    private int $size;
 
     public function __construct(array $items, int $totalItems = 0, int $page = 0, int $size = 0)
     {
@@ -43,10 +34,7 @@ class Collection implements IteratorAggregate, PaginationLinkProviderInterface
         return $this->items;
     }
 
-    /**
-     * @param mixed $item
-     */
-    public function addItem($item): void
+    public function addItem(mixed $item): void
     {
         $this->items->append($item);
     }

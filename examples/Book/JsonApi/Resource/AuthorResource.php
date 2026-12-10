@@ -10,18 +10,13 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\AbstractResource;
 class AuthorResource extends AbstractResource
 {
     /**
-     * @var array
-     */
-    protected $object;
-
-    /**
      * Provides information about the "type" member of the current resource.
      *
      * The method returns the type of the current resource.
      *
      * @param array $author
      */
-    public function getType($author): string
+    public function getType(mixed $author): string
     {
         return "authors";
     }
@@ -33,7 +28,7 @@ class AuthorResource extends AbstractResource
      *
      * @param array $author
      */
-    public function getId($author): string
+    public function getId(mixed $author): string
     {
         return (string) $this->object["id"];
     }
@@ -46,7 +41,7 @@ class AuthorResource extends AbstractResource
      *
      * @param array $author
      */
-    public function getMeta($author): array
+    public function getMeta(mixed $author): array
     {
         return [];
     }
@@ -59,7 +54,7 @@ class AuthorResource extends AbstractResource
      *
      * @param array $author
      */
-    public function getLinks($author): ?ResourceLinks
+    public function getLinks(mixed $author): ?ResourceLinks
     {
         return null;
     }
@@ -73,11 +68,11 @@ class AuthorResource extends AbstractResource
      *
      * @param array $author
      */
-    public function getAttributes($author): array
+    public function getAttributes(mixed $author): array
     {
         return [
-            "name" => function () {
-                return $this->object["name"];
+            "name" => function (array $author): string {
+                return $author["name"];
             },
         ];
     }
@@ -87,7 +82,7 @@ class AuthorResource extends AbstractResource
      *
      * @param array $author
      */
-    public function getDefaultIncludedRelationships($author): array
+    public function getDefaultIncludedRelationships(mixed $author): array
     {
         return [];
     }
@@ -101,7 +96,7 @@ class AuthorResource extends AbstractResource
      *
      * @param array $author
      */
-    public function getRelationships($author): array
+    public function getRelationships(mixed $author): array
     {
         return [];
     }

@@ -126,19 +126,12 @@ class CursorBasedPaginationProviderTraitTest extends TestCase
         $this->assertSame("https://example.com/api/users?page%5Bcursor%5D=3&page%5Bsize%5D=10", $href);
     }
 
-    /**
-     * @param mixed $firstItem
-     * @param mixed $lastItem
-     * @param mixed $currentItem
-     * @param mixed $previousItem
-     * @param mixed $nextItem
-     */
     private function createProvider(
-        $firstItem,
-        $lastItem,
-        $currentItem,
-        $previousItem,
-        $nextItem,
+        mixed $firstItem,
+        mixed $lastItem,
+        mixed $currentItem,
+        mixed $previousItem,
+        mixed $nextItem,
         int $size
     ): StubCursorBasedPaginationProvider {
         return new StubCursorBasedPaginationProvider($firstItem, $lastItem, $currentItem, $previousItem, $nextItem, $size);

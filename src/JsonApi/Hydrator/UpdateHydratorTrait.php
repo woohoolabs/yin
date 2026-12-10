@@ -33,26 +33,17 @@ trait UpdateHydratorTrait
      * The method mutates the domain object and sets the given ID for it.
      * If it is an immutable object or an array the whole, updated domain
      * object can be returned.
-     * @param mixed $domainObject
      * @return mixed|void
      */
-    abstract protected function setId($domainObject, string $id);
+    abstract protected function setId(mixed $domainObject, string $id);
 
-    /**
-     * @param mixed $domainObject
-     * @return mixed
-     */
-    abstract protected function hydrateAttributes($domainObject, array $data);
+    abstract protected function hydrateAttributes(mixed $domainObject, array $data): mixed;
 
-    /**
-     * @param mixed $domainObject
-     * @return mixed
-     */
     abstract protected function hydrateRelationships(
-        $domainObject,
+        mixed $domainObject,
         array $data,
         ExceptionFactoryInterface $exceptionFactory
-    );
+    ): mixed;
 
     /**
      * Provides the relationship hydrators.
@@ -66,38 +57,31 @@ trait UpdateHydratorTrait
      * they should mutate the state of the domain object.
      * If it is an immutable object or an array (and passing by reference isn't used),
      * the callable should return the domain object.
-     * @param mixed $domainObject
      * @return array<string, callable>
      */
-    abstract protected function getRelationshipHydrator($domainObject): array;
+    abstract protected function getRelationshipHydrator(mixed $domainObject): array;
 
-    /**
-     * @param mixed $domainObject
-     * @return mixed
-     */
     abstract protected function doHydrateRelationship(
-        $domainObject,
+        mixed $domainObject,
         string $relationshipName,
         callable $hydrator,
         ExceptionFactoryInterface $exceptionFactory,
         ?array $relationshipData,
         ?array $data
-    );
+    ): mixed;
 
     /**
      * Hydrates the domain object from the updating request.
      *
      * The domain object's attributes and relationships are hydrated
      * according to the JSON:API specification.
-     * @param mixed $domainObject
-     * @return mixed
      * @throws JsonApiExceptionInterface
      */
     public function hydrateForUpdate(
         JsonApiRequestInterface $request,
         ExceptionFactoryInterface $exceptionFactory,
-        $domainObject
-    ) {
+        mixed $domainObject
+    ): mixed {
         $data = $request->getResource();
         if ($data === null) {
             throw $exceptionFactory->createDataMemberMissingException($request);
@@ -113,16 +97,14 @@ trait UpdateHydratorTrait
     }
 
     /**
-     * @param mixed $domainObject
-     * @return mixed
      * @throws RelationshipNotExists|JsonApiExceptionInterface
      */
     public function hydrateForRelationshipUpdate(
         string $relationship,
         JsonApiRequestInterface $request,
         ExceptionFactoryInterface $exceptionFactory,
-        $domainObject
-    ) {
+        mixed $domainObject
+    ): mixed {
         $relationshipHydrators = $this->getRelationshipHydrator($domainObject);
 
         if (isset($relationshipHydrators[$relationship]) === false) {
@@ -144,12 +126,10 @@ trait UpdateHydratorTrait
     }
 
     /**
-     * @param mixed $domainObject
      * @param array<array-key, mixed> $data
-     * @return mixed
      * @throws JsonApiExceptionInterface
      */
-    protected function hydrateIdForUpdate($domainObject, array $data, ExceptionFactoryInterface $exceptionFactory)
+    protected function hydrateIdForUpdate(mixed $domainObject, array $data, ExceptionFactoryInterface $exceptionFactory): mixed
     {
         if (empty($data["id"])) {
             throw $exceptionFactory->createResourceIdMissingException();

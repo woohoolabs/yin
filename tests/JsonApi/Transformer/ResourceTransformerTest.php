@@ -144,10 +144,10 @@ class ResourceTransformerTest extends TestCase
             ["abc" => "def"],
             new ResourceLinks(),
             [
-                "full_name" => function (array $object, JsonApiRequestInterface $request) {
+                "full_name" => function (array $object, JsonApiRequestInterface $request): string {
                     return $object["name"];
                 },
-                "birth" => function (array $object) {
+                "birth" => function (array $object): int {
                     return 2015 - $object["age"];
                 },
             ]
@@ -363,12 +363,11 @@ class ResourceTransformerTest extends TestCase
     }
 
     /**
-     * @param mixed $object
      * @return array<string, mixed>|null
      */
     private function toResourceIdentifier(
         ResourceInterface $resource,
-        $object,
+        mixed $object,
         ?JsonApiRequestInterface $request = null
     ): ?array {
         $transformation = new ResourceTransformation(
@@ -392,12 +391,11 @@ class ResourceTransformerTest extends TestCase
     }
 
     /**
-     * @param mixed $object
      * @return array<string, mixed>|null
      */
     private function toResourceObject(
         ResourceInterface $resource,
-        $object,
+        mixed $object,
         ?JsonApiRequestInterface $request = null
     ): ?array {
         $transformation = new ResourceTransformation(
@@ -421,12 +419,11 @@ class ResourceTransformerTest extends TestCase
     }
 
     /**
-     * @param mixed $object
      * @return array<string, mixed>|null
      */
     private function toRelationshipObject(
         ResourceInterface $resource,
-        $object,
+        mixed $object,
         ?JsonApiRequestInterface $request = null,
         string $requestedRelationshipName = ""
     ): ?array {

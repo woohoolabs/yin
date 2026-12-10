@@ -17,27 +17,21 @@ abstract class AbstractDocumentTransformation
     /**
      * @var TDocument
      */
-    public $document;
+    public DocumentInterface $document;
 
-    /**
-     * @var JsonApiRequestInterface
-     */
-    public $request;
+    public JsonApiRequestInterface $request;
 
     /**
      * @var array<mixed>
      */
-    public $additionalMeta;
+    public array $additionalMeta;
 
-    /**
-     * @var ExceptionFactoryInterface
-     */
-    public $exceptionFactory;
+    public ExceptionFactoryInterface $exceptionFactory;
 
     /**
      * @var array<string, mixed>
      */
-    public $result = [];
+    public array $result = [];
 
     /**
      * @param TDocument $document

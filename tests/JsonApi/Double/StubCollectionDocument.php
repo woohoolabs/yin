@@ -11,20 +11,14 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\ResourceInterface;
 
 class StubCollectionDocument extends AbstractCollectionDocument
 {
-    /**
-     * @var JsonApiObject|null
-     */
-    protected $jsonApi;
+    protected ?JsonApiObject $jsonApi = null;
 
     /**
      * @var array<mixed>
      */
-    protected $meta;
+    protected array $meta;
 
-    /**
-     * @var DocumentLinks|null
-     */
-    protected $links;
+    protected ?DocumentLinks $links = null;
 
     /**
      * @param array<mixed> $meta

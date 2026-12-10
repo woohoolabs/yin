@@ -9,21 +9,17 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class ResourceTypeUnacceptable extends AbstractJsonApiException
 {
-    /**
-     * @var mixed
-     */
-    protected $currentType;
+    protected mixed $currentType = null;
 
     /**
      * @var array<string>
      */
-    protected $acceptedTypes;
+    protected array $acceptedTypes;
 
     /**
-     * @param mixed $currentType
      * @param array<string> $acceptedTypes
      */
-    public function __construct($currentType, array $acceptedTypes)
+    public function __construct(mixed $currentType, array $acceptedTypes)
     {
         parent::__construct("Resource type '$currentType' is not a string or can't be accepted by the Hydrator!", 409);
         $this->currentType = $currentType;
@@ -42,10 +38,7 @@ class ResourceTypeUnacceptable extends AbstractJsonApiException
         ];
     }
 
-    /**
-     * @return mixed
-     */
-    public function getCurrentType()
+    public function getCurrentType(): mixed
     {
         return $this->currentType;
     }

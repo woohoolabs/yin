@@ -15,12 +15,10 @@ abstract class AbstractCreateHydrator implements HydratorInterface
     use CreateHydratorTrait;
 
     /**
-     * @param mixed $domainObject
-     * @return mixed
      * @throws ResourceTypeMissing|JsonApiExceptionInterface
      * @see CreateHydratorTrait::hydrateForCreate()
      */
-    public function hydrate(JsonApiRequestInterface $request, ExceptionFactoryInterface $exceptionFactory, $domainObject)
+    public function hydrate(JsonApiRequestInterface $request, ExceptionFactoryInterface $exceptionFactory, mixed $domainObject): mixed
     {
         $domainObject = $this->hydrateForCreate($request, $exceptionFactory, $domainObject);
 
@@ -31,12 +29,11 @@ abstract class AbstractCreateHydrator implements HydratorInterface
 
     /**
      * You can validate the domain object after it has been hydrated from the request.
-     * @param mixed $domainObject
      */
     protected function validateDomainObject(
         JsonApiRequestInterface $request,
         ExceptionFactoryInterface $exceptionFactory,
-        $domainObject
+        mixed $domainObject
     ): void {
     }
 }

@@ -10,10 +10,7 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\AbstractResource;
 
 class PublisherResource extends AbstractResource
 {
-    /**
-     * @var RepresentativeResource
-     */
-    private $representativeTransformer;
+    private RepresentativeResource $representativeTransformer;
 
     public function __construct(RepresentativeResource $representativeTransformer)
     {
@@ -27,7 +24,7 @@ class PublisherResource extends AbstractResource
      *
      * @param array $publisher
      */
-    public function getType($publisher): string
+    public function getType(mixed $publisher): string
     {
         return "publishers";
     }
@@ -39,7 +36,7 @@ class PublisherResource extends AbstractResource
      *
      * @param array $publisher
      */
-    public function getId($publisher): string
+    public function getId(mixed $publisher): string
     {
         return (string) $publisher["id"];
     }
@@ -52,7 +49,7 @@ class PublisherResource extends AbstractResource
      *
      * @param array $publisher
      */
-    public function getMeta($publisher): array
+    public function getMeta(mixed $publisher): array
     {
         return [];
     }
@@ -65,7 +62,7 @@ class PublisherResource extends AbstractResource
      *
      * @param array $publisher
      */
-    public function getLinks($publisher): ?ResourceLinks
+    public function getLinks(mixed $publisher): ?ResourceLinks
     {
         return null;
     }
@@ -80,10 +77,10 @@ class PublisherResource extends AbstractResource
      * @param array $publisher
      * @return callable[]
      */
-    public function getAttributes($publisher): array
+    public function getAttributes(mixed $publisher): array
     {
         return [
-            "name" => function (array $publisher) {
+            "name" => function (array $publisher): string {
                 return $publisher["name"];
             },
         ];
@@ -94,7 +91,7 @@ class PublisherResource extends AbstractResource
      *
      * @param array $publisher
      */
-    public function getDefaultIncludedRelationships($publisher): array
+    public function getDefaultIncludedRelationships(mixed $publisher): array
     {
         return [];
     }
@@ -109,10 +106,10 @@ class PublisherResource extends AbstractResource
      * @param array $publisher
      * @return callable[]
      */
-    public function getRelationships($publisher): array
+    public function getRelationships(mixed $publisher): array
     {
         return [
-            "representative" => function ($publisher) {
+            "representative" => function (array $publisher): ToOneRelationship {
                 return ToOneRelationship::create()
                         ->setData($publisher["representative"], $this->representativeTransformer);
             },

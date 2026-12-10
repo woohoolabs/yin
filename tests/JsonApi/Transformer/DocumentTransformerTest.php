@@ -280,12 +280,11 @@ class DocumentTransformerTest extends TestCase
     }
 
     /**
-     * @param mixed $object
      * @return array<string, mixed>
      */
     private function toMetaDocument(
         ResourceDocumentInterface $document,
-        $object,
+        mixed $object,
         ?JsonApiRequestInterface $request = null,
         string $requestedRelationshipName = ""
     ): array {
@@ -309,12 +308,11 @@ class DocumentTransformerTest extends TestCase
     }
 
     /**
-     * @param mixed $object
      * @return array<string, mixed>
      */
     private function toResourceDocument(
         ResourceDocumentInterface $document,
-        $object,
+        mixed $object,
         ?JsonApiRequestInterface $request = null,
         string $requestedRelationshipName = ""
     ): array {
@@ -338,12 +336,11 @@ class DocumentTransformerTest extends TestCase
     }
 
     /**
-     * @param mixed $object
      * @return array<string, mixed>
      */
     private function toRelationshipDocument(
         ResourceDocumentInterface $document,
-        $object,
+        mixed $object,
         ?JsonApiRequestInterface $request = null,
         string $requestedRelationshipName = ""
     ): array {

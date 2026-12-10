@@ -11,40 +11,31 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\AbstractResource;
 
 class StubResource extends AbstractResource
 {
-    /**
-     * @var string
-     */
-    protected $type;
+    protected string $type;
 
-    /**
-     * @var string
-     */
-    protected $id;
+    protected string $id;
 
     /**
      * @var array<mixed>
      */
-    protected $meta;
+    protected array $meta;
 
-    /**
-     * @var ResourceLinks|null
-     */
-    protected $links;
+    protected ?ResourceLinks $links = null;
 
     /**
      * @var array<string, callable>
      */
-    protected $attributes;
+    protected array $attributes;
 
     /**
      * @var array<string>
      */
-    protected $defaultRelationships;
+    protected array $defaultRelationships;
 
     /**
      * @var array<string, callable>
      */
-    protected $relationships;
+    protected array $relationships;
 
     /**
      * @param array<string, callable> $attributes
@@ -70,37 +61,37 @@ class StubResource extends AbstractResource
         $this->relationships = $relationships;
     }
 
-    public function getType($object): string
+    public function getType(mixed $object): string
     {
         return $this->type;
     }
 
-    public function getId($object): string
+    public function getId(mixed $object): string
     {
         return $this->id;
     }
 
-    public function getMeta($object): array
+    public function getMeta(mixed $object): array
     {
         return $this->meta;
     }
 
-    public function getLinks($object): ?ResourceLinks
+    public function getLinks(mixed $object): ?ResourceLinks
     {
         return $this->links;
     }
 
-    public function getAttributes($object): array
+    public function getAttributes(mixed $object): array
     {
         return $this->attributes;
     }
 
-    public function getDefaultIncludedRelationships($object): array
+    public function getDefaultIncludedRelationships(mixed $object): array
     {
         return $this->defaultRelationships;
     }
 
-    public function getRelationships($object): array
+    public function getRelationships(mixed $object): array
     {
         return $this->relationships;
     }
@@ -110,10 +101,7 @@ class StubResource extends AbstractResource
         return $this->request;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getObject()
+    public function getObject(): mixed
     {
         return $this->object;
     }

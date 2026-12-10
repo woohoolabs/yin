@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\Tests\JsonApi\Schema;
 
 use PHPUnit\Framework\TestCase;
+use TypeError;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceIdentifierIdInvalid;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceIdentifierIdMissing;
@@ -14,6 +15,18 @@ use WoohooLabs\Yin\JsonApi\Schema\ResourceIdentifier;
 
 class ResourceIdentifierTest extends TestCase
 {
+    public function testReadingAnUnsetTypeFails(): void
+    {
+        $this->expectException(TypeError::class);
+        (new ResourceIdentifier())->getType();
+    }
+
+    public function testReadingAnUnsetIdFails(): void
+    {
+        $this->expectException(TypeError::class);
+        (new ResourceIdentifier())->getId();
+    }
+
     public function testFromArrayWithMissingType(): void
     {
         $this->expectException(ResourceIdentifierTypeMissing::class);

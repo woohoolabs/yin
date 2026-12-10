@@ -27,25 +27,13 @@ use function strtolower;
 
 abstract class AbstractResponder
 {
-    /**
-     * @var JsonApiRequestInterface
-     */
-    protected $request;
+    protected JsonApiRequestInterface $request;
 
-    /**
-     * @var DocumentTransformer
-     */
-    protected $documentTransformer;
+    protected DocumentTransformer $documentTransformer;
 
-    /**
-     * @var ExceptionFactoryInterface $exceptionFactory
-     */
-    protected $exceptionFactory;
+    protected ExceptionFactoryInterface $exceptionFactory;
 
-    /**
-     * @var SerializerInterface
-     */
-    protected $serializer;
+    protected SerializerInterface $serializer;
 
     public function __construct(
         JsonApiRequestInterface $request,
@@ -60,12 +48,11 @@ abstract class AbstractResponder
     }
 
     /**
-     * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
     protected function getResourceResponse(
         ResourceDocumentInterface $document,
-        $object,
+        mixed $object,
         int $statusCode,
         array $additionalMeta = []
     ): ResponseInterface {
@@ -89,12 +76,11 @@ abstract class AbstractResponder
     }
 
     /**
-     * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
     protected function getMetaResponse(
         DocumentInterface $document,
-        $object,
+        mixed $object,
         int $statusCode,
         array $additionalMeta = []
     ): ResponseInterface {
@@ -120,13 +106,12 @@ abstract class AbstractResponder
     }
 
     /**
-     * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
     protected function getRelationshipResponse(
         string $relationshipName,
         ResourceDocumentInterface $document,
-        $object,
+        mixed $object,
         int $statusCode,
         array $additionalMeta = []
     ): ResponseInterface {

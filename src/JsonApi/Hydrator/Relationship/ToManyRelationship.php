@@ -11,7 +11,7 @@ class ToManyRelationship
     /**
      * @var ResourceIdentifier[]
      */
-    protected $resourceIdentifiers = [];
+    protected array $resourceIdentifiers = [];
 
     /**
      * @param ResourceIdentifier[] $resourceIdentifiers

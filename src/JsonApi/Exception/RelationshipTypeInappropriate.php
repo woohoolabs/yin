@@ -9,20 +9,11 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class RelationshipTypeInappropriate extends AbstractJsonApiException
 {
-    /**
-     * @var string
-     */
-    protected $relationshipName;
+    protected string $relationshipName;
 
-    /**
-     * @var string
-     */
-    protected $currentRelationshipType;
+    protected string $currentRelationshipType;
 
-    /**
-     * @var string
-     */
-    protected $expectedRelationshipType;
+    protected string $expectedRelationshipType;
 
     public function __construct(
         string $relationshipName,

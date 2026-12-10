@@ -19,7 +19,7 @@ class ToManyRelationship extends AbstractRelationship
         ResourceTransformer $resourceTransformer,
         DataInterface $data,
         array $defaultRelationships
-    ) {
+    ): array|false {
         if ($this->resource === null) {
             return false;
         }

@@ -13,10 +13,7 @@ class StubUpdateHydrator
 {
     use UpdateHydratorTrait;
 
-    /**
-     * @var bool
-     */
-    private $validationException;
+    private bool $validationException;
 
     public function __construct(bool $validationException = false)
     {
@@ -31,10 +28,9 @@ class StubUpdateHydrator
     }
 
     /**
-     * @param mixed $domainObject
-     * @return mixed|void
+     * @return array<array-key, mixed>
      */
-    protected function setId($domainObject, string $id)
+    protected function setId(mixed $domainObject, string $id): array
     {
         $domainObject["id"] = $id;
 
@@ -49,47 +45,38 @@ class StubUpdateHydrator
     }
 
     /**
-     * @param mixed $domainObject
      * @param array<array-key, mixed> $data
-     * @return mixed
      */
-    protected function hydrateAttributes($domainObject, array $data)
+    protected function hydrateAttributes(mixed $domainObject, array $data): mixed
     {
         return $domainObject;
     }
 
     /**
-     * @param mixed $domainObject
      * @param array<array-key, mixed> $data
-     * @return mixed
      */
-    protected function hydrateRelationships($domainObject, array $data, ExceptionFactoryInterface $exceptionFactory)
+    protected function hydrateRelationships(mixed $domainObject, array $data, ExceptionFactoryInterface $exceptionFactory): mixed
     {
         return $domainObject;
     }
 
-    /**
-     * @param mixed $domainObject
-     */
-    protected function getRelationshipHydrator($domainObject): array
+    protected function getRelationshipHydrator(mixed $domainObject): array
     {
         return [];
     }
 
     /**
-     * @param mixed $domainObject
      * @param array<array-key, mixed>|null $data
      * @param array<array-key, mixed>|null $relationshipData
-     * @return mixed
      */
     protected function doHydrateRelationship(
-        $domainObject,
+        mixed $domainObject,
         string $relationshipName,
         callable $hydrator,
         ExceptionFactoryInterface $exceptionFactory,
         ?array $relationshipData,
         ?array $data
-    ) {
+    ): mixed {
         return $domainObject;
     }
 }

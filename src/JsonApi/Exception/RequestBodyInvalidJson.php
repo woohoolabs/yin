@@ -11,20 +11,11 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\Error;
 
 class RequestBodyInvalidJson extends AbstractJsonApiException
 {
-    /**
-     * @var JsonApiRequestInterface
-     */
-    protected $request;
+    protected JsonApiRequestInterface $request;
 
-    /**
-     * @var string
-     */
-    protected $lintMessage;
+    protected string $lintMessage;
 
-    /**
-     * @var bool
-     */
-    protected $includeOriginalBody;
+    protected bool $includeOriginalBody;
 
     public function __construct(JsonApiRequestInterface $request, string $lintMessage, bool $includeOriginalBody)
     {

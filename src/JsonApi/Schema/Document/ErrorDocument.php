@@ -10,20 +10,14 @@ use WoohooLabs\Yin\JsonApi\Schema\Link\DocumentLinks;
 
 class ErrorDocument extends AbstractErrorDocument
 {
-    /**
-     * @var JsonApiObject|null
-     */
-    protected $jsonApi;
+    protected ?JsonApiObject $jsonApi = null;
 
     /**
      * @var array<mixed>
      */
-    protected $meta = [];
+    protected array $meta = [];
 
-    /**
-     * @var DocumentLinks|null
-     */
-    protected $links;
+    protected ?DocumentLinks $links = null;
 
     /**
      * @param Error[] $errors

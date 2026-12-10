@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Schema;
 
+use TypeError;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 
@@ -15,15 +16,9 @@ class ResourceIdentifier
 {
     use MetaTrait;
 
-    /**
-     * @var string
-     */
-    private $type;
+    private ?string $type = null;
 
-    /**
-     * @var string
-     */
-    private $id;
+    private ?string $id = null;
 
     /**
      * @param array<array-key, mixed> $array
@@ -59,7 +54,7 @@ class ResourceIdentifier
 
     public function getType(): string
     {
-        return $this->type;
+        return $this->type ?? throw new TypeError("The resource identifier type has not been set.");
     }
 
     public function setType(string $type): ResourceIdentifier
@@ -71,7 +66,7 @@ class ResourceIdentifier
 
     public function getId(): string
     {
-        return $this->id;
+        return $this->id ?? throw new TypeError("The resource identifier ID has not been set.");
     }
 
     public function setId(string $id): ResourceIdentifier

@@ -10,20 +10,11 @@ class StubFixedPageBasedPaginationProvider
 {
     use FixedPageBasedPaginationLinkProviderTrait;
 
-    /**
-     * @var int
-     */
-    private $totalItems;
+    private int $totalItems;
 
-    /**
-     * @var int
-     */
-    private $page;
+    private int $page;
 
-    /**
-     * @var int
-     */
-    private $size;
+    private int $size;
 
     public function __construct(int $totalItems, int $page, int $size)
     {

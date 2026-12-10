@@ -10,30 +10,15 @@ use WoohooLabs\Yin\Utils;
 
 trait CursorBasedPaginationLinkProviderTrait
 {
-    /**
-     * @return mixed
-     */
-    abstract public function getFirstItem();
+    abstract public function getFirstItem(): mixed;
 
-    /**
-     * @return mixed
-     */
-    abstract public function getLastItem();
+    abstract public function getLastItem(): mixed;
 
-    /**
-     * @return mixed
-     */
-    abstract public function getCurrentItem();
+    abstract public function getCurrentItem(): mixed;
 
-    /**
-     * @return mixed
-     */
-    abstract public function getPreviousItem();
+    abstract public function getPreviousItem(): mixed;
 
-    /**
-     * @return mixed
-     */
-    abstract public function getNextItem();
+    abstract public function getNextItem(): mixed;
 
     abstract public function getSize(): int;
 
@@ -66,10 +51,7 @@ trait CursorBasedPaginationLinkProviderTrait
         return $this->createPaginatedLink($uri, $queryString, $this->getNextItem(), $this->getSize());
     }
 
-    /**
-     * @param mixed $cursor
-     */
-    protected function createPaginatedLink(string $uri, string $queryString, $cursor, int $size): ?Link
+    protected function createPaginatedLink(string $uri, string $queryString, mixed $cursor, int $size): ?Link
     {
         if ($cursor === null) {
             return null;
