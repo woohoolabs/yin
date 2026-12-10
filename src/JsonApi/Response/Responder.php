@@ -8,6 +8,7 @@ use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
+use WoohooLabs\Yin\JsonApi\Schema\Document\DocumentInterface;
 use WoohooLabs\Yin\JsonApi\Schema\Document\ErrorDocumentInterface;
 use WoohooLabs\Yin\JsonApi\Schema\Document\ResourceDocumentInterface;
 use WoohooLabs\Yin\JsonApi\Serializer\SerializerInterface;
@@ -38,7 +39,7 @@ class Responder extends AbstractResponder
      * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
-    public function okWithMeta(ResourceDocumentInterface $document, $object, array $additionalMeta = []): ResponseInterface
+    public function okWithMeta(DocumentInterface $document, mixed $object = null, array $additionalMeta = []): ResponseInterface
     {
         return $this->getMetaResponse($document, $object, 200, $additionalMeta);
     }
@@ -81,7 +82,7 @@ class Responder extends AbstractResponder
      * @param mixed $object
      * @param array<mixed> $additionalMeta
      */
-    public function createdWithMeta(ResourceDocumentInterface $document, $object, array $additionalMeta = []): ResponseInterface
+    public function createdWithMeta(DocumentInterface $document, mixed $object = null, array $additionalMeta = []): ResponseInterface
     {
         $response = $this->getMetaResponse($document, $object, 201, $additionalMeta);
 

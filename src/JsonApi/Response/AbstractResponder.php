@@ -93,25 +93,30 @@ abstract class AbstractResponder
      * @param array<mixed> $additionalMeta
      */
     protected function getMetaResponse(
-        ResourceDocumentInterface $document,
+        DocumentInterface $document,
         $object,
         int $statusCode,
         array $additionalMeta = []
     ): ResponseInterface {
-        $transformation = new ResourceDocumentTransformation(
-            $document,
-            $object,
-            $this->request,
-            "",
-            "",
-            $additionalMeta,
-            $this->exceptionFactory
-        );
+        if ($document instanceof ResourceDocumentInterface) {
+            $transformation = new ResourceDocumentTransformation(
+                $document,
+                $object,
+                $this->request,
+                "",
+                "",
+                $additionalMeta,
+                $this->exceptionFactory
+            );
 
-        $transformation = $this->documentTransformer->transformMetaDocument($transformation);
+            $members = $this->documentTransformer->transformMetaDocument($transformation)->result;
+        } else {
+            $members = $this->documentTransformer->transformMetaDocumentMembers($document, $additionalMeta);
+        }
+
         $response = $this->getResponse($document, $statusCode);
 
-        return $this->serializer->serialize($response, $transformation->result);
+        return $this->serializer->serialize($response, $members);
     }
 
     /**
@@ -209,7 +214,7 @@ abstract class AbstractResponder
         return is_string($href) ? $response->withHeader("location", $href) : $response->withoutHeader("location");
     }
 
-    protected function getResponseWithLocationHeader(ResourceDocumentInterface $document, ResponseInterface $response): ResponseInterface
+    protected function getResponseWithLocationHeader(DocumentInterface $document, ResponseInterface $response): ResponseInterface
     {
         $links = $document->getLinks();
         if ($links === null) {

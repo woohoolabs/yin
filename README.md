@@ -147,7 +147,15 @@ creating or building error documents.
 
 #### Documents for successful responses
 
-For successful requests, you must return information about one or more resources. Woohoo Labs. Yin provides
+To return only metadata, pass a `MetaDocument` to the responder. The response can also include document links and JSON:API version information.
+
+```php
+use WoohooLabs\Yin\JsonApi\Schema\Document\MetaDocument;
+
+return $jsonApi->respond()->okWithMeta(new MetaDocument(["count" => 42]));
+```
+
+For responses that describe one or more resources, Woohoo Labs. Yin provides
 multiple abstract classes that help you to create your own documents for different use cases:
 
 - `AbstractSuccessfulDocument`: A generic base document for successful responses

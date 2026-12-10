@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Transformer;
 
-use stdClass;
 use WoohooLabs\Yin\JsonApi\Schema\Data\SingleResourceData;
 use WoohooLabs\Yin\JsonApi\Schema\Document\DocumentInterface;
+
+use function array_is_list;
 
 /**
  * @internal
@@ -28,7 +29,7 @@ final class DocumentTransformer
         $transformation = clone $transformation;
 
         $transformation->document->initializeTransformation($transformation);
-        $this->transformMetaMembers($transformation);
+        $transformation->result = $this->transformDocumentMembers($transformation->document, $transformation->additionalMeta) + $transformation->result;
         $this->transformResourceDataMembers($transformation);
         $transformation->document->clearTransformation();
 
@@ -40,8 +41,7 @@ final class DocumentTransformer
         $transformation = clone $transformation;
 
         $transformation->document->initializeTransformation($transformation);
-        $this->transformMetaMembers($transformation);
-        $transformation->result["meta"] ??= new stdClass();
+        $transformation->result = $this->transformMetaDocumentMembers($transformation->document, $transformation->additionalMeta) + $transformation->result;
         $transformation->document->clearTransformation();
 
         return $transformation;
@@ -62,35 +62,54 @@ final class DocumentTransformer
     {
         $transformation = clone $transformation;
 
-        $this->transformMetaMembers($transformation);
+        $transformation->result = $this->transformDocumentMembers($transformation->document, $transformation->additionalMeta) + $transformation->result;
         $this->transformErrors($transformation);
 
         return $transformation;
     }
 
     /**
-     * @param AbstractDocumentTransformation<covariant DocumentInterface> $transformation
+     * @param array<mixed> $additionalMeta
+     * @return array<string, mixed>
      */
-    private function transformMetaMembers(AbstractDocumentTransformation $transformation): void
+    public function transformMetaDocumentMembers(DocumentInterface $document, array $additionalMeta): array
     {
-        $jsonApi = $transformation->document->getJsonApi();
-        if ($jsonApi !== null) {
-            $transformation->result["jsonapi"] = $jsonApi->transform();
+        $members = $this->transformDocumentMembers($document, $additionalMeta);
+        $meta = $members["meta"] ?? [];
+        if (array_is_list($meta)) {
+            $members["meta"] = (object) $meta;
         }
 
-        $meta = $transformation->document->getMeta();
-        foreach ($transformation->additionalMeta as $metaKey => $metaValue) {
+        return $members;
+    }
+
+    /**
+     * @param array<mixed> $additionalMeta
+     * @return array{jsonapi?: array<mixed>, meta?: array<mixed>, links?: array<mixed>}
+     */
+    private function transformDocumentMembers(DocumentInterface $document, array $additionalMeta): array
+    {
+        $members = [];
+        $jsonApi = $document->getJsonApi();
+        if ($jsonApi !== null) {
+            $members["jsonapi"] = $jsonApi->transform();
+        }
+
+        $meta = $document->getMeta();
+        foreach ($additionalMeta as $metaKey => $metaValue) {
             $meta[$metaKey] = $metaValue;
         }
 
         if (!empty($meta)) {
-            $transformation->result["meta"] = $meta;
+            $members["meta"] = $meta;
         }
 
-        $links = $transformation->document->getLinks();
+        $links = $document->getLinks();
         if ($links !== null) {
-            $transformation->result["links"] = $links->transform();
+            $members["links"] = $links->transform();
         }
+
+        return $members;
     }
 
     private function transformResourceDataMembers(ResourceDocumentTransformation $transformation): void

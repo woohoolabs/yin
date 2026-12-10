@@ -1,7 +1,12 @@
 ## Unreleased
 
+ADDED:
+
+- [#87](https://github.com/woohoolabs/yin/issues/87): Return metadata-only documents with `okWithMeta(new MetaDocument($meta))` or `createdWithMeta()`. Both also accept custom implementations of `DocumentInterface`.
+
 CHANGED:
 
+- Overrides of `okWithMeta()` and `createdWithMeta()` must accept `DocumentInterface` and an optional domain object (__BREAKING CHANGE__)
 - [#99](https://github.com/woohoolabs/yin/issues/99): Pass a PSR-17 response factory to `JsonApi` and `Responder`. Each response gets its own body stream. Migrate uses of `JsonApi::$response`, `getResponse()` and `setResponse()` to the response returned by the responder (__BREAKING CHANGE__)
 
 ## 5.0.0-beta1 - 2026-12-10

@@ -12,7 +12,9 @@ use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Response\Responder;
 use WoohooLabs\Yin\JsonApi\Schema\Data\SingleResourceData;
 use WoohooLabs\Yin\JsonApi\Schema\Document\ErrorDocument;
+use WoohooLabs\Yin\JsonApi\Schema\Document\MetaDocument;
 use WoohooLabs\Yin\JsonApi\Schema\Error\Error;
+use WoohooLabs\Yin\JsonApi\Schema\JsonApiObject;
 use WoohooLabs\Yin\JsonApi\Schema\Link\DocumentLinks;
 use WoohooLabs\Yin\JsonApi\Schema\Link\Link;
 use WoohooLabs\Yin\JsonApi\Schema\Link\LinkObject;
@@ -128,6 +130,51 @@ class ResponderTest extends TestCase
         $response = $this->createResponder()->genericError(new ErrorDocument());
 
         self::assertSame('{"errors":[]}', (string) $response->getBody());
+    }
+
+    public function testStandaloneMetaDocumentOmitsData(): void
+    {
+        $response = $this->createResponder()->okWithMeta(new MetaDocument(["count" => 42]));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('{"meta":{"count":42}}', (string) $response->getBody());
+    }
+
+    public function testEmptyAndNumericMetadataSerializeAsObjects(): void
+    {
+        $responder = $this->createResponder();
+        self::assertSame('{"meta":{}}', (string) $responder->okWithMeta(new MetaDocument())->getBody());
+        self::assertSame('{"meta":{"0":"value"}}', (string) $responder->okWithMeta(new MetaDocument(["value"]))->getBody());
+    }
+
+    public function testCreatedMetaDocumentIncludesLinksVersionAndAdditionalMetadata(): void
+    {
+        $links = DocumentLinks::createWithBaseUri("https://example.com", ["self" => new Link("/jobs/1")]);
+        $document = new MetaDocument(["count" => 1], $links, new JsonApiObject("1.1"));
+
+        $response = $this->createResponder()->createdWithMeta($document, additionalMeta: ["count" => 2]);
+
+        self::assertSame(201, $response->getStatusCode());
+        self::assertSame("https://example.com/jobs/1", $response->getHeaderLine("Location"));
+        self::assertSame([
+            "jsonapi" => ["version" => "1.1"],
+            "meta" => ["count" => 2],
+            "links" => ["self" => "https://example.com/jobs/1"],
+        ], json_decode((string) $response->getBody(), true));
+    }
+
+    public function testMetaResponseCanReadTheDomainObjectFromAResourceDocument(): void
+    {
+        $document = new class extends StubResourceDocument {
+            public function getMeta(): array
+            {
+                return ["count" => $this->getObject()];
+            }
+        };
+
+        $response = $this->createResponder()->okWithMeta($document, 42);
+
+        self::assertSame('{"meta":{"count":42}}', (string) $response->getBody());
     }
 
     public function testOkWithMeta(): void
