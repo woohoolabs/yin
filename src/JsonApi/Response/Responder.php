@@ -85,9 +85,7 @@ class Responder extends AbstractResponder
      */
     public function created(ResourceDocumentInterface $document, $object, array $additionalMeta = []): ResponseInterface
     {
-        $response = $this->getResourceResponse($document, $object, 201, $additionalMeta);
-
-        return $this->getResponseWithLocationHeader($document, $response);
+        return $this->getResourceResponse($document, $object, 201, $additionalMeta);
     }
 
     /**

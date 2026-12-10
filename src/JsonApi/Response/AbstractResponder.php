@@ -15,10 +15,13 @@ use WoohooLabs\Yin\JsonApi\Transformer\DocumentTransformer;
 use WoohooLabs\Yin\JsonApi\Transformer\ErrorDocumentTransformation;
 use WoohooLabs\Yin\JsonApi\Transformer\ResourceDocumentTransformation;
 
+use function array_key_exists;
 use function array_map;
 use function explode;
 use function implode;
 use function in_array;
+use function is_array;
+use function is_string;
 use function strtolower;
 
 abstract class AbstractResponder
@@ -70,6 +73,9 @@ abstract class AbstractResponder
 
         $transformation = $this->documentTransformer->transformResourceDocument($transformation);
         $response = $this->getResponse($document, $this->response, $statusCode);
+        if ($statusCode === 201) {
+            $response = $this->withCreatedResourceLocation($transformation, $response);
+        }
 
         return $this->serializer->serialize($response, $transformation->result);
     }
@@ -179,6 +185,20 @@ abstract class AbstractResponder
         $profileLinks = implode(" ", $hrefs);
 
         return $response->withHeader("content-type", "application/vnd.api+json;profile=\"$profileLinks\"");
+    }
+
+    private function withCreatedResourceLocation(ResourceDocumentTransformation $transformation, ResponseInterface $response): ResponseInterface
+    {
+        $data = $transformation->result["data"];
+        $links = is_array($data) ? $data["links"] ?? null : null;
+        if (!is_array($links) || !array_key_exists("self", $links)) {
+            return $this->getResponseWithLocationHeader($transformation->document, $response);
+        }
+
+        $self = $links["self"];
+        $href = is_array($self) ? $self["href"] ?? null : $self;
+
+        return is_string($href) ? $response->withHeader("location", $href) : $response->withoutHeader("location");
     }
 
     protected function getResponseWithLocationHeader(ResourceDocumentInterface $document, ResponseInterface $response): ResponseInterface

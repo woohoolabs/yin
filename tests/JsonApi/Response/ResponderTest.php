@@ -8,10 +8,13 @@ use Laminas\Diactoros\Response;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Response\Responder;
+use WoohooLabs\Yin\JsonApi\Schema\Data\SingleResourceData;
 use WoohooLabs\Yin\JsonApi\Schema\Document\ErrorDocument;
 use WoohooLabs\Yin\JsonApi\Schema\Error\Error;
 use WoohooLabs\Yin\JsonApi\Schema\Link\DocumentLinks;
 use WoohooLabs\Yin\JsonApi\Schema\Link\Link;
+use WoohooLabs\Yin\JsonApi\Schema\Link\LinkObject;
+use WoohooLabs\Yin\JsonApi\Schema\Link\ResourceLinks;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonSerializer;
 use WoohooLabs\Yin\Tests\JsonApi\Double\StubJsonApiRequest;
 use WoohooLabs\Yin\Tests\JsonApi\Double\StubResourceDocument;
@@ -161,6 +164,31 @@ class ResponderTest extends TestCase
 
         self::assertSame("https://example.com/api/users/1", $response->getHeaderLine("Location"));
         self::assertSame($response->getHeaderLine("Location"), json_decode((string) $response->getBody(), true)["links"]["self"]);
+    }
+
+    public function testCreatedLocationMatchesTheResourceSelfLink(): void
+    {
+        $documentLinks = DocumentLinks::createWithoutBaseUri()->setSelf(new Link("/items"));
+
+        foreach ([new Link("/items/1"), new LinkObject("/items/1", ["language" => "en"])] as $self) {
+            $links = ResourceLinks::createWithBaseUri("https://api.example.com", $self);
+            $data = (new SingleResourceData())->addPrimaryResource(["type" => "items", "id" => "1", "links" => $links->transform()]);
+            $response = $this->createResponder()->created(new StubResourceDocument(links: $documentLinks, data: $data), []);
+            $body = json_decode((string) $response->getBody(), true);
+
+            self::assertSame("/items", $body["links"]["self"]);
+            self::assertSame("https://api.example.com/items/1", $response->getHeaderLine("Location"));
+            self::assertSame($response->getHeaderLine("Location"), $body["data"]["links"]["self"]["href"] ?? $body["data"]["links"]["self"]);
+        }
+    }
+
+    public function testCreatedOmitsLocationForAnExplicitNullResourceSelfLink(): void
+    {
+        $documentLinks = DocumentLinks::createWithoutBaseUri()->setSelf(new Link("/items"));
+        $data = (new SingleResourceData())->addPrimaryResource(["type" => "items", "id" => "1", "links" => ["self" => null]]);
+        $response = $this->createResponder()->created(new StubResourceDocument(links: $documentLinks, data: $data), []);
+
+        self::assertFalse($response->hasHeader("Location"));
     }
 
     public function testCreatedWithMeta(): void

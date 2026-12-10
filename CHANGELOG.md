@@ -19,7 +19,7 @@ FIXED:
 - Decode HTTP quoted-pairs when reading profile URIs from media type parameters.
 - Return an empty errors array when an error document has no errors.
 - Return an empty meta object for a metadata-only response without application metadata.
-- Include the configured base URI in the Location header of a created response.
+- Use the created resource’s self link for the Location header, including the href of a link object. Fall back to the document self link when the resource omits its self link.
 - Send Vary: Accept for document responses so caches can distinguish negotiated representations.
 - Validate the JSON value zero as a document when checking a response body.
 - Validate JSON:API 1.1 local identifiers, link objects, member names, profiles, extensions and error sources in the response schema.
