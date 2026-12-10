@@ -223,6 +223,23 @@ class JsonApiRequestTest extends TestCase
         }
     }
 
+    public function testNullPrimaryDataIsPresent(): void
+    {
+        $request = $this->createRequestWithJsonBody(["data" => null, "included" => []]);
+
+        $request->validateTopLevelMembers();
+
+        self::assertSame(["data" => null, "included" => []], $request->getParsedBody());
+    }
+
+    public function testNullPrimaryDataCannotCoexistWithErrors(): void
+    {
+        $request = $this->createRequestWithJsonBody(["data" => null, "errors" => []]);
+
+        $this->expectException(TopLevelMembersIncompatible::class);
+        $request->validateTopLevelMembers();
+    }
+
     public function testValidateTopLevelMembersWhenDataAndErrors(): void
     {
         $request = $this->createRequestWithJsonBody(

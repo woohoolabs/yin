@@ -16,6 +16,7 @@ REMOVED:
 
 FIXED:
 
+- Recognize null primary data when validating top-level document members.
 - Preserve lazy body parsing on the original request when replacing the parsed body on a clone.
 - Preserve the original strings when listing profile tokens parsed from headers and the query string.
 - Fix the iterator return type in the examples so PHP can emit the JSON:API response with deprecations enabled.

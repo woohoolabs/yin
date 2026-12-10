@@ -142,15 +142,17 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 
         $body = (array) $body;
 
-        if (isset($body["data"]) === false && isset($body["errors"]) === false && isset($body["meta"]) === false) {
+        $hasData = array_key_exists("data", $body);
+        $hasErrors = array_key_exists("errors", $body);
+        if (!$hasData && !$hasErrors && !array_key_exists("meta", $body)) {
             throw $this->exceptionFactory->createRequiredTopLevelMembersMissingException($this);
         }
 
-        if (isset($body["data"]) && isset($body["errors"])) {
+        if ($hasData && $hasErrors) {
             throw $this->exceptionFactory->createTopLevelMembersIncompatibleException($this);
         }
 
-        if (isset($body["data"]) === false && isset($body["included"])) {
+        if (!$hasData && array_key_exists("included", $body)) {
             throw $this->exceptionFactory->createTopLevelMemberNotAllowedException($this);
         }
     }
