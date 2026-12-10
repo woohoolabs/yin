@@ -15,7 +15,11 @@ use WoohooLabs\Yin\JsonApi\Transformer\DocumentTransformer;
 use WoohooLabs\Yin\JsonApi\Transformer\ErrorDocumentTransformation;
 use WoohooLabs\Yin\JsonApi\Transformer\ResourceDocumentTransformation;
 
+use function array_map;
+use function explode;
 use function implode;
+use function in_array;
+use function strtolower;
 
 abstract class AbstractResponder
 {
@@ -148,6 +152,10 @@ abstract class AbstractResponder
     {
         $response = $response->withStatus($statusCode);
         $response = $this->getResponseWithContentTypeHeader($document, $response);
+        $vary = array_map("trim", explode(",", strtolower($response->getHeaderLine("Vary"))));
+        if (in_array("accept", $vary, true) === false && in_array("*", $vary, true) === false) {
+            $response = $response->withAddedHeader("Vary", "Accept");
+        }
 
         return $response;
     }

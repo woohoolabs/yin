@@ -78,6 +78,21 @@ class ResponderTest extends TestCase
         );
     }
 
+    public function testDocumentResponsesVaryByAccept(): void
+    {
+        foreach (["" => "Accept", "Origin" => "Origin,Accept", "Origin, aCcEpT" => "Origin, aCcEpT", "*" => "*"] as $existing => $expected) {
+            $prototype = new Response();
+            if ($existing !== "") {
+                $prototype = $prototype->withHeader("Vary", $existing);
+            }
+
+            $responder = Responder::create(new StubJsonApiRequest(), $prototype, new DefaultExceptionFactory(), new JsonSerializer());
+            $response = $responder->ok(new StubResourceDocument(), []);
+
+            self::assertSame($expected, $response->getHeaderLine("Vary"));
+        }
+    }
+
     public function testOkWithMeta(): void
     {
         $response = $this->createResponder()->okWithMeta(new StubResourceDocument(null, ["abc" => "def"]), []);

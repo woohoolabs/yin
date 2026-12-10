@@ -16,6 +16,7 @@ REMOVED:
 
 FIXED:
 
+- Send Vary: Accept for document responses so caches can distinguish negotiated representations.
 - Validate the JSON value zero as a document when checking a response body.
 - Validate JSON:API 1.1 local identifiers, link objects, member names, profiles, extensions and error sources in the response schema.
 - Use a valid HTTP error status when error objects omit their optional status or combine client and server errors.
