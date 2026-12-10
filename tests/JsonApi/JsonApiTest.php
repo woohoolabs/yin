@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\Tests\JsonApi;
 
-use Laminas\Diactoros\Response;
+use Laminas\Diactoros\ResponseFactory;
 use Laminas\Diactoros\ServerRequest;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
@@ -41,27 +42,6 @@ class JsonApiTest extends TestCase
         $this->assertEquals($request, $jsonApi->getRequest());
     }
 
-    public function testGetResponse(): void
-    {
-        $response = $this->createResponse()
-            ->withStatus(404);
-
-        $jsonApi = $this->createJsonApi(null, $response);
-
-        $this->assertEquals($response, $jsonApi->getResponse());
-    }
-
-    public function testSetResponse(): void
-    {
-        $response = $this->createResponse()
-            ->withStatus(404);
-
-        $jsonApi = $this->createJsonApi();
-        $jsonApi->setResponse($response);
-
-        $this->assertEquals($response, $jsonApi->getResponse());
-    }
-
     public function testGetPaginationFactory(): void
     {
         $this->expectNotToPerformAssertions();
@@ -90,15 +70,14 @@ class JsonApiTest extends TestCase
         $this->assertEquals($exceptionFactory, $jsonApi->getExceptionFactory());
     }
 
-    public function testRespondUsesConfiguredResponse(): void
+    public function testResponseFactoryIsOnlyCalledWhenBuildingAResponse(): void
     {
-        $response = $this->createResponse()->withHeader("X-Request-Id", "abc");
-        $jsonApi = $this->createJsonApi(null, $response);
-        $accepted = $jsonApi->respond()->accepted();
+        $factory = $this->createMock(ResponseFactoryInterface::class);
+        $factory->expects(self::never())->method("createResponse");
+        $api = $this->createJsonApi(null, $factory);
 
-        self::assertSame(202, $accepted->getStatusCode());
-        self::assertSame("abc", $accepted->getHeaderLine("X-Request-Id"));
-        self::assertSame(200, $response->getStatusCode());
+        $api->hydrate(self::createStub(HydratorInterface::class), []);
+        $api->respond();
     }
 
     public function testHydrateForwardsRequestFactoryAndObject(): void
@@ -185,12 +164,12 @@ class JsonApiTest extends TestCase
 
     private function createJsonApi(
         ?JsonApiRequest $request = null,
-        ?Response $response = null,
+        ?ResponseFactoryInterface $responseFactory = null,
         ?ExceptionFactoryInterface $exceptionFactory = null
     ): JsonApi {
         return new JsonApi(
             $request ?? $this->createRequest(),
-            $response ?? new Response(),
+            $responseFactory ?? new ResponseFactory(),
             $exceptionFactory ?? new DefaultExceptionFactory()
         );
     }
@@ -202,10 +181,5 @@ class JsonApiTest extends TestCase
             new DefaultExceptionFactory(),
             new JsonDeserializer()
         );
-    }
-
-    private function createResponse(): Response
-    {
-        return new Response();
     }
 }

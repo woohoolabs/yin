@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Response;
 
+use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
@@ -32,11 +33,6 @@ abstract class AbstractResponder
     protected $request;
 
     /**
-     * @var ResponseInterface
-     */
-    protected $response;
-
-    /**
      * @var DocumentTransformer
      */
     protected $documentTransformer;
@@ -50,6 +46,18 @@ abstract class AbstractResponder
      * @var SerializerInterface
      */
     protected $serializer;
+
+    public function __construct(
+        JsonApiRequestInterface $request,
+        protected readonly ResponseFactoryInterface $responseFactory,
+        ExceptionFactoryInterface $exceptionFactory,
+        SerializerInterface $serializer
+    ) {
+        $this->request = $request;
+        $this->documentTransformer = new DocumentTransformer();
+        $this->exceptionFactory = $exceptionFactory;
+        $this->serializer = $serializer;
+    }
 
     /**
      * @param mixed $object
@@ -72,7 +80,7 @@ abstract class AbstractResponder
         );
 
         $transformation = $this->documentTransformer->transformResourceDocument($transformation);
-        $response = $this->getResponse($document, $this->response, $statusCode);
+        $response = $this->getResponse($document, $statusCode);
         if ($statusCode === 201) {
             $response = $this->withCreatedResourceLocation($transformation, $response);
         }
@@ -101,7 +109,7 @@ abstract class AbstractResponder
         );
 
         $transformation = $this->documentTransformer->transformMetaDocument($transformation);
-        $response = $this->getResponse($document, $this->response, $statusCode);
+        $response = $this->getResponse($document, $statusCode);
 
         return $this->serializer->serialize($response, $transformation->result);
     }
@@ -128,7 +136,7 @@ abstract class AbstractResponder
         );
 
         $transformation = $this->documentTransformer->transformRelationshipDocument($transformation);
-        $response = $this->getResponse($document, $this->response, $statusCode);
+        $response = $this->getResponse($document, $statusCode);
 
         return $this->serializer->serialize($response, $transformation->result);
     }
@@ -149,14 +157,14 @@ abstract class AbstractResponder
         );
 
         $transformation = $this->documentTransformer->transformErrorDocument($transformation);
-        $response = $this->getResponse($document, $this->response, $document->getStatusCode($statusCode));
+        $response = $this->getResponse($document, $document->getStatusCode($statusCode));
 
         return $this->serializer->serialize($response, $transformation->result);
     }
 
-    protected function getResponse(DocumentInterface $document, ResponseInterface $response, int $statusCode): ResponseInterface
+    protected function getResponse(DocumentInterface $document, int $statusCode): ResponseInterface
     {
-        $response = $response->withStatus($statusCode);
+        $response = $this->responseFactory->createResponse($statusCode);
         $response = $this->getResponseWithContentTypeHeader($document, $response);
         $vary = array_map("trim", explode(",", strtolower($response->getHeaderLine("Vary"))));
         if (in_array("accept", $vary, true) === false && in_array("*", $vary, true) === false) {

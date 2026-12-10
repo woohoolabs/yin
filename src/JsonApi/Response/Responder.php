@@ -4,36 +4,23 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Response;
 
+use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\Yin\JsonApi\Schema\Document\ErrorDocumentInterface;
 use WoohooLabs\Yin\JsonApi\Schema\Document\ResourceDocumentInterface;
 use WoohooLabs\Yin\JsonApi\Serializer\SerializerInterface;
-use WoohooLabs\Yin\JsonApi\Transformer\DocumentTransformer;
 
 class Responder extends AbstractResponder
 {
     public static function create(
         JsonApiRequestInterface $request,
-        ResponseInterface $response,
+        ResponseFactoryInterface $responseFactory,
         ExceptionFactoryInterface $exceptionFactory,
         SerializerInterface $serializer
     ): Responder {
-        return new Responder($request, $response, $exceptionFactory, $serializer);
-    }
-
-    public function __construct(
-        JsonApiRequestInterface $request,
-        ResponseInterface $response,
-        ExceptionFactoryInterface $exceptionFactory,
-        SerializerInterface $serializer
-    ) {
-        $this->request = $request;
-        $this->response = $response;
-        $this->documentTransformer = new DocumentTransformer();
-        $this->exceptionFactory = $exceptionFactory;
-        $this->serializer = $serializer;
+        return new Responder($request, $responseFactory, $exceptionFactory, $serializer);
     }
 
     /**
@@ -127,7 +114,7 @@ class Responder extends AbstractResponder
      */
     public function accepted(): ResponseInterface
     {
-        return $this->response->withStatus(202);
+        return $this->responseFactory->createResponse(202);
     }
 
     /**
@@ -135,7 +122,7 @@ class Responder extends AbstractResponder
      */
     public function noContent(): ResponseInterface
     {
-        return $this->response->withStatus(204);
+        return $this->responseFactory->createResponse(204);
     }
 
     /**
@@ -173,7 +160,7 @@ class Responder extends AbstractResponder
      */
     public function genericSuccess(int $statusCode): ResponseInterface
     {
-        return $this->response->withStatus($statusCode);
+        return $this->responseFactory->createResponse($statusCode);
     }
 
     /**

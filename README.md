@@ -138,6 +138,8 @@ When using Woohoo Labs. Yin, you will create:
 Furthermore, a [`JsonApi`](#jsonapi-class) class will be responsible for the instrumentation, while a PSR-7 compatible
 [`JsonApiRequest`](#jsonapirequest-class) class provides functionalities you commonly need.
 
+Pass a PSR-17 response factory when constructing `JsonApi`, for example `new JsonApi($request, new \Laminas\Diactoros\ResponseFactory())`. Each responder method creates its own response and body stream when called. Apply custom headers to the response it returns.
+
 ### Documents
 
 The following sections will guide you through creating documents for successful responses and
@@ -736,10 +738,10 @@ try {
     $errorDocument = $e->getErrorDocument();
 
     // Instantiate the responder - make sure to pass the correct dependencies to it
-    $responder = Responder::create($request, $response, $exceptionFactory, $serializer);
+    $responder = Responder::create($request, $responseFactory, $exceptionFactory, $serializer);
 
     // Create a response from the error document
-    $responder->genericError($errorDocument);
+    $response = $responder->genericError($errorDocument);
 
     // Emit the HTTP response
     sendResponse($response);
@@ -1033,7 +1035,7 @@ In order to use a custom serializer, create a class implementing `SerializerInte
 instance accordingly (pay attention to the last argument):
 
 ```php
-$jsonApi = new JsonApi(new JsonApiRequest(), new Response(), new DefaultExceptionFactory(), new CustomSerializer());
+$jsonApi = new JsonApi($request, $responseFactory, new DefaultExceptionFactory(), new CustomSerializer());
 ```
 
 ### Custom deserialization

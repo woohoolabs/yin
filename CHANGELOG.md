@@ -1,3 +1,9 @@
+## Unreleased
+
+CHANGED:
+
+- [#99](https://github.com/woohoolabs/yin/issues/99): Pass a PSR-17 response factory to `JsonApi` and `Responder`. Each response gets its own body stream. Migrate uses of `JsonApi::$response`, `getResponse()` and `setResponse()` to the response returned by the responder (__BREAKING CHANGE__)
+
 ## 5.0.0-beta1 - 2026-12-10
 
 ADDED:

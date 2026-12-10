@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\Tests\JsonApi\Response;
 
 use Laminas\Diactoros\Response;
+use Laminas\Diactoros\ResponseFactory;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Response\Responder;
 use WoohooLabs\Yin\JsonApi\Schema\Data\SingleResourceData;
@@ -30,6 +32,22 @@ class ResponderTest extends TestCase
         $statusCode = $response->getStatusCode();
 
         $this->assertSame(200, $statusCode);
+    }
+
+    public function testReusingAResponderCreatesIndependentResponseBodies(): void
+    {
+        $responder = $this->createResponder();
+        $first = $responder->genericError(new ErrorDocument(), 400, ["description" => "first response"]);
+        $firstBody = (string) $first->getBody();
+
+        $second = $responder->genericError(new ErrorDocument(), 409);
+        $empty = $responder->noContent();
+
+        self::assertNotSame($first->getBody(), $second->getBody());
+        self::assertSame($firstBody, (string) $first->getBody());
+        self::assertSame('{"errors":[]}', (string) $second->getBody());
+        self::assertSame("", (string) $empty->getBody());
+        self::assertSame(409, $second->getStatusCode());
     }
 
     public function testOkWithoutLinks(): void
@@ -89,7 +107,9 @@ class ResponderTest extends TestCase
                 $prototype = $prototype->withHeader("Vary", $existing);
             }
 
-            $responder = Responder::create(new StubJsonApiRequest(), $prototype, new DefaultExceptionFactory(), new JsonSerializer());
+            $factory = self::createStub(ResponseFactoryInterface::class);
+            $factory->method("createResponse")->willReturn($prototype);
+            $responder = Responder::create(new StubJsonApiRequest(), $factory, new DefaultExceptionFactory(), new JsonSerializer());
             $response = $responder->ok(new StubResourceDocument(), []);
 
             self::assertSame($expected, $response->getHeaderLine("Vary"));
@@ -312,7 +332,7 @@ class ResponderTest extends TestCase
     {
         return Responder::create(
             new StubJsonApiRequest(),
-            new Response(),
+            new ResponseFactory(),
             new DefaultExceptionFactory(),
             new JsonSerializer()
         );

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi;
 
-use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ResponseFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\InclusionUnsupported;
@@ -25,7 +25,7 @@ class JsonApi
 
     public function __construct(
         public JsonApiRequestInterface $request,
-        public ResponseInterface $response,
+        private readonly ResponseFactoryInterface $responseFactory,
         ?ExceptionFactoryInterface $exceptionFactory = null,
         ?SerializerInterface $serializer = null
     ) {
@@ -41,16 +41,6 @@ class JsonApi
     public function setRequest(JsonApiRequestInterface $request): void
     {
         $this->request = $request;
-    }
-
-    public function getResponse(): ResponseInterface
-    {
-        return $this->response;
-    }
-
-    public function setResponse(ResponseInterface $response): void
-    {
-        $this->response = $response;
     }
 
     public function getExceptionFactory(): ExceptionFactoryInterface
@@ -70,7 +60,7 @@ class JsonApi
 
     public function respond(): Responder
     {
-        return new Responder($this->request, $this->response, $this->exceptionFactory, $this->serializer);
+        return new Responder($this->request, $this->responseFactory, $this->exceptionFactory, $this->serializer);
     }
 
     public function hydrate(HydratorInterface $hydrator, mixed $object): mixed

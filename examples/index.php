@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once "../vendor/autoload.php";
 
-use Laminas\Diactoros\Response;
+use Laminas\Diactoros\ResponseFactory;
 use Laminas\Diactoros\ServerRequestFactory;
 use Laminas\HttpHandlerRunner\Emitter\SapiEmitter;
 use WoohooLabs\Yin\Examples\Book\Action\CreateBookAction;
@@ -83,7 +83,7 @@ $routes = [
 $exceptionFactory = new ExampleExceptionFactory();
 $deserializer = new JsonDeserializer();
 $request = new JsonApiRequest(ServerRequestFactory::fromGlobals(), $exceptionFactory, $deserializer);
-$jsonApi = new JsonApi($request, new Response(), $exceptionFactory);
+$jsonApi = new JsonApi($request, new ResponseFactory(), $exceptionFactory);
 
 // Invoking the current action
 try {
