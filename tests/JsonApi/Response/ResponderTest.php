@@ -140,6 +140,15 @@ class ResponderTest extends TestCase
         $this->assertEquals(["https://example.com/users"], $location);
     }
 
+    public function testCreatedLocationUsesTheSelfLinksBaseUri(): void
+    {
+        $links = DocumentLinks::createWithBaseUri("https://example.com/api", ["self" => new Link("/users/1")]);
+        $response = $this->createResponder()->created(new StubResourceDocument(null, [], $links), []);
+
+        self::assertSame("https://example.com/api/users/1", $response->getHeaderLine("Location"));
+        self::assertSame($response->getHeaderLine("Location"), json_decode((string) $response->getBody(), true)["links"]["self"]);
+    }
+
     public function testCreatedWithMeta(): void
     {
         $response = $this->createResponder()->createdWithMeta(

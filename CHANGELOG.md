@@ -16,6 +16,7 @@ REMOVED:
 
 FIXED:
 
+- Include the configured base URI in the Location header of a created response.
 - Send Vary: Accept for document responses so caches can distinguish negotiated representations.
 - Validate the JSON value zero as a document when checking a response body.
 - Validate JSON:API 1.1 local identifiers, link objects, member names, profiles, extensions and error sources in the response schema.

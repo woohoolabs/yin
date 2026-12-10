@@ -184,9 +184,13 @@ abstract class AbstractResponder
     protected function getResponseWithLocationHeader(ResourceDocumentInterface $document, ResponseInterface $response): ResponseInterface
     {
         $links = $document->getLinks();
-        $self = $links !== null ? $links->getSelf() : null;
+        if ($links === null) {
+            return $response;
+        }
+
+        $self = $links->getSelf();
         if ($self !== null) {
-            $response = $response->withHeader("location", $self->getHref());
+            $response = $response->withHeader("location", $links->getBaseUri() . $self->getHref());
         }
 
         return $response;
