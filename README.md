@@ -335,27 +335,15 @@ and its "authors" and "publisher" relationships.
 class BookResource extends AbstractResource
 {
     /**
-     * @var AuthorResource
-     */
-    private $authorResource;
-
-    /**
-     * @var PublisherResource
-     */
-    private $publisherResource;
-
-    /**
      * You can type-hint the object property this way.
-     * @var array
+     * @var array|null
      */
-    protected $object;
+    protected mixed $object = null;
 
     public function __construct(
-        AuthorResource $authorResource,
-        PublisherResource $publisherResource
+        private AuthorResource $authorResource,
+        private PublisherResource $publisherResource
     ) {
-        $this->authorResource = $authorResource;
-        $this->publisherResource = $publisherResource;
     }
 
     /**
@@ -408,10 +396,11 @@ class BookResource extends AbstractResource
      */
     public function getLinks($book): ?ResourceLinks
     {
-        return new ResourceLinks::createWithoutBaseUri()->setSelf(new Link("/books/" . $this->getId($book)));
+        return ResourceLinks::createWithoutBaseUri()
+            ->setSelf(new Link("/books/" . $this->getId($book)));
 
         // This is equivalent to the following:
-        // return new ResourceLinks("", new Link("/books/" . $this->getResourceId()));
+        // return new ResourceLinks("", new Link("/books/" . $this->getId($book)));
     }
 
     /**
@@ -474,14 +463,14 @@ class BookResource extends AbstractResource
                     ->setLinks(
                         RelationshipLinks::createWithoutBaseUri()->setSelf(new Link("/books/relationships/authors"))
                     )
-                    ->setData($this->object["authors"], $this->authorTransformer);
+                    ->setData($this->object["authors"], $this->authorResource);
             },
             "publisher" => function () {
                 return ToOneRelationship::create()
                     ->setLinks(
                         RelationshipLinks::createWithoutBaseUri()->setSelf(new Link("/books/relationships/publisher"))
                     )
-                    ->setData($this->object["publisher"], $this->publisherTransformer);
+                    ->setData($this->object["publisher"], $this->publisherResource);
             },
         ];
 
@@ -493,14 +482,14 @@ class BookResource extends AbstractResource
                     ->setLinks(
                         RelationshipLinks::createWithoutBaseUri()->setSelf(new Link("/books/relationships/authors"))
                     )
-                    ->setData($book["authors"], $this->authorTransformer);
+                    ->setData($book["authors"], $this->authorResource);
             },
             "publisher" => function ($book) {
                 return ToOneRelationship::create()
                     ->setLinks(
                         RelationshipLinks::createWithoutBaseUri()->setSelf(new Link("/books/relationships/publisher"))
                     )
-                    ->setData($book["publisher"], $this->publisherTransformer);
+                    ->setData($book["publisher"], $this->publisherResource);
             },
         ];
     }

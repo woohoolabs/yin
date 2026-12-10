@@ -13,16 +13,10 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\AbstractResource;
 
 class BookResource extends AbstractResource
 {
-    private AuthorResource $authorResource;
-
-    private PublisherResource $publisherResource;
-
     public function __construct(
-        AuthorResource $authorResource,
-        PublisherResource $publisherResource
+        private AuthorResource $authorResource,
+        private PublisherResource $publisherResource
     ) {
-        $this->authorResource = $authorResource;
-        $this->publisherResource = $publisherResource;
     }
 
     /**

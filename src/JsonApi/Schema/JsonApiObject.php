@@ -8,14 +8,13 @@ class JsonApiObject
 {
     use MetaTrait;
 
-    private string $version;
-
     /**
      * @param array<mixed> $meta
      */
-    public function __construct(string $version, array $meta = [])
-    {
-        $this->version = $version;
+    public function __construct(
+        private string $version,
+        array $meta = []
+    ) {
         $this->meta = $meta;
     }
 

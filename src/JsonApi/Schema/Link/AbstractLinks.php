@@ -6,8 +6,6 @@ namespace WoohooLabs\Yin\JsonApi\Schema\Link;
 
 abstract class AbstractLinks
 {
-    protected string $baseUri;
-
     /**
      * @var Link[]|null[]
      */
@@ -16,10 +14,10 @@ abstract class AbstractLinks
     /**
      * @param Link[]|null[] $links
      */
-    public function __construct(string $baseUri = "", array $links = [])
-    {
-        $this->baseUri = $baseUri;
-
+    public function __construct(
+        protected string $baseUri = "",
+        array $links = []
+    ) {
         foreach ($links as $name => $link) {
             if ($link !== null) {
                 $this->addLink($name, $link);

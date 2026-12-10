@@ -9,11 +9,6 @@ use function array_values;
 class ErrorLinks extends AbstractLinks
 {
     /**
-     * @var Link[]
-     */
-    protected array $types;
-
-    /**
      * @param Link[] $types
      */
     public static function createWithoutBaseUri(?Link $about = null, array $types = []): ErrorLinks
@@ -32,10 +27,12 @@ class ErrorLinks extends AbstractLinks
     /**
      * @param Link[] $types
      */
-    public function __construct(string $baseUri = "", ?Link $about = null, array $types = [])
-    {
+    public function __construct(
+        string $baseUri = "",
+        ?Link $about = null,
+        protected array $types = []
+    ) {
         parent::__construct($baseUri, ["about" => $about]);
-        $this->types = $types;
     }
 
     public function setBaseUri(string $baseUri): ErrorLinks

@@ -27,24 +27,15 @@ use function strtolower;
 
 abstract class AbstractResponder
 {
-    protected JsonApiRequestInterface $request;
-
     protected DocumentTransformer $documentTransformer;
 
-    protected ExceptionFactoryInterface $exceptionFactory;
-
-    protected SerializerInterface $serializer;
-
     public function __construct(
-        JsonApiRequestInterface $request,
+        protected JsonApiRequestInterface $request,
         protected readonly ResponseFactoryInterface $responseFactory,
-        ExceptionFactoryInterface $exceptionFactory,
-        SerializerInterface $serializer
+        protected ExceptionFactoryInterface $exceptionFactory,
+        protected SerializerInterface $serializer
     ) {
-        $this->request = $request;
         $this->documentTransformer = new DocumentTransformer();
-        $this->exceptionFactory = $exceptionFactory;
-        $this->serializer = $serializer;
     }
 
     /**

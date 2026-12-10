@@ -12,17 +12,12 @@ use function implode;
 class InclusionUnrecognized extends AbstractJsonApiException
 {
     /**
-     * @var array<string>
-     */
-    protected array $unrecognizedIncludes;
-
-    /**
      * @param array<string> $unrecognizedIncludes
      */
-    public function __construct(array $unrecognizedIncludes)
-    {
+    public function __construct(
+        protected array $unrecognizedIncludes
+    ) {
         parent::__construct("Included paths '" . implode(", ", $unrecognizedIncludes) . "' can't be recognized!", 400);
-        $this->unrecognizedIncludes = $unrecognizedIncludes;
     }
 
     protected function getErrors(): array

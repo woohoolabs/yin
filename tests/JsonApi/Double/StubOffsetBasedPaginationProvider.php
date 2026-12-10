@@ -10,17 +10,11 @@ class StubOffsetBasedPaginationProvider
 {
     use OffsetBasedPaginationLinkProviderTrait;
 
-    private int $totalItems;
-
-    private int $offset;
-
-    private int $limit;
-
-    public function __construct(int $totalItems, int $offset, int $limit)
-    {
-        $this->totalItems = $totalItems;
-        $this->offset = $offset;
-        $this->limit = $limit;
+    public function __construct(
+        private int $totalItems,
+        private int $offset,
+        private int $limit
+    ) {
     }
 
     public function getTotalItems(): int

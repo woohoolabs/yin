@@ -14,11 +14,9 @@ use WoohooLabs\Yin\JsonApi\Transformer\ResourceTransformer;
 
 abstract class AbstractSingleResourceDocument extends AbstractResourceDocument
 {
-    protected ResourceInterface $resource;
-
-    public function __construct(ResourceInterface $resource)
-    {
-        $this->resource = $resource;
+    public function __construct(
+        protected ResourceInterface $resource
+    ) {
     }
 
     public function getResource(): ResourceInterface

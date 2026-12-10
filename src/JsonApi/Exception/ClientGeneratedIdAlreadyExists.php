@@ -9,12 +9,10 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class ClientGeneratedIdAlreadyExists extends AbstractJsonApiException
 {
-    protected string $clientGeneratedId;
-
-    public function __construct(string $clientGeneratedId)
-    {
+    public function __construct(
+        protected string $clientGeneratedId
+    ) {
         parent::__construct("Client generated ID '$clientGeneratedId' already exists!", 409);
-        $this->clientGeneratedId = $clientGeneratedId;
     }
 
     protected function getErrors(): array

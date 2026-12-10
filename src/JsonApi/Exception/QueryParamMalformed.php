@@ -9,14 +9,13 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class QueryParamMalformed extends AbstractJsonApiException
 {
-    protected string $malformedQueryParam;
-
     protected mixed $malformedQueryParamValue = null;
 
-    public function __construct(string $malformedQueryParam, mixed $malformedQueryParamValue)
-    {
+    public function __construct(
+        protected string $malformedQueryParam,
+        mixed $malformedQueryParamValue
+    ) {
         parent::__construct("Query parameter '$malformedQueryParam' is malformed!", 400);
-        $this->malformedQueryParam = $malformedQueryParam;
         $this->malformedQueryParamValue = $malformedQueryParamValue;
     }
 

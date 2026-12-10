@@ -9,12 +9,10 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class SortParamUnrecognized extends AbstractJsonApiException
 {
-    protected string $sortParam;
-
-    public function __construct(string $sortParam)
-    {
+    public function __construct(
+        protected string $sortParam
+    ) {
         parent::__construct("Sorting parameter '$sortParam' , can't be recognized!", 400);
-        $this->sortParam = $sortParam;
     }
 
     protected function getErrors(): array

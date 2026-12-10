@@ -15,18 +15,13 @@ class Collection implements IteratorAggregate, PaginationLinkProviderInterface
 
     private ArrayIterator $items;
 
-    private int $totalItems;
-
-    private int $page;
-
-    private int $size;
-
-    public function __construct(array $items, int $totalItems = 0, int $page = 0, int $size = 0)
-    {
+    public function __construct(
+        array $items,
+        private int $totalItems = 0,
+        private int $page = 0,
+        private int $size = 0
+    ) {
         $this->items = new ArrayIterator($items);
-        $this->totalItems = $totalItems;
-        $this->page = $page;
-        $this->size = $size;
     }
 
     public function getIterator(): ArrayIterator

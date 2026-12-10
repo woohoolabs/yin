@@ -9,12 +9,10 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class MediaTypeUnsupported extends AbstractJsonApiException
 {
-    protected string $mediaTypeName;
-
-    public function __construct(string $mediaTypeName)
-    {
+    public function __construct(
+        protected string $mediaTypeName
+    ) {
         parent::__construct("The media type '$mediaTypeName' is unsupported in the 'Content-Type' header!", 415);
-        $this->mediaTypeName = $mediaTypeName;
     }
 
     protected function getErrors(): array

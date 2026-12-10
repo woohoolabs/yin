@@ -17,18 +17,15 @@ use function realpath;
  */
 abstract class AbstractMessageValidator
 {
-    protected ExceptionFactoryInterface $exceptionFactory;
-
     protected bool $includeOriginalMessage;
 
     protected ?string $customSchemaPath = null;
 
     public function __construct(
-        ExceptionFactoryInterface $exceptionFactory,
+        protected ExceptionFactoryInterface $exceptionFactory,
         bool $includeOriginalMessageInResponse = true,
         ?string $customSchemaPath = null
     ) {
-        $this->exceptionFactory = $exceptionFactory;
         $this->includeOriginalMessage = $includeOriginalMessageInResponse;
         $this->customSchemaPath = $customSchemaPath;
     }

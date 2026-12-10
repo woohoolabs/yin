@@ -10,11 +10,9 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\AbstractResource;
 
 class PublisherResource extends AbstractResource
 {
-    private RepresentativeResource $representativeTransformer;
-
-    public function __construct(RepresentativeResource $representativeTransformer)
-    {
-        $this->representativeTransformer = $representativeTransformer;
+    public function __construct(
+        private RepresentativeResource $representativeTransformer
+    ) {
     }
 
     /**

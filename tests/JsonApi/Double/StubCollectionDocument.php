@@ -13,11 +13,6 @@ class StubCollectionDocument extends AbstractCollectionDocument
 {
     protected ?JsonApiObject $jsonApi = null;
 
-    /**
-     * @var array<mixed>
-     */
-    protected array $meta;
-
     protected ?DocumentLinks $links = null;
 
     /**
@@ -26,14 +21,13 @@ class StubCollectionDocument extends AbstractCollectionDocument
      */
     public function __construct(
         ?JsonApiObject $jsonApi = null,
-        array $meta = [],
+        protected array $meta = [],
         ?DocumentLinks $links = null,
         ?ResourceInterface $resource = null,
         iterable $object = []
     ) {
         parent::__construct($resource ?? new StubResource());
         $this->jsonApi = $jsonApi;
-        $this->meta = $meta;
         $this->links = $links;
         $this->object = $object;
     }

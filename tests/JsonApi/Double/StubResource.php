@@ -11,31 +11,7 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\AbstractResource;
 
 class StubResource extends AbstractResource
 {
-    protected string $type;
-
-    protected string $id;
-
-    /**
-     * @var array<mixed>
-     */
-    protected array $meta;
-
     protected ?ResourceLinks $links = null;
-
-    /**
-     * @var array<string, callable>
-     */
-    protected array $attributes;
-
-    /**
-     * @var array<string>
-     */
-    protected array $defaultRelationships;
-
-    /**
-     * @var array<string, callable>
-     */
-    protected array $relationships;
 
     /**
      * @param array<string, callable> $attributes
@@ -44,21 +20,15 @@ class StubResource extends AbstractResource
      * @param array<string, callable> $relationships
      */
     public function __construct(
-        string $type = "",
-        string $id = "",
-        array $meta = [],
+        protected string $type = "",
+        protected string $id = "",
+        protected array $meta = [],
         ?ResourceLinks $links = null,
-        array $attributes = [],
-        array $defaultRelationships = [],
-        array $relationships = []
+        protected array $attributes = [],
+        protected array $defaultRelationships = [],
+        protected array $relationships = []
     ) {
-        $this->type = $type;
-        $this->id = $id;
-        $this->meta = $meta;
         $this->links = $links;
-        $this->attributes = $attributes;
-        $this->defaultRelationships = $defaultRelationships;
-        $this->relationships = $relationships;
     }
 
     public function getType(mixed $object): string

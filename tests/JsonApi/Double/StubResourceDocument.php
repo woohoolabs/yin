@@ -17,19 +17,9 @@ class StubResourceDocument extends AbstractResourceDocument
 {
     protected ?JsonApiObject $jsonApi = null;
 
-    /**
-     * @var array<mixed>
-     */
-    protected array $meta;
-
     protected ?DocumentLinks $links = null;
 
     protected ?DataInterface $data = null;
-
-    /**
-     * @var array<string, mixed>
-     */
-    protected array $relationshipResponseContent;
 
     /**
      * @param array<mixed> $meta
@@ -37,16 +27,14 @@ class StubResourceDocument extends AbstractResourceDocument
      */
     public function __construct(
         ?JsonApiObject $jsonApi = null,
-        array $meta = [],
+        protected array $meta = [],
         ?DocumentLinks $links = null,
         ?DataInterface $data = null,
-        array $relationshipResponseContent = []
+        protected array $relationshipResponseContent = []
     ) {
         $this->jsonApi = $jsonApi;
-        $this->meta = $meta;
         $this->links = $links;
         $this->data = $data;
-        $this->relationshipResponseContent = $relationshipResponseContent;
     }
 
     public function getJsonApi(): ?JsonApiObject

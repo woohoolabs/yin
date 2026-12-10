@@ -9,12 +9,10 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class RemovalProhibited extends AbstractJsonApiException
 {
-    protected string $relationshipName;
-
-    public function __construct(string $relationshipName)
-    {
+    public function __construct(
+        protected string $relationshipName
+    ) {
         parent::__construct("Removal of relationship '$relationshipName' is prohibited!", 403);
-        $this->relationshipName = $relationshipName;
     }
 
     protected function getErrors(): array

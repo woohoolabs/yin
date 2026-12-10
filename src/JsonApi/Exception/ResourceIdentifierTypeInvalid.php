@@ -8,12 +8,10 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\Error;
 
 class ResourceIdentifierTypeInvalid extends AbstractJsonApiException
 {
-    protected string $type;
-
-    public function __construct(string $type)
-    {
+    public function __construct(
+        protected string $type
+    ) {
         parent::__construct("The resource type must be a string instead of $type!", 400);
-        $this->type = $type;
     }
 
     protected function getErrors(): array

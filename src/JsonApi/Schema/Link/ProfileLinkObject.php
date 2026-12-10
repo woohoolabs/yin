@@ -7,19 +7,16 @@ namespace WoohooLabs\Yin\JsonApi\Schema\Link;
 class ProfileLinkObject extends LinkObject
 {
     /**
-     * @var string[]
-     */
-    private array $aliases;
-
-    /**
      * @param array<string, string> $aliases
      * @param array<mixed> $meta
      */
-    public function __construct(string $href, array $meta = [], array $aliases = [])
-    {
+    public function __construct(
+        string $href,
+        array $meta = [],
+        private array $aliases = []
+    ) {
         parent::__construct($href);
         $this->meta = $meta;
-        $this->aliases = $aliases;
     }
 
     /**

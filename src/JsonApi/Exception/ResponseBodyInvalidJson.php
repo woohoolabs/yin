@@ -11,18 +11,12 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\Error;
 
 class ResponseBodyInvalidJson extends AbstractJsonApiException
 {
-    protected ResponseInterface $response;
-
-    protected string $lintMessage;
-
-    protected bool $includeOriginalBody;
-
-    public function __construct(ResponseInterface $response, string $lintMessage, bool $includeOriginalBody)
-    {
+    public function __construct(
+        protected ResponseInterface $response,
+        protected string $lintMessage,
+        protected bool $includeOriginalBody
+    ) {
         parent::__construct("Response body is an invalid JSON document: '$lintMessage'!", 500);
-        $this->response = $response;
-        $this->lintMessage = $lintMessage;
-        $this->includeOriginalBody = $includeOriginalBody;
     }
 
     public function getErrorDocument(): ErrorDocumentInterface

@@ -19,24 +19,15 @@ use function ucfirst;
  */
 class ResponseBodyInvalidJsonApi extends AbstractJsonApiException
 {
-    protected ResponseInterface $response;
-
-    /**
-     * @var array<ValidationError>
-     */
-    protected array $validationErrors;
-
-    protected bool $includeOriginalBody;
-
     /**
      * @param array<ValidationError> $validationErrors
      */
-    public function __construct(ResponseInterface $response, array $validationErrors, bool $includeOriginalBody)
-    {
+    public function __construct(
+        protected ResponseInterface $response,
+        protected array $validationErrors,
+        protected bool $includeOriginalBody
+    ) {
         parent::__construct("Response body is an invalid JSON:API document: " . print_r($validationErrors, true), 500);
-        $this->response = $response;
-        $this->validationErrors = $validationErrors;
-        $this->includeOriginalBody = $includeOriginalBody;
     }
 
     public function getErrorDocument(): ErrorDocumentInterface

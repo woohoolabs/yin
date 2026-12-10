@@ -12,12 +12,11 @@ use WoohooLabs\Yin\JsonApi\Schema\Link\Link;
 
 class AuthorsDocument extends AbstractCollectionDocument
 {
-    protected int $bookId;
-
-    public function __construct(AuthorResource $resource, int $bookId)
-    {
+    public function __construct(
+        AuthorResource $resource,
+        protected int $bookId
+    ) {
         parent::__construct($resource);
-        $this->bookId = $bookId;
     }
 
     /**

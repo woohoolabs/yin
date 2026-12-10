@@ -6,10 +6,6 @@ namespace WoohooLabs\Yin\JsonApi\Schema\Error;
 
 class ErrorSource
 {
-    private string $pointer;
-
-    private string $parameter;
-
     public static function fromPointer(string $pointer): ErrorSource
     {
         return new ErrorSource($pointer, "");
@@ -20,10 +16,10 @@ class ErrorSource
         return new ErrorSource("", $parameter);
     }
 
-    public function __construct(string $pointer, string $parameter)
-    {
-        $this->pointer = $pointer;
-        $this->parameter = $parameter;
+    public function __construct(
+        private string $pointer,
+        private string $parameter
+    ) {
     }
 
     public function getPointer(): string

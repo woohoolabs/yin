@@ -9,12 +9,10 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class QueryParamUnrecognized extends AbstractJsonApiException
 {
-    protected string $unrecognizedQueryParam;
-
-    public function __construct(string $unrecognizedQueryParam)
-    {
+    public function __construct(
+        protected string $unrecognizedQueryParam
+    ) {
         parent::__construct("Query parameter '$unrecognizedQueryParam' can't be recognized!", 400);
-        $this->unrecognizedQueryParam = $unrecognizedQueryParam;
     }
 
     protected function getErrors(): array

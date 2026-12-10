@@ -13,11 +13,9 @@ class StubUpdateHydrator
 {
     use UpdateHydratorTrait;
 
-    private bool $validationException;
-
-    public function __construct(bool $validationException = false)
-    {
-        $this->validationException = $validationException;
+    public function __construct(
+        private bool $validationException = false
+    ) {
     }
 
     /**

@@ -9,16 +9,14 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class ClientGeneratedIdNotSupported extends AbstractJsonApiException
 {
-    protected string $clientGeneratedId;
-
-    public function __construct(string $clientGeneratedId)
-    {
+    public function __construct(
+        protected string $clientGeneratedId
+    ) {
         parent::__construct(
             "Client generated ID " . ($clientGeneratedId !== "" ? "'$clientGeneratedId' " : "") .
             "is not supported!",
             403
         );
-        $this->clientGeneratedId = $clientGeneratedId;
     }
 
     protected function getErrors(): array

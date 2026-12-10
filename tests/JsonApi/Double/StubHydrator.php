@@ -11,33 +11,15 @@ use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 class StubHydrator extends AbstractHydrator
 {
     /**
-     * @var list<string>
-     */
-    private array $acceptedTypes;
-
-    /**
-     * @var array<string, callable>
-     */
-    private array $attributeHydrator;
-
-    /**
-     * @var array<string, callable>
-     */
-    private array $relationshipHydrator;
-
-    /**
      * @param list<string> $acceptedTypes
      * @param array<string, callable> $attributeHydrator
      * @param array<string, callable> $relationshipHydrator
      */
     public function __construct(
-        array $acceptedTypes = [],
-        array $attributeHydrator = [],
-        array $relationshipHydrator = []
+        private array $acceptedTypes = [],
+        private array $attributeHydrator = [],
+        private array $relationshipHydrator = []
     ) {
-        $this->acceptedTypes = $acceptedTypes;
-        $this->attributeHydrator = $attributeHydrator;
-        $this->relationshipHydrator = $relationshipHydrator;
     }
 
     protected function getAcceptedTypes(): array

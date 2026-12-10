@@ -13,16 +13,13 @@ use WoohooLabs\Yin\JsonApi\Serializer\SerializerInterface;
 
 class ResponseValidator extends AbstractMessageValidator
 {
-    private SerializerInterface $deserializer;
-
     public function __construct(
-        SerializerInterface $deserializer,
+        private SerializerInterface $deserializer,
         ExceptionFactoryInterface $exceptionFactory,
         bool $includeOriginalMessageInResponse = true,
         ?string $customSchemaPath = null
     ) {
         parent::__construct($exceptionFactory, $includeOriginalMessageInResponse, $customSchemaPath);
-        $this->deserializer = $deserializer;
     }
 
     /**

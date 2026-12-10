@@ -9,25 +9,16 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 class RelationshipTypeInappropriate extends AbstractJsonApiException
 {
-    protected string $relationshipName;
-
-    protected string $currentRelationshipType;
-
-    protected string $expectedRelationshipType;
-
     public function __construct(
-        string $relationshipName,
-        string $currentRelationshipType,
-        string $expectedRelationshipType
+        protected string $relationshipName,
+        protected string $currentRelationshipType,
+        protected string $expectedRelationshipType
     ) {
         parent::__construct(
             "The provided relationship '$relationshipName' is of type of $currentRelationshipType, but " .
             ($expectedRelationshipType !== "" ? "$expectedRelationshipType is" : "it is not the one which is") . " expected!",
             400
         );
-        $this->relationshipName = $relationshipName;
-        $this->currentRelationshipType = $currentRelationshipType;
-        $this->expectedRelationshipType = $expectedRelationshipType;
     }
 
     protected function getErrors(): array

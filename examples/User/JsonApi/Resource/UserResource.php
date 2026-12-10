@@ -12,11 +12,9 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\AbstractResource;
 
 class UserResource extends AbstractResource
 {
-    private ContactResource $contactTransformer;
-
-    public function __construct(ContactResource $contactTransformer)
-    {
-        $this->contactTransformer = $contactTransformer;
+    public function __construct(
+        private ContactResource $contactTransformer
+    ) {
     }
 
     /**

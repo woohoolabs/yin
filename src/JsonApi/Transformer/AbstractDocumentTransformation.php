@@ -15,37 +15,19 @@ use WoohooLabs\Yin\JsonApi\Schema\Document\DocumentInterface;
 abstract class AbstractDocumentTransformation
 {
     /**
-     * @var TDocument
+     * @param TDocument $document
+     * @param array<mixed> $additionalMeta
      */
-    public DocumentInterface $document;
-
-    public JsonApiRequestInterface $request;
-
-    /**
-     * @var array<mixed>
-     */
-    public array $additionalMeta;
-
-    public ExceptionFactoryInterface $exceptionFactory;
+    public function __construct(
+        public DocumentInterface $document,
+        public JsonApiRequestInterface $request,
+        public array $additionalMeta,
+        public ExceptionFactoryInterface $exceptionFactory
+    ) {
+    }
 
     /**
      * @var array<string, mixed>
      */
     public array $result = [];
-
-    /**
-     * @param TDocument $document
-     * @param array<mixed> $additionalMeta
-     */
-    public function __construct(
-        DocumentInterface $document,
-        JsonApiRequestInterface $request,
-        array $additionalMeta,
-        ExceptionFactoryInterface $exceptionFactory
-    ) {
-        $this->document = $document;
-        $this->request = $request;
-        $this->additionalMeta = $additionalMeta;
-        $this->exceptionFactory = $exceptionFactory;
-    }
 }

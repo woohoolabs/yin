@@ -8,12 +8,10 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\Error;
 
 class RelationshipNotExists extends AbstractJsonApiException
 {
-    protected string $relationship;
-
-    public function __construct(string $relationship)
-    {
+    public function __construct(
+        protected string $relationship
+    ) {
         parent::__construct("The requested relationship '$relationship' does not exist!", 404);
-        $this->relationship = $relationship;
     }
 
     protected function getErrors(): array

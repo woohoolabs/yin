@@ -13,17 +13,11 @@ class StubCreateHydrator
 {
     use CreateHydratorTrait;
 
-    private bool $isClientGeneratedIdException;
-
-    private string $generatedId;
-
-    private bool $logicException;
-
-    public function __construct(bool $isClientGeneratedIdException, string $generatedId, bool $logicException)
-    {
-        $this->isClientGeneratedIdException = $isClientGeneratedIdException;
-        $this->generatedId = $generatedId;
-        $this->logicException = $logicException;
+    public function __construct(
+        private bool $isClientGeneratedIdException,
+        private string $generatedId,
+        private bool $logicException
+    ) {
     }
 
     /**
