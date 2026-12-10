@@ -59,7 +59,7 @@ servers, while [Woohoo Labs. Yang](https://github.com/woohoolabs/yang) is its cl
 ### Features
 
 - 100% [PSR-7](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-7-http-message.md) compatibility
-- 99% [JSON:API 1.1](https://jsonapi.org/) compatibility (approximately)
+- [JSON:API 1.1](https://jsonapi.org/format/1.1/) resource documents, relationships, sparse fieldsets, includes and profile negotiation
 - Developed for efficiency and ease of use
 - Extensive documentation and examples
 - Provides Documents and Transformers to fetch resources
@@ -74,6 +74,8 @@ Woohoo Labs. Yin is a framework-agnostic library which supports the vast majorit
 it provides various capabilities including content negotiation, error handling and pagination, as well as fetching,
 creation, updating and deleting resources. Although Yin consists of many loosely coupled packages and classes which
 can be used separately, the framework is most powerful when used in its entirety.
+
+The built-in negotiator supports the base media type and profiles. Requests that require an extension need an application-specific negotiator and extension implementation. The response schema recognizes local identifiers (`lid`), while the built-in relationship hydrators use resource identifiers with a string `id`.
 
 #### Efficiency
 
