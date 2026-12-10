@@ -91,8 +91,12 @@ class ErrorLinks extends AbstractLinks
     {
         $links = parent::transform();
 
-        foreach ($this->types as $link) {
-            $links["type"][] = $link->transform($this->baseUri);
+        if ($this->types !== []) {
+            $typeLinks = isset($links["type"]) ? [$links["type"]] : [];
+            foreach ($this->types as $link) {
+                $typeLinks[] = $link->transform($this->baseUri);
+            }
+            $links["type"] = $typeLinks;
         }
 
         return $links;

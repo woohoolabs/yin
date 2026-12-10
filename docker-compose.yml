@@ -1,9 +1,8 @@
-version: '2'
-
 services:
     yin-php:
         container_name: yin-php
-        image: php:7.3-cli
+        image: php:8.5-cli
+        working_dir: /var/www
         volumes:
             - .:/var/www
-        command: /bin/bash -c "cd /var/www; php vendor/bin/phpunit"
+        command: php vendor/bin/phpunit

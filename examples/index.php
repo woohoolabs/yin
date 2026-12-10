@@ -93,7 +93,7 @@ try {
     $response = call_user_func(new $action(), $jsonApi);
 } catch (JsonApiExceptionInterface $exception) {
     $response = $jsonApi->respond()->genericError($exception->getErrorDocument());
-} catch (Throwable $throwable) {
+} catch (Throwable) {
     $response = $jsonApi->respond()->genericError($exceptionFactory->createApplicationErrorException($request)->getErrorDocument());
 }
 

@@ -8,6 +8,9 @@ use WoohooLabs\Yin\JsonApi\Schema\Data\AbstractData;
 
 class DummyData extends AbstractData
 {
+    /**
+     * @return array{}
+     */
     public function transformPrimaryData(): ?iterable
     {
         return [];

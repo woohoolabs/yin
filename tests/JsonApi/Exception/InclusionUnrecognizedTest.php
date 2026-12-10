@@ -9,23 +9,17 @@ use WoohooLabs\Yin\JsonApi\Exception\InclusionUnrecognized;
 
 class InclusionUnrecognizedTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $exception = $this->createException([]);
 
         $errors = $exception->getErrorDocument()->getErrors();
 
         $this->assertCount(1, $errors);
-        $this->assertEquals("400", $errors[0]->getStatus());
+        $this->assertSame("400", $errors[0]->getStatus());
     }
 
-    /**
-     * @test
-     */
-    public function getIncludes(): void
+    public function testGetIncludes(): void
     {
         $exception = $this->createException(["a", "b", "c"]);
 
@@ -34,6 +28,9 @@ class InclusionUnrecognizedTest extends TestCase
         $this->assertEquals(["a", "b", "c"], $includes);
     }
 
+    /**
+     * @param array<string> $includes
+     */
     private function createException(array $includes): InclusionUnrecognized
     {
         return new InclusionUnrecognized($includes);

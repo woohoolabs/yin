@@ -11,6 +11,10 @@ class ProfileLinkObject extends LinkObject
      */
     private $aliases;
 
+    /**
+     * @param array<string, string> $aliases
+     * @param array<mixed> $meta
+     */
     public function __construct(string $href, array $meta = [], array $aliases = [])
     {
         parent::__construct($href);
@@ -18,6 +22,9 @@ class ProfileLinkObject extends LinkObject
         $this->aliases = $aliases;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getAliases(): array
     {
         return $this->aliases;
@@ -37,9 +44,9 @@ class ProfileLinkObject extends LinkObject
 
     /**
      * @internal
-     * @return array|mixed
+     * @return array<string, mixed>
      */
-    public function transform(string $baseUri)
+    public function transform(string $baseUri): array
     {
         $link = parent::transform($baseUri);
 

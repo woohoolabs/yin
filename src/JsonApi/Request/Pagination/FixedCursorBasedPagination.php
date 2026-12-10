@@ -9,48 +9,34 @@ use function http_build_query;
 class FixedCursorBasedPagination
 {
     /**
-     * @var mixed|null
+     * @param array<array-key, mixed> $paginationQueryParams
      */
-    protected $cursor;
-
-    /**
-     * @param mixed $defaultCursor
-     */
-    public static function fromPaginationQueryParams(array $paginationQueryParams, $defaultCursor = null): FixedCursorBasedPagination
+    public static function fromPaginationQueryParams(array $paginationQueryParams, mixed $defaultCursor = null): FixedCursorBasedPagination
     {
         return new FixedCursorBasedPagination(
             $paginationQueryParams["cursor"] ?? $defaultCursor
         );
     }
 
-    /**
-     * @param mixed $cursor
-     */
-    public function __construct($cursor)
-    {
-        $this->cursor = $cursor;
+    public function __construct(
+        protected mixed $cursor
+    ) {
     }
 
-    /**
-     * @return mixed
-     */
-    public function getCursor()
+    public function getCursor(): mixed
     {
         return $this->cursor;
     }
 
-    /**
-     * @param mixed $cursor
-     */
-    public static function getPaginationQueryString($cursor): string
+    public static function getPaginationQueryString(mixed $cursor): string
     {
         return http_build_query(static::getPaginationQueryParams($cursor));
     }
 
     /**
-     * @param mixed $cursor
+     * @return array{page: array{cursor: mixed}}
      */
-    public static function getPaginationQueryParams($cursor): array
+    public static function getPaginationQueryParams(mixed $cursor): array
     {
         return [
             "page" => [

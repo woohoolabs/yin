@@ -16,10 +16,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubResourceDocument;
 
 class AbstractResourceDocumentTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function initializeTransformation(): void
+    public function testInitializeTransformation(): void
     {
         $document = $this->createDocument();
         $transformation = $this->createTransformation($document);
@@ -31,10 +28,7 @@ class AbstractResourceDocumentTest extends TestCase
         $this->assertEquals($transformation->exceptionFactory, $document->getExceptionFactory());
     }
 
-    /**
-     * @test
-     */
-    public function clearTransformation(): void
+    public function testClearTransformation(): void
     {
         $document = $this->createDocument();
         $transformation = $this->createTransformation($document);
@@ -60,6 +54,10 @@ class AbstractResourceDocumentTest extends TestCase
         );
     }
 
+    /**
+     * @param array<mixed> $meta
+     * @param array<string, mixed> $relationshipResponseContent
+     */
     private function createDocument(
         ?JsonApiObject $jsonApi = null,
         array $meta = [],

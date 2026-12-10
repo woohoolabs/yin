@@ -13,10 +13,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubResource;
 
 class AbstractResourceTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function initializeTransformation(): void
+    public function testInitializeTransformation(): void
     {
         $resource = $this->createResource();
         $transformation = $this->createTransformation($resource);
@@ -32,10 +29,7 @@ class AbstractResourceTest extends TestCase
         $this->assertEquals($transformation->exceptionFactory, $resource->getExceptionFactory());
     }
 
-    /**
-     * @test
-     */
-    public function clearTransformation(): void
+    public function testClearTransformation(): void
     {
         $resource = $this->createResource();
         $transformation = $this->createTransformation($resource);

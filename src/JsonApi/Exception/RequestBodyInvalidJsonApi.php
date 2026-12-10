@@ -14,6 +14,9 @@ use function json_decode;
 use function print_r;
 use function ucfirst;
 
+/**
+ * @phpstan-import-type ValidationError from ExceptionFactoryInterface
+ */
 class RequestBodyInvalidJsonApi extends AbstractJsonApiException
 {
     /**
@@ -22,7 +25,7 @@ class RequestBodyInvalidJsonApi extends AbstractJsonApiException
     protected $request;
 
     /**
-     * @var array
+     * @var array<ValidationError>
      */
     protected $validationErrors;
 
@@ -31,6 +34,9 @@ class RequestBodyInvalidJsonApi extends AbstractJsonApiException
      */
     protected $includeOriginalBody;
 
+    /**
+     * @param array<ValidationError> $validationErrors
+     */
     public function __construct(JsonApiRequestInterface $request, array $validationErrors, bool $includeOriginalBody)
     {
         parent::__construct("Request body is an invalid JSON:API document!" . print_r($validationErrors, true), 400);
@@ -70,6 +76,9 @@ class RequestBodyInvalidJsonApi extends AbstractJsonApiException
         return $errors;
     }
 
+    /**
+     * @return array<ValidationError>
+     */
     public function getValidationErrors(): array
     {
         return $this->validationErrors;

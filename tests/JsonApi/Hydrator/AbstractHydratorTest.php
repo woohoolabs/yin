@@ -22,10 +22,7 @@ use function json_encode;
 
 class AbstractHydratorTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function validateTypeWhenMissing(): void
+    public function testValidateTypeWhenMissing(): void
     {
         $body = [
             "data" => [],
@@ -37,10 +34,7 @@ class AbstractHydratorTest extends TestCase
         $hydrator->hydrateForCreate($this->createRequest($body), new DefaultExceptionFactory(), []);
     }
 
-    /**
-     * @test
-     */
-    public function validateTypeWhenUnacceptableAndOnlyOneAcceptable(): void
+    public function testValidateTypeWhenUnacceptableAndOnlyOneAcceptable(): void
     {
         $body = [
             "data" => [
@@ -54,10 +48,7 @@ class AbstractHydratorTest extends TestCase
         $hydrator->hydrateForCreate($this->createRequest($body), new DefaultExceptionFactory(), []);
     }
 
-    /**
-     * @test
-     */
-    public function validateTypeWhenUnacceptableAndMoreAcceptable(): void
+    public function testValidateTypeWhenUnacceptableAndMoreAcceptable(): void
     {
         $body = [
             "data" => [
@@ -71,10 +62,7 @@ class AbstractHydratorTest extends TestCase
         $hydrator->hydrateForUpdate($this->createRequest($body), new DefaultExceptionFactory(), []);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateAttributesWhenEmpty(): void
+    public function testHydrateAttributesWhenEmpty(): void
     {
         $body = [
             "data" => [
@@ -88,10 +76,7 @@ class AbstractHydratorTest extends TestCase
         $this->assertEquals([], $domainObject);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateAttributesWhenNull(): void
+    public function testHydrateAttributesWhenNull(): void
     {
         $body = [
             "data" => [
@@ -113,10 +98,7 @@ class AbstractHydratorTest extends TestCase
         $this->assertEquals(['height' => null], $domainObject);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateAttributesWhenHydratorEmpty(): void
+    public function testHydrateAttributesWhenHydratorEmpty(): void
     {
         $body = [
             "data" => [
@@ -138,10 +120,7 @@ class AbstractHydratorTest extends TestCase
         $this->assertEquals([], $domainObject);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateAttributesWhenHydratorReturnByReference(): void
+    public function testHydrateAttributesWhenHydratorReturnByReference(): void
     {
         $weight = 1000;
         $body = [
@@ -164,10 +143,7 @@ class AbstractHydratorTest extends TestCase
         $this->assertEquals(["weight" => $weight], $domainObject);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateAttributesWhenHydratorReturnByValue(): void
+    public function testHydrateAttributesWhenHydratorReturnByValue(): void
     {
         $weight = 1000;
         $body = [
@@ -191,10 +167,7 @@ class AbstractHydratorTest extends TestCase
         $this->assertEquals(["weight" => $weight], $domainObject);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateRelationshipsWhenHydratorEmpty(): void
+    public function testHydrateRelationshipsWhenHydratorEmpty(): void
     {
         $body = [
             "data" => [
@@ -216,10 +189,7 @@ class AbstractHydratorTest extends TestCase
         $this->assertEquals([], $domainObject);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateRelationshipsWhenCardinalityInappropriate(): void
+    public function testHydrateRelationshipsWhenCardinalityInappropriate(): void
     {
         $body = [
             "data" => [
@@ -246,10 +216,7 @@ class AbstractHydratorTest extends TestCase
         $hydrator->hydrateForUpdate($this->createRequest($body), new DefaultExceptionFactory(), []);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateRelationshipsWhenCardinalityInappropriate2(): void
+    public function testHydrateRelationshipsWhenCardinalityInappropriate2(): void
     {
         $body = [
             "data" => [
@@ -278,10 +245,7 @@ class AbstractHydratorTest extends TestCase
         $hydrator->hydrateForUpdate($this->createRequest($body), new DefaultExceptionFactory(), []);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateRelationshipsWhenExpectedCardinalityIsNotSet(): void
+    public function testHydrateRelationshipsWhenExpectedCardinalityIsNotSet(): void
     {
         $body = [
             "data" => [
@@ -310,10 +274,7 @@ class AbstractHydratorTest extends TestCase
         $this->assertEquals(["children" => "Dumbo"], $domainObject);
     }
 
-    /**
-     * @test
-     */
-    public function hydrateRelationships(): void
+    public function testHydrateRelationships(): void
     {
         $body = [
             "data" => [
@@ -354,6 +315,9 @@ class AbstractHydratorTest extends TestCase
         $this->assertEquals(["owner" => "1", "children" => ["2"]], $domainObject);
     }
 
+    /**
+     * @param array<string, mixed> $body
+     */
     private function createRequest(array $body): JsonApiRequest
     {
         $data = json_encode($body);

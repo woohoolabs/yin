@@ -9,10 +9,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubCursorBasedPaginationProvider;
 
 class CursorBasedPaginationProviderTraitTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenCurrentItemIsNull(): void
+    public function testGetSelfLinkWhenCurrentItemIsNull(): void
     {
         $provider = $this->createProvider(0, 0, null, 0, 0, 10);
 
@@ -21,75 +18,57 @@ class CursorBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenOnlyPathProvided(): void
+    public function testGetSelfLinkWhenOnlyPathProvided(): void
     {
         $provider = $this->createProvider(0, 0, 2, 0, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenQueryStringSeparatorIsProvided(): void
+    public function testGetSelfLinkWhenQueryStringSeparatorIsProvided(): void
     {
         $provider = $this->createProvider(0, 0, 2, 0, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users?", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenQueryStringIsProvided(): void
+    public function testGetSelfLinkWhenQueryStringIsProvided(): void
     {
         $provider = $this->createProvider(0, 0, 2, 0, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users?a=b", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?a=b&page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?a=b&page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathAndAdditionalQueryStringIsProvided(): void
+    public function testGetSelfLinkWhenPathAndAdditionalQueryStringIsProvided(): void
     {
         $provider = $this->createProvider(0, 0, 2, 0, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users?a=b", "a=c&b=d");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?a=c&b=d&page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?a=c&b=d&page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathAndAdditionalPaginationQueryStringIsProvided(): void
+    public function testGetSelfLinkWhenPathAndAdditionalPaginationQueryStringIsProvided(): void
     {
         $provider = $this->createProvider(0, 0, 2, 0, 0, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users", "page[cursor]=0");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getFirstLinkWhenFirstItemIsNull(): void
+    public function testGetFirstLinkWhenFirstItemIsNull(): void
     {
         $provider = $this->createProvider(null, 0, 0, 0, 0, 10);
 
@@ -98,23 +77,17 @@ class CursorBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getFirstLink(): void
+    public function testGetFirstLink(): void
     {
         $provider = $this->createProvider(0, 0, 0, 0, 0, 10);
 
         $link = $provider->getFirstLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bcursor%5D=0&page%5Bsize%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bcursor%5D=0&page%5Bsize%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getLastLinkWhenLastItemIsNull(): void
+    public function testGetLastLinkWhenLastItemIsNull(): void
     {
         $provider = $this->createProvider(0, null, 0, 0, 0, 10);
 
@@ -123,43 +96,34 @@ class CursorBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getLastLink(): void
+    public function testGetLastLink(): void
     {
         $provider = $this->createProvider(0, 4, 0, 0, 0, 10);
 
         $link = $provider->getLastLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bcursor%5D=4&page%5Bsize%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bcursor%5D=4&page%5Bsize%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getPrevLink(): void
+    public function testGetPrevLink(): void
     {
         $provider = $this->createProvider(0, 0, 0, 2, 0, 10);
 
         $link = $provider->getPrevLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bcursor%5D=2&page%5Bsize%5D=10", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getNextLink(): void
+    public function testGetNextLink(): void
     {
         $provider = $this->createProvider(0, 0, 0, 0, 3, 10);
 
         $link = $provider->getNextLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bcursor%5D=3&page%5Bsize%5D=10", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bcursor%5D=3&page%5Bsize%5D=10", $href);
     }
 
     /**

@@ -10,10 +10,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubErrorDocument;
 
 class AbstractErrorDocumentTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrorsWhenEmpty(): void
+    public function testGetErrorsWhenEmpty(): void
     {
         $errorDocument = $this->createErrorDocument();
 
@@ -22,10 +19,7 @@ class AbstractErrorDocumentTest extends TestCase
         $this->assertEquals([], $errors);
     }
 
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $errorDocument = $this->createErrorDocument()
             ->addError(new Error())
@@ -36,10 +30,7 @@ class AbstractErrorDocumentTest extends TestCase
         $this->assertEquals([new Error(), new Error()], $errors);
     }
 
-    /**
-     * @test
-     */
-    public function getStatusCodeWithOneErrorInDocument(): void
+    public function testGetStatusCodeWithOneErrorInDocument(): void
     {
         $errorDocument = $this->createErrorDocument()
             ->addError(Error::create()->setStatus("404"));
@@ -49,23 +40,17 @@ class AbstractErrorDocumentTest extends TestCase
         $this->assertEquals("404", $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function getStatusCodeWithErrorInParameter(): void
+    public function testGetStatusCodeWithErrorInParameter(): void
     {
         $errorDocument = $this->createErrorDocument()
             ->addError(Error::create());
 
         $statusCode = $errorDocument->getStatusCode(404);
 
-        $this->assertEquals(404, $statusCode);
+        $this->assertSame(404, $statusCode);
     }
 
-    /**
-     * @test
-     */
-    public function getStatusCodeWithMultipleErrorsInDocument(): void
+    public function testGetStatusCodeWithMultipleErrorsInDocument(): void
     {
         $errorDocument = $this->createErrorDocument()
             ->addError(Error::create()->setStatus("418"))
@@ -73,7 +58,7 @@ class AbstractErrorDocumentTest extends TestCase
 
         $statusCode = $errorDocument->getStatusCode();
 
-        $this->assertEquals(400, $statusCode);
+        $this->assertSame(400, $statusCode);
     }
 
     private function createErrorDocument(): StubErrorDocument

@@ -12,7 +12,7 @@ class ToManyRelationship extends AbstractRelationship
 {
     /**
      * @internal
-     * @return array|false|null
+     * @return list<array<string, mixed>>|false
      */
     protected function transformData(
         ResourceTransformation $transformation,
@@ -24,7 +24,6 @@ class ToManyRelationship extends AbstractRelationship
             return false;
         }
 
-        /** @var iterable $object */
         $object = $this->getData();
         if (empty($object)) {
             return [];

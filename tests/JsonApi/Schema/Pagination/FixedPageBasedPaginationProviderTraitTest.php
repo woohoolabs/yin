@@ -9,10 +9,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubFixedPageBasedPaginationProvider;
 
 class FixedPageBasedPaginationProviderTraitTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPageIsNegative(): void
+    public function testGetSelfLinkWhenPageIsNegative(): void
     {
         $provider = $this->createProvider(10, -6, 10);
 
@@ -21,10 +18,7 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPageIsZero(): void
+    public function testGetSelfLinkWhenPageIsZero(): void
     {
         $provider = $this->createProvider(10, 0, 10);
 
@@ -33,10 +27,7 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenSizeIsNegative(): void
+    public function testGetSelfLinkWhenSizeIsNegative(): void
     {
         $provider = $this->createProvider(10, 1, -1);
 
@@ -45,10 +36,7 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenSizeIsZero(): void
+    public function testGetSelfLinkWhenSizeIsZero(): void
     {
         $provider = $this->createProvider(10, 1, 0);
 
@@ -57,10 +45,7 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenTotalItemsIsNegative(): void
+    public function testGetSelfLinkWhenTotalItemsIsNegative(): void
     {
         $provider = $this->createProvider(-30, 1, 0);
 
@@ -69,10 +54,7 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenTotalItemsIsZero(): void
+    public function testGetSelfLinkWhenTotalItemsIsZero(): void
     {
         $provider = $this->createProvider(0, 1, 10);
 
@@ -81,10 +63,7 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPageIsMoreThanLastPage(): void
+    public function testGetSelfLinkWhenPageIsMoreThanLastPage(): void
     {
         $provider = $this->createProvider(30, 31, 10);
 
@@ -93,75 +72,57 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathIsProvided(): void
+    public function testGetSelfLinkWhenPathIsProvided(): void
     {
         $provider = $this->createProvider(10, 1, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bnumber%5D=1", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bnumber%5D=1", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathWithQueryStringSeparatorIsProvided(): void
+    public function testGetSelfLinkWhenPathWithQueryStringSeparatorIsProvided(): void
     {
         $provider = $this->createProvider(10, 1, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users?", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bnumber%5D=1", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bnumber%5D=1", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathAndAdditionalQueryStringIsProvided(): void
+    public function testGetSelfLinkWhenPathAndAdditionalQueryStringIsProvided(): void
     {
         $provider = $this->createProvider(10, 1, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users?a=b", "a=c&b=d");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?a=c&b=d&page%5Bnumber%5D=1", $href);
+        $this->assertSame("https://example.com/api/users?a=c&b=d&page%5Bnumber%5D=1", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathAndAdditionalPaginationQueryStringIsProvided(): void
+    public function testGetSelfLinkWhenPathAndAdditionalPaginationQueryStringIsProvided(): void
     {
         $provider = $this->createProvider(10, 1, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users", "page[number]=0&page[size]=0");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bnumber%5D=1", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bnumber%5D=1", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfLinkWhenPathWithQueryStringIsProvided(): void
+    public function testGetSelfLinkWhenPathWithQueryStringIsProvided(): void
     {
         $provider = $this->createProvider(10, 1, 10);
 
         $link = $provider->getSelfLink("https://example.com/api/users?a=b", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?a=b&page%5Bnumber%5D=1", $href);
+        $this->assertSame("https://example.com/api/users?a=b&page%5Bnumber%5D=1", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getFirstLinkWhenTotalItemsIsZero(): void
+    public function testGetFirstLinkWhenTotalItemsIsZero(): void
     {
         $provider = $this->createProvider(0, 2, 10);
 
@@ -170,10 +131,7 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getFirstLinkWhenSizeIsZero(): void
+    public function testGetFirstLinkWhenSizeIsZero(): void
     {
         $provider = $this->createProvider(10, 2, 0);
 
@@ -182,23 +140,17 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getFirstLink(): void
+    public function testGetFirstLink(): void
     {
         $provider = $this->createProvider(10, 2, 10);
 
         $link = $provider->getFirstLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bnumber%5D=1", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bnumber%5D=1", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getLastLinkWhenTotalItemsIsZero(): void
+    public function testGetLastLinkWhenTotalItemsIsZero(): void
     {
         $provider = $this->createProvider(0, 2, 10);
 
@@ -207,10 +159,7 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getLastLinkWhenSizeIsZero(): void
+    public function testGetLastLinkWhenSizeIsZero(): void
     {
         $provider = $this->createProvider(50, 2, 0);
 
@@ -219,23 +168,17 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getLastLink(): void
+    public function testGetLastLink(): void
     {
         $provider = $this->createProvider(50, 2, 10);
 
         $link = $provider->getLastLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bnumber%5D=5", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bnumber%5D=5", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getPrevLinkWhenPageIsFirst(): void
+    public function testGetPrevLinkWhenPageIsFirst(): void
     {
         $provider = $this->createProvider(50, 1, 10);
 
@@ -244,36 +187,27 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getPrevLinkWhenPageIsLast(): void
+    public function testGetPrevLinkWhenPageIsLast(): void
     {
         $provider = $this->createProvider(50, 5, 10);
 
         $link = $provider->getPrevLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bnumber%5D=4", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bnumber%5D=4", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getPrevLink(): void
+    public function testGetPrevLink(): void
     {
         $provider = $this->createProvider(50, 2, 10);
 
         $link = $provider->getPrevLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bnumber%5D=1", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bnumber%5D=1", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getNextLinkWhenPageIsLast(): void
+    public function testGetNextLinkWhenPageIsLast(): void
     {
         $provider = $this->createProvider(50, 5, 10);
 
@@ -282,30 +216,24 @@ class FixedPageBasedPaginationProviderTraitTest extends TestCase
         $this->assertNull($link);
     }
 
-    /**
-     * @test
-     */
-    public function getNextLinkWhenPageIsBeforeLast(): void
+    public function testGetNextLinkWhenPageIsBeforeLast(): void
     {
         $provider = $this->createProvider(50, 4, 10);
 
         $link = $provider->getNextLink("https://example.com/api/users", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bnumber%5D=5", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bnumber%5D=5", $href);
     }
 
-    /**
-     * @test
-     */
-    public function getNextLink(): void
+    public function testGetNextLink(): void
     {
         $provider = $this->createProvider(50, 2, 10);
 
         $link = $provider->getNextLink("https://example.com/api/users?", "");
         $href = $link !== null ? $link->getHref() : "";
 
-        $this->assertEquals("https://example.com/api/users?page%5Bnumber%5D=3", $href);
+        $this->assertSame("https://example.com/api/users?page%5Bnumber%5D=3", $href);
     }
 
     private function createProvider(int $totalItems, int $page, int $size): StubFixedPageBasedPaginationProvider

@@ -10,35 +10,26 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubJsonApiRequest;
 
 class RequestBodyInvalidJsonTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $exception = $this->createException();
 
         $errors = $exception->getErrorDocument()->getErrors();
 
         $this->assertCount(1, $errors);
-        $this->assertEquals("400", $errors[0]->getStatus());
+        $this->assertSame("400", $errors[0]->getStatus());
     }
 
-    /**
-     * @test
-     */
-    public function getErrorDocumentWhenNotIncludeOriginal(): void
+    public function testGetErrorDocumentWhenNotIncludeOriginal(): void
     {
         $exception = $this->createException("abc", "", false);
 
         $meta = $exception->getErrorDocument()->getMeta();
 
-        $this->assertEmpty($meta);
+        $this->assertSame([], $meta);
     }
 
-    /**
-     * @test
-     */
-    public function getErrorDocumentWhenIncludeOriginal(): void
+    public function testGetErrorDocumentWhenIncludeOriginal(): void
     {
         $exception = $this->createException("abc", "", true);
 
@@ -47,16 +38,13 @@ class RequestBodyInvalidJsonTest extends TestCase
         $this->assertEquals(["original" => "abc"], $meta);
     }
 
-    /**
-     * @test
-     */
-    public function getLintMessage(): void
+    public function testGetLintMessage(): void
     {
         $exception = $this->createException("", "abc");
 
         $lintMessage = $exception->getLintMessage();
 
-        $this->assertEquals("abc", $lintMessage);
+        $this->assertSame("abc", $lintMessage);
     }
 
     private function createException(string $body = "", string $lintMessage = "", bool $includeOriginal = false): RequestBodyInvalidJson

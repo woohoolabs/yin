@@ -46,6 +46,7 @@ abstract class AbstractResponder
 
     /**
      * @param mixed $object
+     * @param array<mixed> $additionalMeta
      */
     protected function getResourceResponse(
         ResourceDocumentInterface $document,
@@ -71,6 +72,7 @@ abstract class AbstractResponder
 
     /**
      * @param mixed $object
+     * @param array<mixed> $additionalMeta
      */
     protected function getMetaResponse(
         ResourceDocumentInterface $document,
@@ -96,6 +98,7 @@ abstract class AbstractResponder
 
     /**
      * @param mixed $object
+     * @param array<mixed> $additionalMeta
      */
     protected function getRelationshipResponse(
         string $relationshipName,
@@ -120,6 +123,9 @@ abstract class AbstractResponder
         return $this->serializer->serialize($response, $transformation->result);
     }
 
+    /**
+     * @param array<mixed> $additionalMeta
+     */
     protected function getErrorResponse(
         ErrorDocumentInterface $document,
         ?int $statusCode = null,
@@ -170,8 +176,9 @@ abstract class AbstractResponder
     protected function getResponseWithLocationHeader(ResourceDocumentInterface $document, ResponseInterface $response): ResponseInterface
     {
         $links = $document->getLinks();
-        if ($links !== null && $links->getSelf() !== null) {
-            $response = $response->withHeader("location", $links->getSelf()->getHref());
+        $self = $links !== null ? $links->getSelf() : null;
+        if ($self !== null) {
+            $response = $response->withHeader("location", $self->getHref());
         }
 
         return $response;

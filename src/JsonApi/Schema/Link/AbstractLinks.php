@@ -42,6 +42,7 @@ abstract class AbstractLinks
 
     /**
      * @internal
+     * @return array<array-key, string|array<mixed>|null>
      */
     public function transform(): array
     {

@@ -9,10 +9,7 @@ use WoohooLabs\Yin\JsonApi\Schema\MetaTrait;
 
 class MetaTraitTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getMeta(): void
+    public function testGetMeta(): void
     {
         $metaTrait = $this->createMetaTrait()
             ->setMeta(["abc" => "def"]);
@@ -27,6 +24,8 @@ class MetaTraitTest extends TestCase
      */
     private function createMetaTrait()
     {
-        return $this->getObjectForTrait(MetaTrait::class);
+        return new class {
+            use MetaTrait;
+        };
     }
 }

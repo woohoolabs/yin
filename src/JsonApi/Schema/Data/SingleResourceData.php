@@ -8,13 +8,17 @@ use function key;
 use function reset;
 
 /**
+ * @phpstan-import-type ResourceObject from DataInterface
  * @internal
  */
 class SingleResourceData extends AbstractData
 {
+    /**
+     * @return ResourceObject|null
+     */
     public function transformPrimaryData(): ?iterable
     {
-        if ($this->hasPrimaryResources() === false) {
+        if ($this->primaryKeys === []) {
             return null;
         }
 

@@ -13,7 +13,7 @@ abstract class AbstractResource implements ResourceInterface
     use TransformerTrait;
 
     /**
-     * @var JsonApiRequestInterface
+     * @var JsonApiRequestInterface|null
      */
     protected $request;
 
@@ -23,7 +23,7 @@ abstract class AbstractResource implements ResourceInterface
     protected $object;
 
     /**
-     * @var ExceptionFactoryInterface
+     * @var ExceptionFactoryInterface|null
      */
     protected $exceptionFactory;
 

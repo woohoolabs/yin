@@ -38,6 +38,9 @@ class ToManyRelationship
         return $this->resourceIdentifiers;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getResourceIdentifierTypes(): array
     {
         $types = [];
@@ -48,6 +51,9 @@ class ToManyRelationship
         return $types;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getResourceIdentifierIds(): array
     {
         $ids = [];

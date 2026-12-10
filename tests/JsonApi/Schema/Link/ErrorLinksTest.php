@@ -10,42 +10,30 @@ use WoohooLabs\Yin\JsonApi\Schema\Link\Link;
 
 class ErrorLinksTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function createWithoutBaseUri(): void
+    public function testCreateWithoutBaseUri(): void
     {
         $links = ErrorLinks::createWithoutBaseUri();
 
-        $this->assertEquals("", $links->getBaseUri());
+        $this->assertSame("", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function createWithBaseUri(): void
+    public function testCreateWithBaseUri(): void
     {
         $links = ErrorLinks::createWithBaseUri("https://example.com");
 
-        $this->assertEquals("https://example.com", $links->getBaseUri());
+        $this->assertSame("https://example.com", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function setBaseUri(): void
+    public function testSetBaseUri(): void
     {
         $links = $this->createErrorLinks();
 
         $links->setBaseUri("https://example.com");
 
-        $this->assertEquals("https://example.com", $links->getBaseUri());
+        $this->assertSame("https://example.com", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function transform(): void
+    public function testTransform(): void
     {
         $linksObject = $this->createErrorLinks(
             "",
@@ -60,23 +48,26 @@ class ErrorLinksTest extends TestCase
 
         $this->assertArrayHasKey("about", $transformedLinks);
         $this->assertArrayHasKey("type", $transformedLinks);
-        $this->assertCount(2, $transformedLinks["type"]);
+        $this->assertSame(["https://example.com/api/errors/type/1", "https://example.com/api/errors/type/2"], $transformedLinks["type"]);
     }
 
-    /**
-     * @test
-     */
-    public function getAboutWhenEmpty(): void
+    public function testGenericTypeLinkAndAdditionalTypesArePreserved(): void
+    {
+        $links = ErrorLinks::createWithBaseUri("https://example.com")
+            ->setLink("type", new Link("/first"))
+            ->addType(new Link("/second"));
+
+        $this->assertSame(["https://example.com/first", "https://example.com/second"], $links->transform()["type"]);
+    }
+
+    public function testGetAboutWhenEmpty(): void
     {
         $linksObject = $this->createErrorLinks();
 
         $this->assertNull($linksObject->getAbout());
     }
 
-    /**
-     * @test
-     */
-    public function getAboutWhenNotEmpty(): void
+    public function testGetAboutWhenNotEmpty(): void
     {
         $about = new Link("https://example.com/about");
 
@@ -84,19 +75,13 @@ class ErrorLinksTest extends TestCase
         $this->assertEquals($about, $linksObject->getAbout());
     }
 
-    /**
-     * @test
-     */
-    public function getTypeWhenEmpty(): void
+    public function testGetTypeWhenEmpty(): void
     {
         $linksObject = $this->createErrorLinks();
         $this->assertEquals([], $linksObject->getTypes());
     }
 
-    /**
-     * @test
-     */
-    public function getTypeWhenNotEmpty(): void
+    public function testGetTypeWhenNotEmpty(): void
     {
         $typeLink = new Link("https://example.com/errors/404");
 
@@ -105,10 +90,7 @@ class ErrorLinksTest extends TestCase
         $this->assertContains($typeLink, $linksObject->getTypes());
     }
 
-    /**
-     * @test
-     */
-    public function setTypes(): void
+    public function testSetTypes(): void
     {
         $typeLink1 = new Link("https://example.com/errors/404");
         $typeLink2 = new Link("https://example.com/errors/405");
@@ -120,10 +102,7 @@ class ErrorLinksTest extends TestCase
         $this->assertEquals($typeLink2, $linksObject->getTypes()[1]);
     }
 
-    /**
-     * @test
-     */
-    public function setTypesWithSameHref(): void
+    public function testSetTypesWithSameHref(): void
     {
         $typeLink = new Link("https://example.com/errors/404");
 
@@ -133,6 +112,9 @@ class ErrorLinksTest extends TestCase
         $this->assertEquals($typeLink, $linksObject->getTypes()[0]);
     }
 
+    /**
+     * @param Link[] $types
+     */
     private function createErrorLinks(string $baseUri = "", ?Link $about = null, array $types = []): ErrorLinks
     {
         return new ErrorLinks($baseUri, $about, $types);

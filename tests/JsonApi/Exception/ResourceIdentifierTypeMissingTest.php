@@ -9,23 +9,17 @@ use WoohooLabs\Yin\JsonApi\Exception\ResourceIdentifierTypeMissing;
 
 class ResourceIdentifierTypeMissingTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $exception = $this->createException();
 
         $errors = $exception->getErrorDocument()->getErrors();
 
         $this->assertCount(1, $errors);
-        $this->assertEquals("400", $errors[0]->getStatus());
+        $this->assertSame("400", $errors[0]->getStatus());
     }
 
-    /**
-     * @test
-     */
-    public function getResourceIdentifier(): void
+    public function testGetResourceIdentifier(): void
     {
         $exception = $this->createException(["id" => "1"]);
 
@@ -34,6 +28,9 @@ class ResourceIdentifierTypeMissingTest extends TestCase
         $this->assertEquals(["id" => "1"], $resourceIdentifier);
     }
 
+    /**
+     * @param array<array-key, mixed> $resourceIdentifier
+     */
     private function createException(array $resourceIdentifier = []): ResourceIdentifierTypeMissing
     {
         return new ResourceIdentifierTypeMissing($resourceIdentifier);

@@ -44,7 +44,8 @@ abstract class AbstractRelationship
 
     /**
      * @internal
-     * @return array|false|null
+     * @param array<array-key, mixed> $defaultRelationships
+     * @return array<string, mixed>|list<array<string, mixed>>|false|null
      */
     abstract protected function transformData(
         ResourceTransformation $transformation,
@@ -62,6 +63,7 @@ abstract class AbstractRelationship
     }
 
     /**
+     * @param array<mixed> $meta
      * @return static
      */
     public static function createWithMeta(array $meta)
@@ -78,6 +80,7 @@ abstract class AbstractRelationship
     }
 
     /**
+     * @param array<array-key, mixed> $data
      * @return static
      */
     public static function createWithData(array $data, ResourceInterface $resource)
@@ -87,6 +90,7 @@ abstract class AbstractRelationship
 
     /**
      * @param mixed $data
+     * @param array<mixed> $meta
      */
     final public function __construct(
         array $meta = [],
@@ -163,6 +167,8 @@ abstract class AbstractRelationship
 
     /**
      * @internal
+     * @param array<array-key, mixed> $defaultRelationships
+     * @return array<string, mixed>|null
      */
     public function transform(
         ResourceTransformation $transformation,
@@ -218,6 +224,8 @@ abstract class AbstractRelationship
     /**
      * @internal
      * @param mixed $object
+     * @param array<array-key, mixed> $defaultRelationships
+     * @return array<string, mixed>|null
      */
     protected function transformResourceIdentifier(
         ResourceTransformation $transformation,

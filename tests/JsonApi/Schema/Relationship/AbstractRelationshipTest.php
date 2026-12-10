@@ -16,10 +16,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubResource;
 
 class AbstractRelationshipTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function createWithData(): void
+    public function testCreateWithData(): void
     {
         $relationship = FakeRelationship::createWithData([], new StubResource());
 
@@ -28,10 +25,7 @@ class AbstractRelationshipTest extends TestCase
         $this->assertEquals([], $data);
     }
 
-    /**
-     * @test
-     */
-    public function createWithLinks(): void
+    public function testCreateWithLinks(): void
     {
         $relationship = FakeRelationship::createWithLinks(new RelationshipLinks());
 
@@ -40,10 +34,7 @@ class AbstractRelationshipTest extends TestCase
         $this->assertNotNull($links);
     }
 
-    /**
-     * @test
-     */
-    public function createWithMeta(): void
+    public function testCreateWithMeta(): void
     {
         $relationship = FakeRelationship::createWithMeta(["abc" => "def"]);
 
@@ -52,10 +43,7 @@ class AbstractRelationshipTest extends TestCase
         $this->assertEquals(["abc" => "def"], $meta);
     }
 
-    /**
-     * @test
-     */
-    public function setLinks(): void
+    public function testSetLinks(): void
     {
         $relationship = FakeRelationship::create();
 
@@ -64,10 +52,7 @@ class AbstractRelationshipTest extends TestCase
         $this->assertNotNull($relationship->getLinks());
     }
 
-    /**
-     * @test
-     */
-    public function setData(): void
+    public function testSetData(): void
     {
         $relationship = $this->createRelationship();
 
@@ -76,10 +61,7 @@ class AbstractRelationshipTest extends TestCase
         $this->assertEquals(["id" => 1], $relationship->getRelationshipData());
     }
 
-    /**
-     * @test
-     */
-    public function setDataAsCallable(): void
+    public function testSetDataAsCallable(): void
     {
         $relationship = $this->createRelationship();
 
@@ -97,10 +79,7 @@ class AbstractRelationshipTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function dataNotOmittedByDefault(): void
+    public function testDataNotOmittedByDefault(): void
     {
         $relationship = $this->createRelationship();
 
@@ -109,10 +88,7 @@ class AbstractRelationshipTest extends TestCase
         $this->assertFalse($isDataOmittedWhenNotIncluded);
     }
 
-    /**
-     * @test
-     */
-    public function omitDataWhenNotIncluded(): void
+    public function testOmitDataWhenNotIncluded(): void
     {
         $relationship = $this->createRelationship();
 
@@ -121,10 +97,7 @@ class AbstractRelationshipTest extends TestCase
         $this->assertTrue($relationship->isOmitDataWhenNotIncluded());
     }
 
-    /**
-     * @test
-     */
-    public function transformWithMeta(): void
+    public function testTransformWithMeta(): void
     {
         $relationship = $this->createRelationship()
             ->setMeta(["abc" => "def"]);
@@ -156,10 +129,7 @@ class AbstractRelationshipTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformWithLinks(): void
+    public function testTransformWithLinks(): void
     {
         $relationship = $this->createRelationship()
             ->setLinks(new RelationshipLinks());
@@ -189,10 +159,7 @@ class AbstractRelationshipTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformWhenNotIncludedField(): void
+    public function testTransformWhenNotIncludedField(): void
     {
         $relationship = $this->createRelationship();
 
@@ -215,10 +182,7 @@ class AbstractRelationshipTest extends TestCase
         $this->assertNull($relationshipObject);
     }
 
-    /**
-     * @test
-     */
-    public function transformWithEmptyData(): void
+    public function testTransformWithEmptyData(): void
     {
         $relationship = $this->createRelationship();
 
@@ -246,10 +210,7 @@ class AbstractRelationshipTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformWithEmptyOmittedData(): void
+    public function testTransformWithEmptyOmittedData(): void
     {
         $relationship = $this->createRelationship()
             ->omitDataWhenNotIncluded();
@@ -276,10 +237,7 @@ class AbstractRelationshipTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transformWithEmptyOmittedDataWhenRelationship(): void
+    public function testTransformWithEmptyOmittedDataWhenRelationship(): void
     {
         $relationship = $this->createRelationship()
             ->omitDataWhenNotIncluded();

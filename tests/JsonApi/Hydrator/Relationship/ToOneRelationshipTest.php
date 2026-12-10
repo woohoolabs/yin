@@ -10,10 +10,7 @@ use WoohooLabs\Yin\JsonApi\Schema\ResourceIdentifier;
 
 class ToOneRelationshipTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getResourceIdentifierWhenSetInConstructor(): void
+    public function testGetResourceIdentifierWhenSetInConstructor(): void
     {
         $resourceIdentifier = (new ResourceIdentifier())->setType("user")->setId("1");
 
@@ -21,10 +18,7 @@ class ToOneRelationshipTest extends TestCase
         $this->assertEquals($resourceIdentifier, $relationship->getResourceIdentifier());
     }
 
-    /**
-     * @test
-     */
-    public function setResourceIdentifier(): void
+    public function testSetResourceIdentifier(): void
     {
         $resourceIdentifier = (new ResourceIdentifier())->setType("user")->setId("1");
 
@@ -32,20 +26,14 @@ class ToOneRelationshipTest extends TestCase
         $this->assertEquals($resourceIdentifier, $relationship->getResourceIdentifier());
     }
 
-    /**
-     * @test
-     */
-    public function isEmptyIsFalse(): void
+    public function testIsEmptyIsFalse(): void
     {
         $relationship = $this->createRelationship(new ResourceIdentifier());
 
         $this->assertFalse($relationship->isEmpty());
     }
 
-    /**
-     * @test
-     */
-    public function isEmptyIsTrue(): void
+    public function testIsEmptyIsTrue(): void
     {
         $relationship = $this->createRelationship();
 

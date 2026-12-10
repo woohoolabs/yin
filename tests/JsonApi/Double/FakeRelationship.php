@@ -11,6 +11,9 @@ use WoohooLabs\Yin\JsonApi\Transformer\ResourceTransformer;
 
 class FakeRelationship extends AbstractRelationship
 {
+    /**
+     * @return array{}
+     */
     protected function transformData(
         ResourceTransformation $transformation,
         ResourceTransformer $resourceTransformer,

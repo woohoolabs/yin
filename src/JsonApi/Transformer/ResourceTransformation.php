@@ -54,7 +54,7 @@ class ResourceTransformation
     public $exceptionFactory;
 
     /**
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     public $result;
 

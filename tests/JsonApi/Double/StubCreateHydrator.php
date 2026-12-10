@@ -35,6 +35,9 @@ class StubCreateHydrator
         $this->logicException = $logicException;
     }
 
+    /**
+     * @param array<array-key, mixed> $data
+     */
     protected function validateType(array $data, ExceptionFactoryInterface $exceptionFactory): void
     {
     }
@@ -74,6 +77,7 @@ class StubCreateHydrator
 
     /**
      * @param mixed $domainObject
+     * @param array<array-key, mixed> $data
      * @return mixed
      */
     protected function hydrateAttributes($domainObject, array $data)
@@ -83,6 +87,7 @@ class StubCreateHydrator
 
     /**
      * @param mixed $domainObject
+     * @param array<array-key, mixed> $data
      * @return mixed
      */
     protected function hydrateRelationships($domainObject, array $data, ExceptionFactoryInterface $exceptionFactory)

@@ -13,6 +13,9 @@ class JsonApiObject
      */
     private $version;
 
+    /**
+     * @param array<mixed> $meta
+     */
     public function __construct(string $version, array $meta = [])
     {
         $this->version = $version;
@@ -26,6 +29,7 @@ class JsonApiObject
 
     /**
      * @internal
+     * @return array{version?: string, meta?: array<mixed>}
      */
     public function transform(): array
     {

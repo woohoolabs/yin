@@ -9,12 +9,13 @@ use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\Yin\JsonApi\Schema\Document\DocumentInterface;
 
 /**
+ * @template TDocument of DocumentInterface
  * @internal
  */
 abstract class AbstractDocumentTransformation
 {
     /**
-     * @var DocumentInterface
+     * @var TDocument
      */
     public $document;
 
@@ -24,7 +25,7 @@ abstract class AbstractDocumentTransformation
     public $request;
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     public $additionalMeta;
 
@@ -34,10 +35,14 @@ abstract class AbstractDocumentTransformation
     public $exceptionFactory;
 
     /**
-     * @var array
+     * @var array<string, mixed>
      */
     public $result = [];
 
+    /**
+     * @param TDocument $document
+     * @param array<mixed> $additionalMeta
+     */
     public function __construct(
         DocumentInterface $document,
         JsonApiRequestInterface $request,

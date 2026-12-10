@@ -82,6 +82,7 @@ abstract class AbstractSimpleResourceDocument extends AbstractResourceDocument
             return null;
         }
 
+        // @phpstan-ignore identical.alwaysFalse (Validate the array returned by user-defined documents.)
         if (is_array($resource["relationships"][$relationshipName]) === false) {
             return null;
         }

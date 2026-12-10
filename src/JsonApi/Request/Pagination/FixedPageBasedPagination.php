@@ -11,10 +11,8 @@ use function http_build_query;
 class FixedPageBasedPagination
 {
     /**
-     * @var int
+     * @param array<array-key, mixed> $paginationQueryParams
      */
-    protected $page;
-
     public static function fromPaginationQueryParams(array $paginationQueryParams, int $defaultPage = 0): FixedPageBasedPagination
     {
         return new FixedPageBasedPagination(
@@ -22,9 +20,9 @@ class FixedPageBasedPagination
         );
     }
 
-    public function __construct(int $page)
-    {
-        $this->page = $page;
+    public function __construct(
+        protected int $page
+    ) {
     }
 
     public function getPage(): int
@@ -37,6 +35,9 @@ class FixedPageBasedPagination
         return http_build_query(static::getPaginationQueryParams($page));
     }
 
+    /**
+     * @return array{page: array{number: int}}
+     */
     public static function getPaginationQueryParams(int $page): array
     {
         return [

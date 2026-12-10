@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\JsonApi\Transformer;
 
 use WoohooLabs\Yin\JsonApi\Schema\Data\SingleResourceData;
+use WoohooLabs\Yin\JsonApi\Schema\Document\DocumentInterface;
 
 /**
  * @internal
@@ -65,6 +66,9 @@ final class DocumentTransformer
         return $transformation;
     }
 
+    /**
+     * @param AbstractDocumentTransformation<covariant DocumentInterface> $transformation
+     */
     private function transformMetaMembers(AbstractDocumentTransformation $transformation): void
     {
         $jsonApi = $transformation->document->getJsonApi();

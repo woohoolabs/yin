@@ -11,15 +11,8 @@ use function http_build_query;
 class PageBasedPagination
 {
     /**
-     * @var int
+     * @param array<array-key, mixed> $paginationQueryParams
      */
-    protected $page;
-
-    /**
-     * @var int
-     */
-    protected $size;
-
     public static function fromPaginationQueryParams(
         array $paginationQueryParams,
         int $defaultPage = 0,
@@ -31,10 +24,10 @@ class PageBasedPagination
         );
     }
 
-    public function __construct(int $page, int $size)
-    {
-        $this->page = $page;
-        $this->size = $size;
+    public function __construct(
+        protected int $page,
+        protected int $size
+    ) {
     }
 
     public function getPage(): int
@@ -52,6 +45,9 @@ class PageBasedPagination
         return http_build_query(static::getPaginationQueryParams($page, $size));
     }
 
+    /**
+     * @return array{page: array{number: int, size: int}}
+     */
     public static function getPaginationQueryParams(int $page, int $size): array
     {
         return [

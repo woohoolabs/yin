@@ -11,10 +11,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubResource;
 
 class AbstractCollectionDocumentTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getResource(): void
+    public function testGetResource(): void
     {
         $resource = new StubResource();
 
@@ -23,10 +20,7 @@ class AbstractCollectionDocumentTest extends TestCase
         $this->assertEquals($resource, $collectionDocument->getResource());
     }
 
-    /**
-     * @test
-     */
-    public function hasItemsTrue(): void
+    public function testHasItemsTrue(): void
     {
         $resource = new StubResource();
 
@@ -35,10 +29,16 @@ class AbstractCollectionDocumentTest extends TestCase
         $this->assertTrue($collectionDocument->getHasItems());
     }
 
-    /**
-     * @test
-     */
-    public function hasItemsFalse(): void
+    public function testHasItemsFalse(): void
+    {
+        $resource = new StubResource();
+
+        $collectionDocument = $this->createCollectionDocument($resource, []);
+
+        $this->assertFalse($collectionDocument->getHasItems());
+    }
+
+    public function testGetItemsFalse(): void
     {
         $resource = new StubResource();
 
@@ -48,17 +48,8 @@ class AbstractCollectionDocumentTest extends TestCase
     }
 
     /**
-     * @test
+     * @param iterable<mixed> $object
      */
-    public function getItemsFalse(): void
-    {
-        $resource = new StubResource();
-
-        $collectionDocument = $this->createCollectionDocument($resource, []);
-
-        $this->assertFalse($collectionDocument->getHasItems());
-    }
-
     private function createCollectionDocument(?ResourceInterface $resource = null, iterable $object = []): StubCollectionDocument
     {
         return new StubCollectionDocument(null, [], null, $resource, $object);

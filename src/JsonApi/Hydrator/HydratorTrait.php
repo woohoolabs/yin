@@ -6,6 +6,7 @@ namespace WoohooLabs\Yin\JsonApi\Hydrator;
 
 use Closure;
 use ReflectionFunction;
+use ReflectionNamedType;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\RelationshipTypeInappropriate;
@@ -65,6 +66,7 @@ trait HydratorTrait
     abstract protected function getRelationshipHydrator($domainObject): array;
 
     /**
+     * @param array<array-key, mixed> $data
      * @throws JsonApiExceptionInterface
      */
     protected function validateType(array $data, ExceptionFactoryInterface $exceptionFactory): void
@@ -82,6 +84,7 @@ trait HydratorTrait
 
     /**
      * @param mixed $domainObject
+     * @param array<array-key, mixed> $data
      * @return mixed
      */
     protected function hydrateAttributes($domainObject, array $data)
@@ -107,6 +110,7 @@ trait HydratorTrait
 
     /**
      * @param mixed $domainObject
+     * @param array<array-key, mixed> $data
      * @return mixed
      */
     protected function hydrateRelationships($domainObject, array $data, ExceptionFactoryInterface $exceptionFactory)
@@ -136,6 +140,8 @@ trait HydratorTrait
 
     /**
      * @param mixed $domainObject
+     * @param array<array-key, mixed>|null $data
+     * @param array<array-key, mixed>|null $relationshipData
      * @return mixed
      */
     protected function doHydrateRelationship(
@@ -172,6 +178,7 @@ trait HydratorTrait
     /**
      * @param mixed $domainObject
      * @param ToOneRelationship|ToManyRelationship $relationshipObject
+     * @param array<array-key, mixed>|null $data
      * @return mixed
      * @throws RelationshipTypeInappropriate|JsonApiExceptionInterface
      */
@@ -206,16 +213,15 @@ trait HydratorTrait
 
     protected function getArgumentTypeHintFromCallable(callable $callable): ?string
     {
-        $function = &$callable;
-        $reflection = new ReflectionFunction(Closure::fromCallable($function));
-        $arguments  = $reflection->getParameters();
-        $class = isset($arguments[1]) ? $arguments[1]->getClass() : null;
+        $reflection = new ReflectionFunction(Closure::fromCallable($callable));
+        $arguments = $reflection->getParameters();
+        $type = isset($arguments[1]) ? $arguments[1]->getType() : null;
 
-        if ($class === null) {
+        if (!$type instanceof ReflectionNamedType || $type->isBuiltin()) {
             return null;
         }
 
-        return $class->getName();
+        return $type->getName();
     }
 
     /**
@@ -235,6 +241,7 @@ trait HydratorTrait
     }
 
     /**
+     * @param array<array-key, mixed>|null $relationship
      * @return ToOneRelationship|ToManyRelationship|null
      */
     private function createRelationship(?array $relationship, ExceptionFactoryInterface $exceptionFactory)
@@ -262,6 +269,9 @@ trait HydratorTrait
         return $result;
     }
 
+    /**
+     * @param array<array-key, mixed> $array
+     */
     private function isAssociativeArray(array $array): bool
     {
         return (bool) count(array_filter(array_keys($array), 'is_string'));

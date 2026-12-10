@@ -9,29 +9,23 @@ use WoohooLabs\Yin\JsonApi\Exception\ResourceIdMissing;
 
 class ResourceIdMissingTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $exception = $this->createException();
 
         $errors = $exception->getErrorDocument()->getErrors();
 
         $this->assertCount(1, $errors);
-        $this->assertEquals("400", $errors[0]->getStatus());
+        $this->assertSame("400", $errors[0]->getStatus());
     }
 
-    /**
-     * @test
-     */
-    public function getMessage(): void
+    public function testGetMessage(): void
     {
         $exception = $this->createException();
 
         $message = $exception->getMessage();
 
-        $this->assertEquals("A resource ID must be included in the document!", $message);
+        $this->assertSame("A resource ID must be included in the document!", $message);
     }
 
     private function createException(): ResourceIdMissing

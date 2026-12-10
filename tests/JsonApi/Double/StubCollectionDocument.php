@@ -17,7 +17,7 @@ class StubCollectionDocument extends AbstractCollectionDocument
     protected $jsonApi;
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     protected $meta;
 
@@ -26,6 +26,10 @@ class StubCollectionDocument extends AbstractCollectionDocument
      */
     protected $links;
 
+    /**
+     * @param array<mixed> $meta
+     * @param iterable<mixed> $object
+     */
     public function __construct(
         ?JsonApiObject $jsonApi = null,
         array $meta = [],

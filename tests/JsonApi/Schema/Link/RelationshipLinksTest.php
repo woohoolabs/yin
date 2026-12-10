@@ -10,42 +10,30 @@ use WoohooLabs\Yin\JsonApi\Schema\Link\RelationshipLinks;
 
 class RelationshipLinksTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function createWithoutBaseUri(): void
+    public function testCreateWithoutBaseUri(): void
     {
         $links = RelationshipLinks::createWithoutBaseUri();
 
-        $this->assertEquals("", $links->getBaseUri());
+        $this->assertSame("", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function createWithBaseUri(): void
+    public function testCreateWithBaseUri(): void
     {
         $links = RelationshipLinks::createWithBaseUri("https://example.com");
 
-        $this->assertEquals("https://example.com", $links->getBaseUri());
+        $this->assertSame("https://example.com", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function setBaseUri(): void
+    public function testSetBaseUri(): void
     {
         $links = $this->createRelationshipLinks();
 
         $links->setBaseUri("https://example.com");
 
-        $this->assertEquals("https://example.com", $links->getBaseUri());
+        $this->assertSame("https://example.com", $links->getBaseUri());
     }
 
-    /**
-     * @test
-     */
-    public function transform(): void
+    public function testTransform(): void
     {
         $links = $this->createRelationshipLinks(
             "",
@@ -59,20 +47,14 @@ class RelationshipLinksTest extends TestCase
         $this->assertArrayHasKey("related", $transformedLinks);
     }
 
-    /**
-     * @test
-     */
-    public function getSelfWhenEmpty(): void
+    public function testGetSelfWhenEmpty(): void
     {
         $links = $this->createRelationshipLinks();
 
         $this->assertNull($links->getSelf());
     }
 
-    /**
-     * @test
-     */
-    public function getSelfWhenNotEmpty(): void
+    public function testGetSelfWhenNotEmpty(): void
     {
         $self = new Link("https://example.com/api/users");
 
@@ -81,20 +63,14 @@ class RelationshipLinksTest extends TestCase
         $this->assertEquals($self, $links->getSelf());
     }
 
-    /**
-     * @test
-     */
-    public function getRelatedWhenEmpty(): void
+    public function testGetRelatedWhenEmpty(): void
     {
         $links = $this->createRelationshipLinks();
 
         $this->assertNull($links->getRelated());
     }
 
-    /**
-     * @test
-     */
-    public function getRelatedWhenNotEmpty(): void
+    public function testGetRelatedWhenNotEmpty(): void
     {
         $related = new Link("https://example.com/articles/1/author");
 
@@ -103,20 +79,14 @@ class RelationshipLinksTest extends TestCase
         $this->assertEquals($related, $links->getRelated());
     }
 
-    /**
-     * @test
-     */
-    public function getLinkWhenEmpty(): void
+    public function testGetLinkWhenEmpty(): void
     {
         $links = $this->createRelationshipLinks();
 
         $this->assertNull($links->getLink("self"));
     }
 
-    /**
-     * @test
-     */
-    public function getLinkWhenNotEmpty(): void
+    public function testGetLinkWhenNotEmpty(): void
     {
         $self = new Link("https://example.com/api/users");
 

@@ -12,6 +12,9 @@ use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use function json_decode;
 use function realpath;
 
+/**
+ * @phpstan-import-type ValidationError from ExceptionFactoryInterface
+ */
 abstract class AbstractMessageValidator
 {
     /**
@@ -55,6 +58,9 @@ abstract class AbstractMessageValidator
         return "";
     }
 
+    /**
+     * @return array<ValidationError>
+     */
     protected function validateJsonApiMessage(string $message): array
     {
         if (empty($message)) {

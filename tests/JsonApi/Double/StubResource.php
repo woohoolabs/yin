@@ -22,7 +22,7 @@ class StubResource extends AbstractResource
     protected $id;
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     protected $meta;
 
@@ -32,20 +32,26 @@ class StubResource extends AbstractResource
     protected $links;
 
     /**
-     * @var array
+     * @var array<string, callable>
      */
     protected $attributes;
 
     /**
-     * @var array
+     * @var array<string>
      */
     protected $defaultRelationships;
 
     /**
-     * @var array
+     * @var array<string, callable>
      */
     protected $relationships;
 
+    /**
+     * @param array<string, callable> $attributes
+     * @param array<string> $defaultRelationships
+     * @param array<mixed> $meta
+     * @param array<string, callable> $relationships
+     */
     public function __construct(
         string $type = "",
         string $id = "",

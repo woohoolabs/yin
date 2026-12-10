@@ -15,12 +15,13 @@ class ResourceTypeUnacceptable extends AbstractJsonApiException
     protected $currentType;
 
     /**
-     * @var array
+     * @var array<string>
      */
     protected $acceptedTypes;
 
     /**
      * @param mixed $currentType
+     * @param array<string> $acceptedTypes
      */
     public function __construct($currentType, array $acceptedTypes)
     {
@@ -49,6 +50,9 @@ class ResourceTypeUnacceptable extends AbstractJsonApiException
         return $this->currentType;
     }
 
+    /**
+     * @return array<string>
+     */
     public function getAcceptedTypes(): array
     {
         return $this->acceptedTypes;

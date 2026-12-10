@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\Tests\JsonApi\Negotiation;
 
+use Laminas\Diactoros\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\StreamInterface;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
-use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnsupported;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamUnrecognized;
@@ -23,46 +24,35 @@ class RequestValidatorTest extends TestCase
 {
     /**
      * Test valid request without Request validation Exceptions
-     * @test
      */
-    public function negotiateWhenValidRequest(): void
+    public function testNegotiateWhenValidRequest(): void
     {
-        $request = $this->createRequestMock();
+        $request = $this->createMock(JsonApiRequestInterface::class);
         $request->expects($this->once())
-            ->method("validateContentTypeHeader")
-            ->will($this->returnValue(true));
+            ->method("validateContentTypeHeader");
 
         $request->expects($this->once())
-            ->method("validateAcceptHeader")
-            ->will($this->returnValue(true));
+            ->method("validateAcceptHeader");
         $validator = $this->createRequestValidator();
 
         $validator->negotiate($request);
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     * @dataProvider getValidContentTypes
-     */
-    public function negotiateWhenContentTypeHeaderSupported(string $contentType): void
+    #[DataProvider("getValidContentTypes")]
+    public function testNegotiateWhenContentTypeHeaderSupported(string $contentType): void
     {
+        $this->expectNotToPerformAssertions();
+
         // Content-Type and Accept is valid
         $serverRequest = $this->createServerRequest($contentType, "application/vnd.api+json");
         $request = $this->createRequest($serverRequest);
         $validator = $this->createRequestValidator();
 
         $validator->negotiate($request);
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     * @dataProvider getInvalidContentTypes
-     */
-    public function negotiateWhenContentTypeHeaderUnsupported(string $contentType): void
+    #[DataProvider("getInvalidContentTypes")]
+    public function testNegotiateWhenContentTypeHeaderUnsupported(string $contentType): void
     {
         // Content-Type is invalid, Accept is valid
         $serverRequest = $this->createServerRequest($contentType, "application/vnd.api+json");
@@ -74,27 +64,21 @@ class RequestValidatorTest extends TestCase
         $validator->negotiate($request);
     }
 
-    /**
-     * @test
-     * @dataProvider getValidContentTypes
-     */
-    public function negotiateWhenAcceptHeaderAcceptable(string $accept): void
+    #[DataProvider("getValidContentTypes")]
+    public function testNegotiateWhenAcceptHeaderAcceptable(string $accept): void
     {
+        $this->expectNotToPerformAssertions();
+
         // Content-Type is valid, Accept is invalid
         $serverRequest = $this->createServerRequest("application/vnd.api+json", $accept);
         $request = $this->createRequest($serverRequest);
         $validator = $this->createRequestValidator();
 
         $validator->negotiate($request);
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     * @dataProvider getInvalidContentTypes
-     */
-    public function negotiateWhenAcceptHeaderUnacceptable(string $accept): void
+    #[DataProvider("getInvalidContentTypes")]
+    public function testNegotiateWhenAcceptHeaderUnacceptable(string $accept): void
     {
         // Content-Type is valid, Accept is invalid
         $serverRequest = $this->createServerRequest("application/vnd.api+json", $accept);
@@ -106,44 +90,34 @@ class RequestValidatorTest extends TestCase
         $validator->negotiate($request);
     }
 
-    /**
-     * @test
-     */
-    public function validateQueryParamsWhenValid(): void
+    public function testValidateQueryParamsWhenValid(): void
     {
-        $serverRequest = $this->createServerRequest("application/vnd.api+json");
+        $serverRequest = $this->createMock(ServerRequestInterface::class);
         $serverRequest->expects($this->once())
             ->method("getQueryParams")
-            ->will(
-                $this->returnValue(
-                    [
-                        "fields" => ["foo" => "bar"],
-                        "include" => "baz",
-                        "sort" => "asc",
-                        "page" => "1",
-                        "filter" => "search",
-                        "profile" => "https://example.com/profiles/last-modified",
-                    ]
-                )
+            ->willReturn(
+                [
+                    "fields" => ["foo" => "bar"],
+                    "include" => "baz",
+                    "sort" => "asc",
+                    "page" => "1",
+                    "filter" => "search",
+                    "profile" => "https://example.com/profiles/last-modified",
+                ]
             );
 
         $request = $this->createRequest($serverRequest);
         $validator = $this->createRequestValidator();
 
         $validator->validateQueryParams($request);
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     */
-    public function validateQueryParamsWhenInvalid(): void
+    public function testValidateQueryParamsWhenInvalid(): void
     {
-        $serverRequest = $this->createServerRequest("application/vnd.api+json");
+        $serverRequest = $this->createMock(ServerRequestInterface::class);
         $serverRequest->expects($this->once())
             ->method("getQueryParams")
-            ->will($this->returnValue(["foo" => "bar"]));
+            ->willReturn(["foo" => "bar"]);
         $request = $this->createRequest($serverRequest);
         $validator = $this->createRequestValidator();
 
@@ -153,45 +127,32 @@ class RequestValidatorTest extends TestCase
         $validator->validateQueryParams($request);
     }
 
-    /**
-     * @test
-     * @dataProvider getEmptyMessages
-     */
-    public function validateJsonBodyWhenEmpty(string $message): void
+    #[DataProvider("getEmptyMessages")]
+    public function testValidateJsonBodyWhenEmpty(string $message): void
     {
-        $serverRequest = $this->createServerRequest("application/vnd.api+json");
+        $serverRequest = $this->createMock(ServerRequestInterface::class);
         $this->setFakeBody($serverRequest, $message);
         $request = $this->createRequest($serverRequest);
         $validator = $this->createRequestValidator();
 
         $validator->validateJsonBody($request);
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     * @dataProvider getValidJsonMessages
-     */
-    public function validateJsonBodyWhenValid(string $message): void
+    #[DataProvider("getValidJsonMessages")]
+    public function testValidateJsonBodyWhenValid(string $message): void
     {
-        $serverRequest = $this->createServerRequest("application/vnd.api+json");
+        $serverRequest = $this->createMock(ServerRequestInterface::class);
         $this->setFakeBody($serverRequest, $message);
         $request = $this->createRequest($serverRequest);
         $validator = $this->createRequestValidator();
 
         $validator->validateJsonBody($request);
-
-        $this->addToAssertionCount(1);
     }
 
-    /**
-     * @test
-     * @dataProvider getInvalidJsonMessages
-     */
-    public function validateJsonBodyWhenInvalid(string $message): void
+    #[DataProvider("getInvalidJsonMessages")]
+    public function testValidateJsonBodyWhenInvalid(string $message): void
     {
-        $server = $this->createServerRequest("application/vnd.api+json");
+        $server = $this->createMock(ServerRequestInterface::class);
         $this->setFakeBody($server, $message);
         $request = $this->createRequest($server);
         $validator = $this->createRequestValidator();
@@ -201,22 +162,11 @@ class RequestValidatorTest extends TestCase
         $validator->validateJsonBody($request);
     }
 
-    /**
-     * @return MockObject|ServerRequestInterface
-     */
-    private function createServerRequest(string $contentType, string $accept = "")
+    private function createServerRequest(string $contentType, string $accept): ServerRequestInterface
     {
-        $server = $this->getMockForAbstractClass(ServerRequestInterface::class);
-
-        $map = [
-            ["content-type", $contentType],
-            ["accept", $accept],
-        ];
-        $server->expects($this->any())
-            ->method("getHeaderLine")
-            ->will($this->returnValueMap($map));
-
-        return $server;
+        return (new ServerRequest())
+            ->withHeader("Content-Type", $contentType)
+            ->withHeader("Accept", $accept);
     }
 
     private function createRequest(ServerRequestInterface $serverRequest): JsonApiRequestInterface
@@ -225,49 +175,19 @@ class RequestValidatorTest extends TestCase
     }
 
     /**
-     * @return MockObject|JsonApiRequestInterface
+     * @param ServerRequestInterface&MockObject $request
      */
-    private function createRequestWithParsedBody(array $parsedBody): JsonApiRequestInterface
-    {
-        $request = $this->getMockForAbstractClass(JsonApiRequestInterface::class);
-
-        $request->expects($this->once())
-            ->method("getParsedBody")
-            ->willReturn($parsedBody);
-
-        return $request;
-    }
-
     private function setFakeBody(ServerRequestInterface $request, string $body): void
     {
-        $stream = $this->getMockForAbstractClass(StreamInterface::class);
+        $stream = $this->createMock(StreamInterface::class);
 
         $stream->expects($this->once())
             ->method("__toString")
-            ->will($this->returnValue($body));
+            ->willReturn($body);
 
-        /** @var MockObject $request */
         $request->expects($this->once())
             ->method("getBody")
-            ->will($this->returnValue($stream));
-    }
-
-    /**
-     * @return MockObject|JsonApiRequestInterface
-     */
-    private function createRequestMock()
-    {
-        /** @var ServerRequestInterface $serverRequest */
-        $serverRequest = $this->getMockForAbstractClass(ServerRequestInterface::class);
-
-        /** @var ExceptionFactoryInterface $exceptionFactory */
-        $exceptionFactory = $this->getMockForAbstractClass(ExceptionFactoryInterface::class);
-
-        $mock = $this->getMockBuilder(JsonApiRequest::class)
-            ->setConstructorArgs([$serverRequest, $exceptionFactory])
-            ->getMock();
-
-        return $mock;
+            ->willReturn($stream);
     }
 
     private function createRequestValidator(bool $includeOriginalMessageResponse = true): RequestValidator
@@ -275,7 +195,7 @@ class RequestValidatorTest extends TestCase
         return new RequestValidator(new DefaultExceptionFactory(), $includeOriginalMessageResponse);
     }
 
-    public function getInvalidContentTypes(): array
+    public static function getInvalidContentTypes(): array
     {
         return [
             ["application/vnd.api+json; charset=utf-8"],
@@ -283,7 +203,7 @@ class RequestValidatorTest extends TestCase
         ];
     }
 
-    public function getValidContentTypes(): array
+    public static function getValidContentTypes(): array
     {
         return [
             ["application/vnd.api+json"],
@@ -294,14 +214,14 @@ class RequestValidatorTest extends TestCase
         ];
     }
 
-    public function getEmptyMessages(): array
+    public static function getEmptyMessages(): array
     {
         return [
             [""],
         ];
     }
 
-    public function getValidJsonMessages(): array
+    public static function getValidJsonMessages(): array
     {
         return [
             ["{}"],
@@ -314,7 +234,7 @@ class RequestValidatorTest extends TestCase
         ];
     }
 
-    public function getInvalidJsonMessages(): array
+    public static function getInvalidJsonMessages(): array
     {
         return [
             ["{abc"],

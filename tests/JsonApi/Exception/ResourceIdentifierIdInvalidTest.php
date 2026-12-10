@@ -9,29 +9,23 @@ use WoohooLabs\Yin\JsonApi\Exception\ResourceIdentifierIdInvalid;
 
 class ResourceIdentifierIdInvalidTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $exception = $this->createException();
 
         $errors = $exception->getErrorDocument()->getErrors();
 
         $this->assertCount(1, $errors);
-        $this->assertEquals("400", $errors[0]->getStatus());
+        $this->assertSame("400", $errors[0]->getStatus());
     }
 
-    /**
-     * @test
-     */
-    public function getType(): void
+    public function testGetType(): void
     {
         $exception = $this->createException("integer");
 
         $type = $exception->getType();
 
-        $this->assertEquals("integer", $type);
+        $this->assertSame("integer", $type);
     }
 
     private function createException(string $type = ""): ResourceIdentifierIdInvalid

@@ -11,16 +11,13 @@ use WoohooLabs\Yin\JsonApi\Schema\Link\ErrorLinks;
 
 class ErrorTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getId(): void
+    public function testGetId(): void
     {
         $error = $this->createError()->setId("123456789");
 
         $id = $error->getId();
 
-        $this->assertEquals("123456789", $id);
+        $this->assertSame("123456789", $id);
     }
 
     public function testGetStatus(): void
@@ -29,25 +26,19 @@ class ErrorTest extends TestCase
 
         $status = $error->getStatus();
 
-        $this->assertEquals("500", $status);
+        $this->assertSame("500", $status);
     }
 
-    /**
-     * @test
-     */
-    public function getCode(): void
+    public function testGetCode(): void
     {
         $error = $this->createError()->setCode("UNKNOWN_ERROR");
 
         $code = $error->getCode();
 
-        $this->assertEquals("UNKNOWN_ERROR", $code);
+        $this->assertSame("UNKNOWN_ERROR", $code);
     }
 
-    /**
-     * @test
-     */
-    public function getLinksWhenNull(): void
+    public function testGetLinksWhenNull(): void
     {
         $error = $this->createError();
 
@@ -56,10 +47,7 @@ class ErrorTest extends TestCase
         $this->assertNull($links);
     }
 
-    /**
-     * @test
-     */
-    public function getLinks(): void
+    public function testGetLinks(): void
     {
         $links = new ErrorLinks();
 
@@ -68,34 +56,25 @@ class ErrorTest extends TestCase
         $this->assertEquals($links, $error->getLinks());
     }
 
-    /**
-     * @test
-     */
-    public function getTitle(): void
+    public function testGetTitle(): void
     {
         $error = $this->createError()->setTitle("Unknown error!");
 
         $title = $error->getTitle();
 
-        $this->assertEquals("Unknown error!", $title);
+        $this->assertSame("Unknown error!", $title);
     }
 
-    /**
-     * @test
-     */
-    public function getDetail(): void
+    public function testGetDetail(): void
     {
         $error = $this->createError()->setDetail("An unknown error has happened and no solution exists.");
 
         $detail = $error->getDetail();
 
-        $this->assertEquals("An unknown error has happened and no solution exists.", $detail);
+        $this->assertSame("An unknown error has happened and no solution exists.", $detail);
     }
 
-    /**
-     * @test
-     */
-    public function getSource(): void
+    public function testGetSource(): void
     {
         $source = new ErrorSource("/data/attributes/name", "name");
 
@@ -104,10 +83,7 @@ class ErrorTest extends TestCase
         $this->assertEquals($source, $error->getSource());
     }
 
-    /**
-     * @test
-     */
-    public function getSourceWhenEmpty(): void
+    public function testGetSourceWhenEmpty(): void
     {
         $error = $this->createError();
 
@@ -116,10 +92,7 @@ class ErrorTest extends TestCase
         $this->assertNull($source);
     }
 
-    /**
-     * @test
-     */
-    public function transformWithEmptyFields(): void
+    public function testTransformWithEmptyFields(): void
     {
         $id = "123456789";
         $status = "500";
@@ -146,10 +119,7 @@ class ErrorTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transform(): void
+    public function testTransform(): void
     {
         $error = $this->createError()
             ->setId("123456789")

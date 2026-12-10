@@ -16,21 +16,15 @@ use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 
 class AbstractRequestTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getProtocolVersion(): void
+    public function testGetProtocolVersion(): void
     {
         $protocolVersion = "2";
 
         $request = $this->createRequest()->withProtocolVersion($protocolVersion);
-        $this->assertEquals($protocolVersion, $request->getProtocolVersion());
+        $this->assertSame($protocolVersion, $request->getProtocolVersion());
     }
 
-    /**
-     * @test
-     */
-    public function getHeaders(): void
+    public function testGetHeaders(): void
     {
         $header1Name = "a";
         $header1Value = "b";
@@ -42,60 +36,42 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals($headers, $request->getHeaders());
     }
 
-    /**
-     * @test
-     */
-    public function hasHeaderWhenHeaderNotExists(): void
+    public function testHasHeaderWhenHeaderNotExists(): void
     {
         $request = $this->createRequestWithHeader("a", "b");
 
         $this->assertFalse($request->hasHeader("c"));
     }
 
-    /**
-     * @test
-     */
-    public function hasHeaderWhenHeaderExists(): void
+    public function testHasHeaderWhenHeaderExists(): void
     {
         $request = $this->createRequestWithHeader("a", "b");
 
         $this->assertTrue($request->hasHeader("a"));
     }
 
-    /**
-     * @test
-     */
-    public function getHeaderWhenHeaderExists(): void
+    public function testGetHeaderWhenHeaderExists(): void
     {
         $request = $this->createRequestWithHeader("a", "b");
 
         $this->assertEquals(["b"], $request->getHeader("a"));
     }
 
-    /**
-     * @test
-     */
-    public function getHeaderLineWhenHeaderNotExists(): void
+    public function testGetHeaderLineWhenHeaderNotExists(): void
     {
         $request = $this->createRequestWithHeaders(["a" => ["b", "c", "d"]]);
 
-        $this->assertEquals("", $request->getHeaderLine("b"));
+        $this->assertSame("", $request->getHeaderLine("b"));
     }
 
-    /**
-     * @test
-     */
-    public function getHeaderLineWhenHeaderExists(): void
+    public function testGetHeaderLineWhenHeaderExists(): void
     {
         $request = $this->createRequestWithHeaders(["a" => ["b", "c", "d"]]);
 
-        $this->assertEquals("b,c,d", $request->getHeaderLine("a"));
+        $this->assertSame("b,c,d", $request->getHeaderLine("a"));
     }
 
-    /**
-     * @test
-     */
-    public function withHeader(): void
+    public function testWithHeader(): void
     {
         $headers = [];
         $headerName = "a";
@@ -107,10 +83,7 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals([$headerValue], $newRequest->getHeader($headerName));
     }
 
-    /**
-     * @test
-     */
-    public function withAddedHeader(): void
+    public function testWithAddedHeader(): void
     {
         $headerName = "a";
         $headerValue = "b";
@@ -122,10 +95,7 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals([$headerValue, $headerValue], $newRequest->getHeader($headerName));
     }
 
-    /**
-     * @test
-     */
-    public function withoutHeader(): void
+    public function testWithoutHeader(): void
     {
         $headerName = "a";
         $headerValue = "b";
@@ -138,27 +108,21 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals([], $newRequest->getHeader($headerName));
     }
 
-    /**
-     * @test
-     */
-    public function getBody(): void
+    public function testGetBody(): void
     {
         $body = new Stream("php://input");
 
         $serverRequest = $this->createMock(ServerRequestInterface::class);
         $serverRequest->expects($this->once())
             ->method("getBody")
-            ->will($this->returnValue($body));
+            ->willReturn($body);
 
         $request = $this->createRequest($serverRequest);
 
         $this->assertEquals($body, $request->getBody());
     }
 
-    /**
-     * @test
-     */
-    public function withBody(): void
+    public function testWithBody(): void
     {
         $body = new Stream("php://input");
 
@@ -168,109 +132,85 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals($body, $request->getBody());
     }
 
-    /**
-     * @test
-     */
-    public function getRequestTarget(): void
+    public function testGetRequestTarget(): void
     {
         $serverRequest = $this->createMock(ServerRequestInterface::class);
         $serverRequest->expects($this->once())
             ->method("getRequestTarget")
-            ->will($this->returnValue("/abc"));
+            ->willReturn("/abc");
 
         $request = $this->createRequest($serverRequest);
 
-        $this->assertEquals("/abc", $request->getRequestTarget());
+        $this->assertSame("/abc", $request->getRequestTarget());
     }
 
-    /**
-     * @test
-     */
-    public function withRequestTarget(): void
+    public function testWithRequestTarget(): void
     {
         $request = $this->createRequest();
 
         $request = $request->withRequestTarget("/abc");
 
-        $this->assertEquals("/abc", $request->getRequestTarget());
+        $this->assertSame("/abc", $request->getRequestTarget());
     }
 
-    /**
-     * @test
-     */
-    public function getMethod(): void
+    public function testGetMethod(): void
     {
         $method = "PUT";
 
         $request = $this->createRequest();
         $newRequest = $request->withMethod($method);
-        $this->assertEquals("GET", $request->getMethod());
-        $this->assertEquals($method, $newRequest->getMethod());
+        $this->assertSame("GET", $request->getMethod());
+        $this->assertSame($method, $newRequest->getMethod());
     }
 
-    /**
-     * @test
-     */
-    public function getUri(): void
+    public function testGetUri(): void
     {
         $uri = new Uri();
 
         $serverRequest = $this->createMock(ServerRequestInterface::class);
         $serverRequest->expects($this->once())
             ->method("getUri")
-            ->will($this->returnValue($uri));
+            ->willReturn($uri);
 
         $request = $this->createRequest($serverRequest);
 
         $this->assertEquals($uri, $request->getUri());
     }
 
-    /**
-     * @test
-     */
-    public function withUri(): void
+    public function testWithUri(): void
     {
         $request = $this->createRequest();
 
         $request = $request->withUri(new Uri("https://example.com"));
 
-        $this->assertEquals("https://example.com", $request->getUri()->__toString());
+        $this->assertSame("https://example.com", $request->getUri()->__toString());
     }
 
-    /**
-     * @test
-     */
-    public function getServerParams(): void
+    public function testGetServerParams(): void
     {
         $serverRequest = $this->createMock(ServerRequestInterface::class);
         $serverRequest->expects($this->once())
             ->method("getServerParams")
-            ->will($this->returnValue(["abc" => "def"]));
+            ->willReturn(["abc" => "def"]);
 
         $request = $this->createRequest($serverRequest);
 
         $this->assertEquals(["abc" => "def"], $request->getServerParams());
     }
 
-    /**
-     * @test
-     */
-    public function getCookieParams(): void
+    public function testGetCookieParams(): void
     {
         $serverRequest = $this->createMock(ServerRequestInterface::class);
         $serverRequest->expects($this->once())
             ->method("getCookieParams")
-            ->will($this->returnValue(["abc" => "def"]));
+            ->willReturn(["abc" => "def"]);
 
         $request = $this->createRequest($serverRequest);
 
         $this->assertEquals(["abc" => "def"], $request->getCookieParams());
     }
 
-    /**
-     * @test
-     */
-    public function withCookieParams(): void
+    public function testWithCookieParams(): void
     {
         $request = $this->createRequest();
 
@@ -279,25 +219,19 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals(["abc" => "def"], $request->getCookieParams());
     }
 
-    /**
-     * @test
-     */
-    public function getUploadedFiles(): void
+    public function testGetUploadedFiles(): void
     {
         $serverRequest = $this->createMock(ServerRequestInterface::class);
         $serverRequest->expects($this->once())
             ->method("getUploadedFiles")
-            ->will($this->returnValue(["abc"]));
+            ->willReturn(["abc"]);
 
         $request = $this->createRequest($serverRequest);
 
         $this->assertEquals(["abc"], $request->getUploadedFiles());
     }
 
-    /**
-     * @test
-     */
-    public function getQueryParams(): void
+    public function testGetQueryParams(): void
     {
         $queryParamName = "abc";
         $queryParamValue = "cde";
@@ -309,10 +243,7 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals($queryParams, $newRequest->getQueryParams());
     }
 
-    /**
-     * @test
-     */
-    public function getQueryParamWhenNotFound(): void
+    public function testGetQueryParamWhenNotFound(): void
     {
         $queryParams = [];
 
@@ -320,10 +251,7 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals("xyz", $request->getQueryParam("a_b", "xyz"));
     }
 
-    /**
-     * @test
-     */
-    public function getQueryParamWhenNotEmpty(): void
+    public function testGetQueryParamWhenNotEmpty(): void
     {
         $queryParamName = "abc";
         $queryParamValue = "cde";
@@ -333,10 +261,7 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals($queryParamValue, $request->getQueryParam($queryParamName));
     }
 
-    /**
-     * @test
-     */
-    public function withQueryParam(): void
+    public function testWithQueryParam(): void
     {
         $queryParams = [];
         $addedQueryParamName = "abc";
@@ -348,10 +273,7 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals($addedQueryParamValue, $newRequest->getQueryParam($addedQueryParamName));
     }
 
-    /**
-     * @test
-     */
-    public function getParsedBody(): void
+    public function testGetParsedBody(): void
     {
         $parsedBody = [
             "data" => [
@@ -366,10 +288,7 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals($parsedBody, $newRequest->getParsedBody());
     }
 
-    /**
-     * @test
-     */
-    public function getAttributes(): void
+    public function testGetAttributes(): void
     {
         $attribute1Key = "a";
         $attribute1Value = true;
@@ -387,10 +306,7 @@ class AbstractRequestTest extends TestCase
         $this->assertEquals($attribute1Value, $newRequest->getAttribute($attribute1Key));
     }
 
-    /**
-     * @test
-     */
-    public function withoutAttributes(): void
+    public function testWithoutAttributes(): void
     {
         $request = $this->createRequest();
         $newRequest = $request
@@ -398,7 +314,7 @@ class AbstractRequestTest extends TestCase
             ->withoutAttribute("abc");
 
         $this->assertEquals([], $request->getAttributes());
-        $this->assertEmpty($newRequest->getAttributes());
+        $this->assertSame([], $newRequest->getAttributes());
     }
 
     private function createRequest(?ServerRequestInterface $serverRequest = null): JsonApiRequest
@@ -410,6 +326,9 @@ class AbstractRequestTest extends TestCase
         );
     }
 
+    /**
+     * @param array<non-empty-string, string|list<string>> $headers
+     */
     private function createRequestWithHeaders(array $headers): AbstractRequest
     {
         $psrRequest = new ServerRequest([], [], null, null, "php://temp", $headers);
@@ -419,11 +338,14 @@ class AbstractRequestTest extends TestCase
 
     private function createRequestWithHeader(string $headerName, string $headerValue): AbstractRequest
     {
-        $psrRequest = new ServerRequest([], [], null, null, "php://temp", [$headerName => $headerValue]);
+        $psrRequest = (new ServerRequest())->withHeader($headerName, $headerValue);
 
         return new JsonApiRequest($psrRequest, new DefaultExceptionFactory(), new JsonDeserializer());
     }
 
+    /**
+     * @param array<string, mixed> $queryParams
+     */
     private function createRequestWithQueryParams(array $queryParams): AbstractRequest
     {
         $psrRequest = new ServerRequest();

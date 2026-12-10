@@ -2,11 +2,24 @@
 
 ADDED:
 
+- Test on PHP 8.5 and 8.6 with PHPUnit 13.
+
 CHANGED:
+
+- Make request decorators compatible with PSR-7 2.0 and replace deprecated reflection calls.
+- Require PHP 8.1 or later and `psr/http-message` 1.1 or 2.0 (__BREAKING CHANGE__)
+- Add native return types to the request, deserializer, link transformation, hydration and pagination APIs. Custom implementations and overrides must use compatible signatures. Request modifiers return `static` (__BREAKING CHANGE__)
+- Add native types to public and protected properties of `JsonApi` and to protected properties of the request and pagination classes. Subclasses that redeclare these properties must match their types (__BREAKING CHANGE__)
+- The internal `AbstractData::addPrimaryResource()` implementation now requires the resource argument declared by `DataInterface` (__BREAKING CHANGE__)
 
 REMOVED:
 
 FIXED:
+
+- Preserve the original strings when listing profile tokens parsed from headers and the query string.
+- Fix the iterator return type in the examples so PHP can emit the JSON:API response with deprecations enabled.
+- Clear cached query parameters when a replacement query omits them, and accept numeric query keys.
+- Preserve both the named `type` link and links added with `ErrorLinks::addType()` when serializing an error.
 
 ## 4.3.0 - 2021-04-20
 

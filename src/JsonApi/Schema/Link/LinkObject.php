@@ -10,6 +10,9 @@ class LinkObject extends Link
 {
     use MetaTrait;
 
+    /**
+     * @param array<mixed> $meta
+     */
     public function __construct(string $href, array $meta = [])
     {
         parent::__construct($href);
@@ -18,9 +21,9 @@ class LinkObject extends Link
 
     /**
      * @internal
-     * @return array|mixed
+     * @return array<string, mixed>
      */
-    public function transform(string $baseUri)
+    public function transform(string $baseUri): array
     {
         $link = ["href" => parent::transform($baseUri)];
 

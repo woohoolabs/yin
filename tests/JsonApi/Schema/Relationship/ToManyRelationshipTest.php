@@ -17,10 +17,7 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubResource;
 
 class ToManyRelationshipTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function transformEmpty(): void
+    public function testTransformEmpty(): void
     {
         $transformation = new ResourceTransformation(
             new StubResource(),
@@ -49,10 +46,7 @@ class ToManyRelationshipTest extends TestCase
         );
     }
 
-    /**
-     * @test
-     */
-    public function transform(): void
+    public function testTransform(): void
     {
         $relationship = $this->createRelationship(
             [],
@@ -94,6 +88,10 @@ class ToManyRelationshipTest extends TestCase
         );
     }
 
+    /**
+     * @param array<array-key, mixed> $data
+     * @param array<mixed> $meta
+     */
     private function createRelationship(
         array $meta = [],
         ?RelationshipLinks $links = null,

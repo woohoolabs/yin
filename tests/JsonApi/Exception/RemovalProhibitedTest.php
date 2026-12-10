@@ -9,29 +9,23 @@ use WoohooLabs\Yin\JsonApi\Exception\RemovalProhibited;
 
 class RemovalProhibitedTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function getErrors(): void
+    public function testGetErrors(): void
     {
         $exception = $this->createException("");
 
         $errors = $exception->getErrorDocument()->getErrors();
 
         $this->assertCount(1, $errors);
-        $this->assertEquals("403", $errors[0]->getStatus());
+        $this->assertSame("403", $errors[0]->getStatus());
     }
 
-    /**
-     * @test
-     */
-    public function getRelationshipName(): void
+    public function testGetRelationshipName(): void
     {
         $exception = $this->createException("authors");
 
         $relationshipName = $exception->getRelationshipName();
 
-        $this->assertEquals("authors", $relationshipName);
+        $this->assertSame("authors", $relationshipName);
     }
 
     private function createException(string $relationshipName): RemovalProhibited

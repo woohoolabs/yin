@@ -115,7 +115,7 @@ $ composer require woohoolabs/yin
 > Note: The tests and examples won't be downloaded by default. You have to use `composer require woohoolabs/yin --prefer-source`
 or clone the repository if you need them.
 
-The latest version of Yin requires PHP 7.1 at least but you can use Yin 2.0.6 for PHP 7.0.
+Yin 5 requires PHP 8.1 or later. Yin 4.x supports PHP 7.1 and Yin 2.0.6 supports PHP 7.0.
 
 ### Install the optional dependencies:
 
@@ -1277,13 +1277,13 @@ Please see [CHANGELOG](CHANGELOG.md) for more information on recent changes.
 
 ## Testing
 
-Woohoo Labs. Yin has a PHPUnit test suite. To run the tests, run the following command from the project folder:
+For development, install the locked dependencies with `composer install` on PHP 8.4.1 or later. On earlier supported PHP versions, use `composer update` to select the compatible PHPUnit version. Then run the test suite from the project folder:
 
 ``` bash
-$ phpunit
+$ composer test
 ```
 
-Additionally, you may run `docker-compose up` or `make test` in order to execute the tests.
+Additionally, you may run `docker compose up` or `make test` in order to execute the tests.
 
 ## Contributing
 

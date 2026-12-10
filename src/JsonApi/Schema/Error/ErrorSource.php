@@ -44,6 +44,7 @@ class ErrorSource
 
     /**
      * @internal
+     * @return array{pointer?: string, parameter?: string}
      */
     public function transform(): array
     {

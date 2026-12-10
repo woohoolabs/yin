@@ -33,6 +33,9 @@ abstract class AbstractCollectionDocument extends AbstractResourceDocument
         return empty($this->getItems()) === false;
     }
 
+    /**
+     * @return iterable<mixed>
+     */
     protected function getItems(): iterable
     {
         return $this->object;
