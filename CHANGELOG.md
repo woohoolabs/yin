@@ -16,6 +16,7 @@ REMOVED:
 
 FIXED:
 
+- Decode HTTP quoted-pairs when reading profile URIs from media type parameters.
 - Return an empty errors array when an error document has no errors.
 - Return an empty meta object for a metadata-only response without application metadata.
 - Include the configured base URI in the Location header of a created response.

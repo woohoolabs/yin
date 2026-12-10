@@ -167,6 +167,13 @@ class JsonApiRequestTest extends TestCase
         self::assertSame(["https://example.org/a,b;c"], $request->getRequestedProfiles());
     }
 
+    public function testQuotedPairsInProfileParametersAreUnescaped(): void
+    {
+        $request = $this->createRequestWithHeader("accept", 'application/vnd.api+json;;profile="https://example.org/a\,b\;c"');
+
+        self::assertSame(["https://example.org/a,b;c"], $request->getRequestedProfiles());
+    }
+
     public function testUnsupportedParameterFollowingAProfileRejectsContentType(): void
     {
         $request = $this->createRequestWithHeader("content-type", 'application/vnd.api+json;profile="https://example.org/p";charset=utf-8');

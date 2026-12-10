@@ -29,6 +29,9 @@ use function in_array;
 use function is_array;
 use function is_string;
 use function preg_match;
+use function preg_replace;
+use function str_ends_with;
+use function str_starts_with;
 use function strlen;
 use function strpos;
 use function strtolower;
@@ -190,7 +193,10 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
                 $name = strtolower(trim($name));
                 $value = trim($value);
                 if ($name === "profile") {
-                    $profile = trim($value, '"');
+                    $profile = $value;
+                    if (str_starts_with($value, '"') && str_ends_with($value, '"')) {
+                        $profile = preg_replace('/\\\\(.)/s', '$1', substr($value, 1, -1)) ?? "";
+                    }
                 } elseif ($accept && $name === "q" && preg_match('/^(?:0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?)$/D', $value) === 1) {
                     $quality = (float) $value;
                 } else {
