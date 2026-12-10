@@ -27,6 +27,7 @@ FIXED:
 - Negotiate individual JSON:API media ranges and profile parameters, respecting Accept quality values and quoted URI delimiters.
 - Include an empty array in resource and relationship responses when the client explicitly requests an empty include list.
 - Handle numeric query parameter names during validation.
+- Reject null top-level meta and errors members with a 400 error pointing to the invalid member.
 - Recognize null primary data when validating top-level document members.
 - Preserve lazy body parsing on the original request when replacing the parsed body on a clone.
 - Preserve the original strings when listing profile tokens parsed from headers and the query string.

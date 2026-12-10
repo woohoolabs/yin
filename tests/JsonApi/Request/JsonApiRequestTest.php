@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\Tests\JsonApi\Request;
 
 use Laminas\Diactoros\ServerRequest;
+use Laminas\Diactoros\StreamFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
@@ -12,6 +14,7 @@ use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnsupported;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamMalformed;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamUnrecognized;
 use WoohooLabs\Yin\JsonApi\Exception\RelationshipNotExists;
+use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJsonApi;
 use WoohooLabs\Yin\JsonApi\Exception\RequiredTopLevelMembersMissing;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMemberNotAllowed;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMembersIncompatible;
@@ -273,6 +276,49 @@ class JsonApiRequestTest extends TestCase
         $request->validateTopLevelMembers();
 
         self::assertSame(["data" => null, "included" => []], $request->getParsedBody());
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function invalidTopLevelValues(): array
+    {
+        return [
+            "null meta" => ['{"meta":null}', "/meta"],
+            "null errors" => ['{"errors":null}', "/errors"],
+            "null meta alongside data" => ['{"data":null,"meta":null}', "/meta"],
+            "null errors alongside meta" => ['{"meta":{},"errors":null}', "/errors"],
+            "scalar meta" => ['{"meta":false}', "/meta"],
+            "scalar errors" => ['{"errors":0}', "/errors"],
+            "named errors" => ['{"errors":{"problem":{"status":"400"}}}', "/errors"],
+        ];
+    }
+
+    #[DataProvider("invalidTopLevelValues")]
+    public function testInvalidTopLevelValueIdentifiesTheMember(string $json, string $pointer): void
+    {
+        $request = new JsonApiRequest(
+            (new ServerRequest())->withBody((new StreamFactory())->createStream($json)),
+            new DefaultExceptionFactory()
+        );
+
+        try {
+            $request->validateTopLevelMembers();
+            self::fail("Expected the invalid top-level value to be rejected.");
+        } catch (RequestBodyInvalidJsonApi $exception) {
+            $error = $exception->getErrorDocument()->getErrors()[0];
+            self::assertSame("400", $error->getStatus());
+            self::assertSame($pointer, $error->getSource()?->getPointer());
+        }
+    }
+
+    public function testEmptyMetaObjectAndEmptyErrorsArrayAreValid(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $request = new JsonApiRequest(
+            (new ServerRequest())->withBody((new StreamFactory())->createStream('{"meta":{},"errors":[]}')),
+            new DefaultExceptionFactory()
+        );
+
+        $request->validateTopLevelMembers();
     }
 
     public function testNullPrimaryDataCannotCoexistWithErrors(): void

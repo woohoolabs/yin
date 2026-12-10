@@ -10,6 +10,7 @@ use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnsupported;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamUnrecognized;
+use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJsonApi;
 use WoohooLabs\Yin\JsonApi\Exception\RequiredTopLevelMembersMissing;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMemberNotAllowed;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMembersIncompatible;
@@ -20,6 +21,7 @@ use WoohooLabs\Yin\JsonApi\Serializer\DeserializerInterface;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 
 use function array_flip;
+use function array_is_list;
 use function array_key_exists;
 use function array_keys;
 use function array_shift;
@@ -27,6 +29,7 @@ use function array_values;
 use function explode;
 use function in_array;
 use function is_array;
+use function is_object;
 use function is_string;
 use function preg_match;
 use function preg_replace;
@@ -134,7 +137,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
      * - The members "data" and "errors" MUST NOT coexist in the same document.
      * - The document MAY contain any of these top-level members: "jsonapi", "links", "included"
      * - If a document does not contain a top-level "data" key, the "included" member MUST NOT be present either.
-     * @throws RequiredTopLevelMembersMissing|TopLevelMembersIncompatible|TopLevelMemberNotAllowed|JsonApiExceptionInterface
+     * @throws RequiredTopLevelMembersMissing|TopLevelMembersIncompatible|TopLevelMemberNotAllowed|RequestBodyInvalidJsonApi|JsonApiExceptionInterface
      */
     public function validateTopLevelMembers(): void
     {
@@ -147,7 +150,8 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 
         $hasData = array_key_exists("data", $body);
         $hasErrors = array_key_exists("errors", $body);
-        if (!$hasData && !$hasErrors && !array_key_exists("meta", $body)) {
+        $hasMeta = array_key_exists("meta", $body);
+        if (!$hasData && !$hasErrors && !$hasMeta) {
             throw $this->exceptionFactory->createRequiredTopLevelMembersMissingException($this);
         }
 
@@ -157,6 +161,19 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 
         if (!$hasData && array_key_exists("included", $body)) {
             throw $this->exceptionFactory->createTopLevelMemberNotAllowedException($this);
+        }
+
+        $errors = [];
+        if ($hasMeta && !is_object($body["meta"]) && !is_array($body["meta"])) {
+            $errors[] = ["property" => "/meta", "message" => "The meta member must be an object."];
+        }
+
+        if ($hasErrors && (!is_array($body["errors"]) || !array_is_list($body["errors"]))) {
+            $errors[] = ["property" => "/errors", "message" => "The errors member must be an array."];
+        }
+
+        if ($errors !== []) {
+            throw $this->exceptionFactory->createRequestBodyInvalidJsonApiException($this, $errors, false);
         }
     }
 

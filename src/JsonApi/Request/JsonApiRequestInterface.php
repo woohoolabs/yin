@@ -9,6 +9,7 @@ use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnsupported;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamUnrecognized;
+use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJsonApi;
 use WoohooLabs\Yin\JsonApi\Exception\RequiredTopLevelMembersMissing;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMemberNotAllowed;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMembersIncompatible;
@@ -47,7 +48,7 @@ interface JsonApiRequestInterface extends ServerRequestInterface
      * - The members "data" and "errors" MUST NOT coexist in the same document.
      * - The document MAY contain any of these top-level members: "jsonapi", "links", "included"
      * - If a document does not contain a top-level "data" key, the "included" member MUST NOT be present either.
-     * @throws RequiredTopLevelMembersMissing|TopLevelMembersIncompatible|TopLevelMemberNotAllowed|JsonApiExceptionInterface
+     * @throws RequiredTopLevelMembersMissing|TopLevelMembersIncompatible|TopLevelMemberNotAllowed|RequestBodyInvalidJsonApi|JsonApiExceptionInterface
      */
     public function validateTopLevelMembers(): void;
 
