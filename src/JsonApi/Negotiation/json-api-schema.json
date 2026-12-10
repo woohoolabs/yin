@@ -37,14 +37,7 @@
                 },
                 "links": {
                     "description": "Link members related to the primary data.",
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/links"
-                        },
-                        {
-                            "$ref": "#/definitions/pagination"
-                        }
-                    ]
+                    "$ref": "#/definitions/links"
                 },
                 "jsonapi": {
                     "$ref": "#/definitions/jsonapi"
@@ -135,6 +128,9 @@
                 "id": {
                     "type": "string"
                 },
+                "lid": {
+                    "type": "string"
+                },
                 "attributes": {
                     "$ref": "#/definitions/attributes"
                 },
@@ -171,8 +167,9 @@
             }
         },
         "link": {
-            "description": "A link **MUST** be represented as either: a string containing the link's URL or a link object.",
+            "description": "A link **MUST** be represented as either: a URI-reference, a link object or null.",
             "oneOf": [
+                { "type": "null" },
                 {
                     "description": "A string containing the link's URL.",
                     "type": "string",
@@ -189,6 +186,16 @@
                             "type": "string",
                             "format": "uri-reference"
                         },
+                        "rel": { "type": "string" },
+                        "describedby": { "$ref": "#/definitions/link" },
+                        "title": { "type": "string" },
+                        "type": { "type": "string" },
+                        "hreflang": {
+                            "oneOf": [
+                                { "type": "string" },
+                                { "type": "array", "items": { "type": "string" } }
+                            ]
+                        },
                         "meta": {
                             "$ref": "#/definitions/meta"
                         }
@@ -201,14 +208,12 @@
             "description": "Members of the attributes object (\"attributes\") represent information about the resource object in which it's defined.",
             "type": "object",
             "patternProperties": {
-                "^[a-zA-Z0-9](?:[-\\w]*[a-zA-Z0-9])?$": {
+                "^(?:[a-zA-Z0-9]|[^\\x00-\\x7F])(?:(?:[a-zA-Z0-9 _-]|[^\\x00-\\x7F])*(?:[a-zA-Z0-9]|[^\\x00-\\x7F]))?$": {
                     "description": "Attributes may contain any valid JSON value."
                 }
             },
             "not": {
                 "anyOf": [
-                    {"required": ["relationships"]},
-                    {"required": ["links"]},
                     {"required": ["id"]},
                     {"required": ["type"]}
                 ]
@@ -220,7 +225,8 @@
             "description": "Members of the relationships object (\"relationships\") represent references from the resource object in which it's defined to other resource objects.",
             "type": "object",
             "patternProperties": {
-                "^[a-zA-Z0-9](?:[-\\w]*[a-zA-Z0-9])?$": {
+                "^(?:[a-zA-Z0-9]|[^\\x00-\\x7F])(?:(?:[a-zA-Z0-9 _-]|[^\\x00-\\x7F])*(?:[a-zA-Z0-9]|[^\\x00-\\x7F]))?$": {
+                    "type": "object",
                     "properties": {
                         "links": {
                             "$ref": "#/definitions/relationshipLinks"
@@ -245,14 +251,14 @@
                         {"required": ["meta"]},
                         {"required": ["links"]}
                     ],
-                    "not": {
-                        "anyOf": [
-                            {"required": ["id"]},
-                            {"required": ["type"]}
-                        ]
-                    },
                     "additionalProperties": false
                 }
+            },
+            "not": {
+                "anyOf": [
+                    {"required": ["id"]},
+                    {"required": ["type"]}
+                ]
             },
             "additionalProperties": false
         },
@@ -280,11 +286,12 @@
             "type": "null"
         },
         "linkage": {
-            "description": "The \"type\" and \"id\" to non-empty members.",
+            "description": "Identifies a resource by type and id, or a new resource by type and lid.",
             "type": "object",
-            "required": [
-                "type",
-                "id"
+            "required": ["type"],
+            "anyOf": [
+                {"required": ["id"]},
+                {"required": ["lid"]}
             ],
             "properties": {
                 "type": {
@@ -293,51 +300,7 @@
                 "id": {
                     "type": "string"
                 },
-                "meta": {
-                    "$ref": "#/definitions/meta"
-                }
-            },
-            "additionalProperties": false
-        },
-        "pagination": {
-            "type": "object",
-            "properties": {
-                "first": {
-                    "description": "The first page of data",
-                    "oneOf": [
-                        { "$ref": "#/definitions/link" },
-                        { "type": "null" }
-                    ]
-                },
-                "last": {
-                    "description": "The last page of data",
-                    "oneOf": [
-                        { "$ref": "#/definitions/link" },
-                        { "type": "null" }
-                    ]
-                },
-                "prev": {
-                    "description": "The previous page of data",
-                    "oneOf": [
-                        { "$ref": "#/definitions/link" },
-                        { "type": "null" }
-                    ]
-                },
-                "next": {
-                    "description": "The next page of data",
-                    "oneOf": [
-                        { "$ref": "#/definitions/link" },
-                        { "type": "null" }
-                    ]
-                }
-            }
-        },
-
-        "jsonapi": {
-            "description": "An object describing the server's implementation",
-            "type": "object",
-            "properties": {
-                "version": {
+                "lid": {
                     "type": "string"
                 },
                 "meta": {
@@ -346,9 +309,29 @@
             },
             "additionalProperties": false
         },
+        "jsonapi": {
+            "description": "An object describing the server's implementation",
+            "type": "object",
+            "properties": {
+                "version": {
+                    "type": "string"
+                },
+                "ext": { "$ref": "#/definitions/uris" },
+                "profile": { "$ref": "#/definitions/uris" },
+                "meta": {
+                    "$ref": "#/definitions/meta"
+                }
+            },
+            "additionalProperties": false
+        },
 
+        "uris": {
+            "type": "array",
+            "items": { "type": "string", "format": "uri" }
+        },
         "error": {
             "type": "object",
+            "minProperties": 1,
             "properties": {
                 "id": {
                     "description": "A unique identifier for this particular occurrence of the problem.",
@@ -380,6 +363,7 @@
                             "description": "A JSON Pointer [RFC6901] to the associated entity in the request document [e.g. \"/data\" for a primary data object, or \"/data/attributes/title\" for a specific attribute].",
                             "type": "string"
                         },
+                        "header": { "type": "string" },
                         "parameter": {
                             "description": "A string indicating which query parameter caused the error.",
                             "type": "string"
