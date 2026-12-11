@@ -1,3 +1,9 @@
+## Unreleased
+
+ADDED:
+
+- Declare a resource's input type once with `@extends AbstractResource<Book>` or `@implements ResourceInterface<Book>`. PHPStan uses that type for the resource methods. In an `AbstractResource<Book>` subclass, the inherited `$object` property has type `Book|null`. Array shapes are also supported, and the input type defaults to `mixed`.
+
 ## 5.0.0-beta2 - 2026-12-10
 
 ADDED:
