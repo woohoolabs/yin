@@ -8,12 +8,15 @@ use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\Yin\JsonApi\Schema\Link\ResourceLinks;
 
+/** @template-contravariant TResource = mixed */
 interface ResourceInterface
 {
     /**
      * Provides information about the "type" member of the current resource.
      *
      * The method returns the type of the current resource.
+     *
+     * @param TResource $object
      */
     public function getType(mixed $object): string;
 
@@ -21,6 +24,8 @@ interface ResourceInterface
      * Provides information about the "id" member of the current resource.
      *
      * The method returns the ID of the current resource which should be a UUID.
+     *
+     * @param TResource $object
      */
     public function getId(mixed $object): string;
 
@@ -29,6 +34,8 @@ interface ResourceInterface
      *
      * The method returns an array of non-standard meta information about the resource. If
      * this array is empty, the member won't appear in the response.
+     *
+     * @param TResource $object
      * @return array<mixed>
      */
     public function getMeta(mixed $object): array;
@@ -38,6 +45,8 @@ interface ResourceInterface
      *
      * The method returns a new ResourceLinks object if you want to provide linkage
      * data about the resource or null if it should be omitted from the response.
+     *
+     * @param TResource $object
      */
     public function getLinks(mixed $object): ?ResourceLinks;
 
@@ -47,12 +56,16 @@ interface ResourceInterface
      * The method returns an array where the keys signify the attribute names,
      * while the values are callables receiving the domain object as an argument,
      * and they should return the value of the corresponding attribute.
+     *
+     * @param TResource $object
      * @return callable[]
      */
     public function getAttributes(mixed $object): array;
 
     /**
      * Returns an array of relationship names which are included in the response by default.
+     *
+     * @param TResource $object
      * @return string[]
      */
     public function getDefaultIncludedRelationships(mixed $object): array;
@@ -63,12 +76,15 @@ interface ResourceInterface
      * The method returns an array where the keys signify the relationship names,
      * while the values are callables receiving the domain object as an argument,
      * and they should return a new relationship instance (to-one or to-many).
+     *
+     * @param TResource $object
      * @return callable[]
      */
     public function getRelationships(mixed $object): array;
 
     /**
      * @internal
+     * @param TResource $object
      */
     public function initializeTransformation(JsonApiRequestInterface $request, mixed $object, ExceptionFactoryInterface $exceptionFactory): void;
 
