@@ -165,11 +165,11 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
 
         $errors = [];
         if ($hasMeta && !is_object($body["meta"]) && !is_array($body["meta"])) {
-            $errors[] = ["property" => "/meta", "message" => "The meta member must be an object."];
+            $errors[] = ["property" => "/meta", "message" => "The meta member must be an object"];
         }
 
         if ($hasErrors && (!is_array($body["errors"]) || !array_is_list($body["errors"]))) {
-            $errors[] = ["property" => "/errors", "message" => "The errors member must be an array."];
+            $errors[] = ["property" => "/errors", "message" => "The errors member must be an array"];
         }
 
         if ($errors !== []) {

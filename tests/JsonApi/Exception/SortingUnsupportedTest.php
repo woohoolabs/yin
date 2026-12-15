@@ -25,7 +25,7 @@ class SortingUnsupportedTest extends TestCase
 
         $message = $exception->getMessage();
 
-        $this->assertSame("Sorting is not supported!", $message);
+        $this->assertSame("Sorting is not supported", $message);
     }
 
     private function createException(): SortingUnsupported

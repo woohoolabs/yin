@@ -128,7 +128,7 @@ class RequestValidatorTest extends TestCase
         $validator = $this->createRequestValidator();
 
         $this->expectException(QueryParamUnrecognized::class);
-        $this->expectExceptionMessage("Query parameter 'foo' can't be recognized!");
+        $this->expectExceptionMessage("Query parameter 'foo' can't be recognized");
 
         $validator->validateQueryParams($request);
     }

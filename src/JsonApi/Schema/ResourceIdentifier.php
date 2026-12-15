@@ -54,7 +54,7 @@ class ResourceIdentifier
 
     public function getType(): string
     {
-        return $this->type ?? throw new TypeError("The resource identifier type has not been set.");
+        return $this->type ?? throw new TypeError("The resource identifier type has not been set");
     }
 
     public function setType(string $type): ResourceIdentifier
@@ -66,7 +66,7 @@ class ResourceIdentifier
 
     public function getId(): string
     {
-        return $this->id ?? throw new TypeError("The resource identifier ID has not been set.");
+        return $this->id ?? throw new TypeError("The resource identifier ID has not been set");
     }
 
     public function setId(string $id): ResourceIdentifier

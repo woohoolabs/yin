@@ -25,7 +25,7 @@ class ResourceIdMissingTest extends TestCase
 
         $message = $exception->getMessage();
 
-        $this->assertSame("A resource ID must be included in the document!", $message);
+        $this->assertSame("A resource ID must be included in the document", $message);
     }
 
     private function createException(): ResourceIdMissing

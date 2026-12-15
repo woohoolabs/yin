@@ -11,7 +11,7 @@ class ResourceTypeMissing extends AbstractJsonApiException
 {
     public function __construct()
     {
-        parent::__construct("A resource type must be included in the document!", 400);
+        parent::__construct("A resource type must be included in the document", 400);
     }
 
     protected function getErrors(): array
@@ -21,7 +21,7 @@ class ResourceTypeMissing extends AbstractJsonApiException
                 ->setStatus("400")
                 ->setCode("RESOURCE_TYPE_MISSING")
                 ->setTitle("Resource type is missing")
-                ->setDetail("A resource type must be included in the document!")
+                ->setDetail("A resource type must be included in the document")
                 ->setSource(ErrorSource::fromPointer("/data")),
         ];
     }

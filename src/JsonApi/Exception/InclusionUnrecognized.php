@@ -17,7 +17,7 @@ class InclusionUnrecognized extends AbstractJsonApiException
     public function __construct(
         protected array $unrecognizedIncludes
     ) {
-        parent::__construct("Included paths '" . implode(", ", $unrecognizedIncludes) . "' can't be recognized!", 400);
+        parent::__construct("Included paths '" . implode(", ", $unrecognizedIncludes) . "' can't be recognized", 400);
     }
 
     protected function getErrors(): array
@@ -29,7 +29,7 @@ class InclusionUnrecognized extends AbstractJsonApiException
                 ->setTitle("Inclusion is unrecognized")
                 ->setDetail(
                     "Included paths '" . implode(", ", $this->unrecognizedIncludes) .
-                    "' can't be recognized by the endpoint!"
+                    "' can't be recognized by the endpoint"
                 )
                 ->setSource(ErrorSource::fromParameter("include")),
         ];

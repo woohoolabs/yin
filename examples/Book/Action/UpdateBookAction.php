@@ -22,7 +22,7 @@ class UpdateBookAction
         $id = (int) $jsonApi->getRequest()->getAttribute("id");
         $book = BookRepository::getBook($id);
         if ($book === null) {
-            die("A book with an ID of '$id' can't be found!");
+            die("A book with an ID of '$id' can't be found");
         }
 
         // Hydrating the retrieved book domain object from the request

@@ -14,7 +14,7 @@ class ResourceIdentifierIdMissing extends AbstractJsonApiException
     public function __construct(
         private array $resourceIdentifier
     ) {
-        parent::__construct("An ID for the resource identifier must be included!", 400);
+        parent::__construct("An ID for the resource identifier must be included", 400);
     }
 
     protected function getErrors(): array
@@ -24,7 +24,7 @@ class ResourceIdentifierIdMissing extends AbstractJsonApiException
                 ->setStatus("400")
                 ->setCode("RESOURCE_IDENTIFIER_ID_MISSING")
                 ->setTitle("An ID for the resource identifier is missing")
-                ->setDetail("An ID for the resource identifier must be included!"),
+                ->setDetail("An ID for the resource identifier must be included"),
         ];
     }
 

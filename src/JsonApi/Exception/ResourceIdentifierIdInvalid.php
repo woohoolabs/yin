@@ -11,7 +11,7 @@ class ResourceIdentifierIdInvalid extends AbstractJsonApiException
     public function __construct(
         protected string $type
     ) {
-        parent::__construct("The resource ID must be a string instead of $type!", 400);
+        parent::__construct("The resource ID must be a string instead of $type", 400);
     }
 
     protected function getErrors(): array
@@ -21,7 +21,7 @@ class ResourceIdentifierIdInvalid extends AbstractJsonApiException
                 ->setStatus("400")
                 ->setCode("RESOURCE_IDENTIFIER_ID_INVALID")
                 ->setTitle("Resource identifier ID is invalid")
-                ->setDetail("The resource ID must be a string instead of $this->type!"),
+                ->setDetail("The resource ID must be a string instead of $this->type"),
         ];
     }
 

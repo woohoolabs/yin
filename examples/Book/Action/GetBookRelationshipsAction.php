@@ -26,7 +26,7 @@ class GetBookRelationshipsAction
         // Retrieving a book domain object with an ID of $id
         $book = BookRepository::getBook($id);
         if ($book === null) {
-            die("A book with an ID of '$id' can't be found!");
+            die("A book with an ID of '$id' can't be found");
         }
 
         // Instantiating a book document

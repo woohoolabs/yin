@@ -11,7 +11,7 @@ class RelationshipNotExists extends AbstractJsonApiException
     public function __construct(
         protected string $relationship
     ) {
-        parent::__construct("The requested relationship '$relationship' does not exist!", 404);
+        parent::__construct("The requested relationship '$relationship' does not exist", 404);
     }
 
     protected function getErrors(): array
@@ -20,7 +20,7 @@ class RelationshipNotExists extends AbstractJsonApiException
             Error::create()
                 ->setStatus("404")
                 ->setCode("RELATIONSHIP_NOT_EXISTS")
-                ->setTitle("The requested relationship does not exist!")
+                ->setTitle("The requested relationship does not exist")
                 ->setDetail($this->getMessage()),
         ];
     }

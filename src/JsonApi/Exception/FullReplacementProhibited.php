@@ -12,7 +12,7 @@ class FullReplacementProhibited extends AbstractJsonApiException
     public function __construct(
         protected string $relationshipName
     ) {
-        parent::__construct("Full replacement of relationship '$relationshipName' is prohibited!", 403);
+        parent::__construct("Full replacement of relationship '$relationshipName' is prohibited", 403);
     }
 
     protected function getErrors(): array

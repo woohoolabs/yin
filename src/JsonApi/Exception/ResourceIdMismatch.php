@@ -13,7 +13,7 @@ class ResourceIdMismatch extends AbstractJsonApiException
         protected string $currentId,
         protected string $expectedId
     ) {
-        parent::__construct("The resource ID does not match the target endpoint.", 409);
+        parent::__construct("The resource ID does not match the target endpoint", 409);
     }
 
     protected function getErrors(): array

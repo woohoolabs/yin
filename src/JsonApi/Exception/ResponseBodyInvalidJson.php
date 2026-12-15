@@ -16,7 +16,7 @@ class ResponseBodyInvalidJson extends AbstractJsonApiException
         protected string $lintMessage,
         protected bool $includeOriginalBody
     ) {
-        parent::__construct("Response body is an invalid JSON document: '$lintMessage'!", 500);
+        parent::__construct("Response body is an invalid JSON document: '$lintMessage'", 500);
     }
 
     public function getErrorDocument(): ErrorDocumentInterface

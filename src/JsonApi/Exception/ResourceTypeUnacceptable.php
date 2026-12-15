@@ -18,7 +18,7 @@ class ResourceTypeUnacceptable extends AbstractJsonApiException
         mixed $currentType,
         protected array $acceptedTypes
     ) {
-        parent::__construct("Resource type '$currentType' is not accepted by this endpoint!", 409);
+        parent::__construct("Resource type '$currentType' is not accepted by this endpoint", 409);
         $this->currentType = $currentType;
     }
 
@@ -29,7 +29,7 @@ class ResourceTypeUnacceptable extends AbstractJsonApiException
                 ->setStatus("409")
                 ->setCode("RESOURCE_TYPE_UNACCEPTABLE")
                 ->setTitle("Resource type is unacceptable")
-                ->setDetail("Resource type '$this->currentType' is unacceptable!")
+                ->setDetail("Resource type '$this->currentType' is unacceptable")
                 ->setSource(ErrorSource::fromPointer("/data/type")),
         ];
     }

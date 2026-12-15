@@ -89,7 +89,7 @@ class BookHydator extends AbstractHydrator
     {
         // WARNING! THIS CONDITION CONTRADICTS TO THE SPEC
         if ($request->getAttribute("title") === null) {
-            throw new LogicException("The 'title' attribute is required!");
+            throw new LogicException("The 'title' attribute is required");
         }
     }
 

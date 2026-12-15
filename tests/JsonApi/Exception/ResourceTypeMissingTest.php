@@ -25,7 +25,7 @@ class ResourceTypeMissingTest extends TestCase
 
         $message = $exception->getMessage();
 
-        $this->assertSame("A resource type must be included in the document!", $message);
+        $this->assertSame("A resource type must be included in the document", $message);
     }
 
     private function createException(): ResourceTypeMissing

@@ -12,7 +12,7 @@ class InclusionUnsupportedTest extends TestCase
     public function testGetMessage(): void
     {
         $exception = $this->createException();
-        $this->assertSame("Inclusion is not supported!", $exception->getMessage());
+        $this->assertSame("Inclusion is not supported", $exception->getMessage());
     }
 
     public function testGetErrors(): void

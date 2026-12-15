@@ -12,7 +12,7 @@ class MediaTypeUnacceptable extends AbstractJsonApiException
     public function __construct(
         protected string $mediaTypeName
     ) {
-        parent::__construct("The media type '" . $mediaTypeName . "' is unacceptable in the 'Accept' header!", 406);
+        parent::__construct("The media type '" . $mediaTypeName . "' is unacceptable in the 'Accept' header", 406);
     }
 
     protected function getErrors(): array

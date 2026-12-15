@@ -22,7 +22,7 @@ abstract class AbstractSingleResourceDocument extends AbstractResourceDocument
     public function getResource(): ResourceInterface
     {
         if ($this->request === null || $this->exceptionFactory === null) {
-            throw new TypeError("Initialize the document transformation before accessing its resource.");
+            throw new TypeError("Initialize the document transformation before accessing its resource");
         }
 
         $this->resource->initializeTransformation($this->request, $this->object, $this->exceptionFactory);

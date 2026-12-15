@@ -12,8 +12,8 @@ class ExampleResourceNotFound extends AbstractJsonApiException
     public function __construct()
     {
         parent::__construct(
-            "The requested resource is not found! " .
-            "You can find the supported URIs in the Read Me file at https://github.com/woohoolabs/yin/#how-to-try-it-out."
+            "The requested resource is not found. " .
+            "You can find the supported URIs in the Read Me file at https://github.com/woohoolabs/yin/#how-to-try-it-out"
         );
     }
 

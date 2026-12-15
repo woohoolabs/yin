@@ -12,6 +12,7 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 use function json_decode;
 use function print_r;
+use function rtrim;
 use function ucfirst;
 
 /**
@@ -27,7 +28,7 @@ class RequestBodyInvalidJsonApi extends AbstractJsonApiException
         protected array $validationErrors,
         protected bool $includeOriginalBody
     ) {
-        parent::__construct("Request body is an invalid JSON:API document!" . print_r($validationErrors, true), 400);
+        parent::__construct("Request body is an invalid JSON:API document: " . print_r($validationErrors, true), 400);
     }
 
     public function getErrorDocument(): ErrorDocumentInterface
@@ -49,7 +50,7 @@ class RequestBodyInvalidJsonApi extends AbstractJsonApiException
                 ->setStatus("400")
                 ->setCode("REQUEST_BODY_INVALID_JSON_API")
                 ->setTitle("Request body is an invalid JSON:API document")
-                ->setDetail(ucfirst($validationError["message"]));
+                ->setDetail(ucfirst(rtrim($validationError["message"], ".!?")));
 
             if (isset($validationError["property"]) && $validationError["property"] !== "") {
                 $error->setSource(ErrorSource::fromPointer($validationError["property"]));

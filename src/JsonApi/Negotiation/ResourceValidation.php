@@ -32,7 +32,7 @@ final class ResourceValidation
         if (is_array($data) === false || ($data !== [] && array_is_list($data))) {
             throw $exceptionFactory->createRequestBodyInvalidJsonApiException(
                 $request,
-                [["property" => "/data", "message" => "The data member must be a single resource object."]],
+                [["property" => "/data", "message" => "The data member must be a single resource object"]],
                 false
             );
         }
@@ -40,7 +40,7 @@ final class ResourceValidation
         if (array_key_exists("type", $data) && is_string($data["type"]) === false) {
             throw $exceptionFactory->createRequestBodyInvalidJsonApiException(
                 $request,
-                [["property" => "/data/type", "message" => "The resource type must be a string."]],
+                [["property" => "/data/type", "message" => "The resource type must be a string"]],
                 false
             );
         }

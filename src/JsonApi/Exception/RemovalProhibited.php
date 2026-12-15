@@ -12,7 +12,7 @@ class RemovalProhibited extends AbstractJsonApiException
     public function __construct(
         protected string $relationshipName
     ) {
-        parent::__construct("Removal of relationship '$relationshipName' is prohibited!", 403);
+        parent::__construct("Removal of relationship '$relationshipName' is prohibited", 403);
     }
 
     protected function getErrors(): array

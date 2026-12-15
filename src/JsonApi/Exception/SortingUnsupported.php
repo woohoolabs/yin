@@ -11,7 +11,7 @@ class SortingUnsupported extends AbstractJsonApiException
 {
     public function __construct()
     {
-        parent::__construct("Sorting is not supported!", 400);
+        parent::__construct("Sorting is not supported", 400);
     }
 
     protected function getErrors(): array
@@ -21,7 +21,7 @@ class SortingUnsupported extends AbstractJsonApiException
                 ->setStatus("400")
                 ->setCode("SORTING_UNSUPPORTED")
                 ->setTitle("Sorting is unsupported")
-                ->setDetail("Sorting is not supported by the endpoint!")
+                ->setDetail("Sorting is not supported by the endpoint")
                 ->setSource(ErrorSource::fromParameter("sort")),
         ];
     }

@@ -12,7 +12,7 @@ class ClientGeneratedIdAlreadyExists extends AbstractJsonApiException
     public function __construct(
         protected string $clientGeneratedId
     ) {
-        parent::__construct("Client generated ID '$clientGeneratedId' already exists!", 409);
+        parent::__construct("Client generated ID '$clientGeneratedId' already exists", 409);
     }
 
     protected function getErrors(): array

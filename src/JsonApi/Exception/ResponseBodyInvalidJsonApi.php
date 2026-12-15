@@ -12,6 +12,7 @@ use WoohooLabs\Yin\JsonApi\Schema\Error\ErrorSource;
 
 use function json_decode;
 use function print_r;
+use function rtrim;
 use function ucfirst;
 
 /**
@@ -49,7 +50,7 @@ class ResponseBodyInvalidJsonApi extends AbstractJsonApiException
                 ->setStatus("500")
                 ->setCode("RESPONSE_BODY_INVALID_JSON_API")
                 ->setTitle("Response body is an invalid JSON:API document")
-                ->setDetail(ucfirst($validationError["message"]));
+                ->setDetail(ucfirst(rtrim($validationError["message"], ".!?")));
 
             if (isset($validationError["property"]) && $validationError["property"] !== "") {
                 $error->setSource(ErrorSource::fromPointer($validationError["property"]));

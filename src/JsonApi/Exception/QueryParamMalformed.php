@@ -15,7 +15,7 @@ class QueryParamMalformed extends AbstractJsonApiException
         protected string $malformedQueryParam,
         mixed $malformedQueryParamValue
     ) {
-        parent::__construct("Query parameter '$malformedQueryParam' is malformed!", 400);
+        parent::__construct("Query parameter '$malformedQueryParam' is malformed", 400);
         $this->malformedQueryParamValue = $malformedQueryParamValue;
     }
 
@@ -26,7 +26,7 @@ class QueryParamMalformed extends AbstractJsonApiException
                 ->setStatus("400")
                 ->setCode("QUERY_PARAM_MALFORMED")
                 ->setTitle("Query parameter is malformed")
-                ->setDetail("Query parameter '$this->malformedQueryParam' is malformed!")
+                ->setDetail("Query parameter '$this->malformedQueryParam' is malformed")
                 ->setSource(ErrorSource::fromParameter($this->malformedQueryParam)),
         ];
     }

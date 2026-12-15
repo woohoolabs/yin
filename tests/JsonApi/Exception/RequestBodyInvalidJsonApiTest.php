@@ -20,11 +20,11 @@ class RequestBodyInvalidJsonApiTest extends TestCase
             "",
             [
                 [
-                    "message" => "abc",
+                    "message" => "abc.",
                     "property" => "property1",
                 ],
                 [
-                    "message" => "cde",
+                    "message" => "cde!",
                     "property" => "",
                 ],
             ]
