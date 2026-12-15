@@ -18,7 +18,7 @@ class ResourceTypeUnacceptable extends AbstractJsonApiException
         mixed $currentType,
         protected array $acceptedTypes
     ) {
-        parent::__construct("Resource type '$currentType' is not a string or can't be accepted by the Hydrator!", 409);
+        parent::__construct("Resource type '$currentType' is not accepted by this endpoint!", 409);
         $this->currentType = $currentType;
     }
 

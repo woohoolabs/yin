@@ -1,3 +1,13 @@
+## Unreleased
+
+ADDED:
+
+- Check the type of a single primary resource with `RequestValidator::validateResourceType()` or match both type and route ID with `validateResourceIdentity()`. Both work without a hydrator. Customize ID conflicts through `ResourceIdentityExceptionFactoryInterface`.
+
+FIXED:
+
+- Create and update hydrators preserve the string ID `"0"`. Malformed resource objects, non-string types and non-string IDs now produce a `400` error with the default exception factory.
+
 ## 5.0.0-beta3 - 2026-12-11
 
 ADDED:

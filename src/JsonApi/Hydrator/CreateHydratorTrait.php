@@ -8,9 +8,10 @@ use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceTypeMissing;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceTypeUnacceptable;
+use WoohooLabs\Yin\JsonApi\Negotiation\ResourceValidation;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 
-use function is_string;
+use function array_key_exists;
 
 trait CreateHydratorTrait
 {
@@ -78,10 +79,7 @@ trait CreateHydratorTrait
         ExceptionFactoryInterface $exceptionFactory,
         mixed $domainObject
     ): mixed {
-        $data = $request->getResource();
-        if ($data === null) {
-            throw $exceptionFactory->createDataMemberMissingException($request);
-        }
+        $data = ResourceValidation::requireResource($request, $exceptionFactory);
 
         $this->validateType($data, $exceptionFactory);
         $domainObject = $this->hydrateIdForCreate($domainObject, $data, $request, $exceptionFactory);
@@ -101,11 +99,7 @@ trait CreateHydratorTrait
         JsonApiRequestInterface $request,
         ExceptionFactoryInterface $exceptionFactory
     ): mixed {
-        if (empty($data["id"]) === false && is_string($data["id"]) === false) {
-            throw $exceptionFactory->createResourceIdInvalidException($data["id"]);
-        }
-
-        $id = empty($data["id"]) ? "" : $data["id"];
+        $id = array_key_exists("id", $data) && $data["id"] !== "" ? ResourceValidation::requireId($data, $exceptionFactory) : "";
         $this->validateClientGeneratedId($id, $request, $exceptionFactory);
 
         if ($id === "") {

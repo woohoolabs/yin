@@ -77,6 +77,14 @@ class CreateHydratorTraitTest extends TestCase
         $this->assertEquals(["id" => $id], $domainObject);
     }
 
+    public function testStringZeroIsAValidResourceId(): void
+    {
+        $request = $this->createRequest(["data" => ["type" => "user", "id" => "0"]]);
+        $result = $this->createHydrator(false, "generated")->hydrateForCreate($request, new DefaultExceptionFactory(), []);
+
+        $this->assertSame(["id" => "0"], $result);
+    }
+
     public function testValidateRequest(): void
     {
         $type = "user";

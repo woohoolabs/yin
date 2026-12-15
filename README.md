@@ -945,6 +945,28 @@ You can use the following method to check if the query parameters of the current
 $requestValidator->validateQueryParams($request);
 ```
 
+After routing, you can check a single primary resource without a hydrator. For a create
+request, pass the resource type accepted by the collection. For an update, pass the ID
+from the route as well.
+
+```php
+// POST /books
+$requestValidator->validateResourceType($request, "books");
+
+// PATCH /books/{bookId}
+$requestValidator->validateResourceIdentity($request, "books", $bookId);
+```
+
+Both methods accept a string or a list of allowed types, such as `["books", "magazines"]`.
+They compare strings exactly, so `"01"` and `"1"` are different IDs. Type validation alone
+does not check client-generated IDs. Neither method checks whether the resource exists.
+
+With the default exception factory, missing or malformed required fields produce `400 Bad Request`.
+A conflicting type or ID produces `409 Conflict` with a pointer to `/data/type` or `/data/id`.
+To customize ID conflicts, override `createResourceIdMismatchException()` on `DefaultExceptionFactory`
+or implement `ResourceIdentityExceptionFactoryInterface`. Existing factories continue to work and
+use `ResourceIdMismatch` for ID conflicts by default.
+
 > Note: In order to apply the following validations, remember to install the
 > [optional dependencies](#install) of Yin.
 

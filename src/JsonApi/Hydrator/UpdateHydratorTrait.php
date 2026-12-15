@@ -9,9 +9,8 @@ use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\RelationshipNotExists;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceTypeMissing;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceTypeUnacceptable;
+use WoohooLabs\Yin\JsonApi\Negotiation\ResourceValidation;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
-
-use function is_string;
 
 trait UpdateHydratorTrait
 {
@@ -82,10 +81,7 @@ trait UpdateHydratorTrait
         ExceptionFactoryInterface $exceptionFactory,
         mixed $domainObject
     ): mixed {
-        $data = $request->getResource();
-        if ($data === null) {
-            throw $exceptionFactory->createDataMemberMissingException($request);
-        }
+        $data = ResourceValidation::requireResource($request, $exceptionFactory);
 
         $this->validateType($data, $exceptionFactory);
         $domainObject = $this->hydrateIdForUpdate($domainObject, $data, $exceptionFactory);
@@ -131,15 +127,8 @@ trait UpdateHydratorTrait
      */
     protected function hydrateIdForUpdate(mixed $domainObject, array $data, ExceptionFactoryInterface $exceptionFactory): mixed
     {
-        if (empty($data["id"])) {
-            throw $exceptionFactory->createResourceIdMissingException();
-        }
-
-        if (is_string($data["id"]) === false) {
-            throw $exceptionFactory->createResourceIdInvalidException($data["id"]);
-        }
-
-        $result = $this->setId($domainObject, $data["id"]);
+        $id = ResourceValidation::requireId($data, $exceptionFactory);
+        $result = $this->setId($domainObject, $id);
         if ($result !== null) {
             $domainObject = $result;
         }

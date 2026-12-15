@@ -12,13 +12,13 @@ use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\RelationshipTypeInappropriate;
 use WoohooLabs\Yin\JsonApi\Hydrator\Relationship\ToManyRelationship;
 use WoohooLabs\Yin\JsonApi\Hydrator\Relationship\ToOneRelationship;
+use WoohooLabs\Yin\JsonApi\Negotiation\ResourceValidation;
 use WoohooLabs\Yin\JsonApi\Schema\ResourceIdentifier;
 
 use function array_filter;
 use function array_key_exists;
 use function array_keys;
 use function count;
-use function in_array;
 
 trait HydratorTrait
 {
@@ -69,15 +69,7 @@ trait HydratorTrait
      */
     protected function validateType(array $data, ExceptionFactoryInterface $exceptionFactory): void
     {
-        if (empty($data["type"])) {
-            throw $exceptionFactory->createResourceTypeMissingException();
-        }
-
-        $acceptedTypes = $this->getAcceptedTypes();
-
-        if (in_array($data["type"], $acceptedTypes, true) === false) {
-            throw $exceptionFactory->createResourceTypeUnacceptableException($data["type"], $acceptedTypes);
-        }
+        ResourceValidation::validateType($data, $this->getAcceptedTypes(), $exceptionFactory);
     }
 
     /**

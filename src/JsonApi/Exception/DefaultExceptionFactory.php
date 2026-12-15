@@ -9,7 +9,7 @@ use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 
 use function gettype;
 
-class DefaultExceptionFactory implements ExceptionFactoryInterface
+class DefaultExceptionFactory implements ResourceIdentityExceptionFactoryInterface
 {
     public function createApplicationErrorException(JsonApiRequestInterface $request): JsonApiExceptionInterface
     {
@@ -162,6 +162,11 @@ class DefaultExceptionFactory implements ExceptionFactoryInterface
     public function createResourceIdInvalidException(mixed $id): JsonApiExceptionInterface
     {
         return new ResourceIdInvalid(gettype($id));
+    }
+
+    public function createResourceIdMismatchException(string $currentId, string $expectedId): JsonApiExceptionInterface
+    {
+        return new ResourceIdMismatch($currentId, $expectedId);
     }
 
     public function createResourceIdMissingException(): JsonApiExceptionInterface
