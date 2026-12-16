@@ -1,8 +1,12 @@
-## Unreleased
+## 5.0.0-beta4 - 2026-12-16
 
 ADDED:
 
-- Check the type of a single primary resource with `RequestValidator::validateResourceType()` or match both type and route ID with `validateResourceIdentity()`. Both work without a hydrator. Customize ID conflicts through `ResourceIdentityExceptionFactoryInterface`.
+- Check the type of a single primary resource with `RequestValidator::validateResourceType()` or match both type and route ID with `validateResourceIdentity()`. Pass a list of accepted types even for a single type. Both methods work without a hydrator. Customize ID conflicts through `ResourceIdentityExceptionFactoryInterface`.
+
+CHANGED:
+
+- Remove trailing punctuation from built-in error messages. Error codes and source pointers are unchanged.
 
 FIXED:
 
