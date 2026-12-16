@@ -1,3 +1,15 @@
+## Unreleased
+
+ADDED:
+
+CHANGED:
+
+REMOVED:
+
+DEPRECATED:
+
+FIXED:
+
 ## 5.0.0-beta5 - 2026-12-16
 
 CHANGED:
