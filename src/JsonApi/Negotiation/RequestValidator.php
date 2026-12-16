@@ -77,10 +77,10 @@ class RequestValidator extends AbstractMessageValidator
     /**
      * Checks the type of a single primary resource, for example when creating it.
      *
-     * @param string|list<string> $acceptedTypes
+     * @param list<string> $acceptedTypes
      * @throws JsonApiExceptionInterface
      */
-    public function validateResourceType(JsonApiRequestInterface $request, string|array $acceptedTypes): void
+    public function validateResourceType(JsonApiRequestInterface $request, array $acceptedTypes): void
     {
         $this->requireResourceOfType($request, $acceptedTypes);
     }
@@ -88,10 +88,10 @@ class RequestValidator extends AbstractMessageValidator
     /**
      * Checks that the primary resource matches the type and ID of the target endpoint.
      *
-     * @param string|list<string> $acceptedTypes
+     * @param list<string> $acceptedTypes
      * @throws JsonApiExceptionInterface
      */
-    public function validateResourceIdentity(JsonApiRequestInterface $request, string|array $acceptedTypes, string $expectedId): void
+    public function validateResourceIdentity(JsonApiRequestInterface $request, array $acceptedTypes, string $expectedId): void
     {
         $data = $this->requireResourceOfType($request, $acceptedTypes);
         $id = ResourceValidation::requireId($data, $this->exceptionFactory);
@@ -107,14 +107,14 @@ class RequestValidator extends AbstractMessageValidator
     }
 
     /**
-     * @param string|list<string> $acceptedTypes
+     * @param list<string> $acceptedTypes
      * @return array<array-key, mixed>
      * @throws JsonApiExceptionInterface
      */
-    private function requireResourceOfType(JsonApiRequestInterface $request, string|array $acceptedTypes): array
+    private function requireResourceOfType(JsonApiRequestInterface $request, array $acceptedTypes): array
     {
         $data = ResourceValidation::requireResource($request, $this->exceptionFactory);
-        ResourceValidation::validateType($data, (array) $acceptedTypes, $this->exceptionFactory);
+        ResourceValidation::validateType($data, $acceptedTypes, $this->exceptionFactory);
 
         return $data;
     }

@@ -173,7 +173,7 @@ class RequestValidatorTest extends TestCase
         $request = $this->createRequest(new ServerRequest())->withParsedBody(["data" => ["type" => "books"]]);
         $validator = $this->createRequestValidator();
 
-        $validator->validateResourceType($request, "books");
+        $validator->validateResourceType($request, ["books"]);
         $validator->validateResourceType($request, ["articles", "books"]);
 
         $this->assertSame(["type" => "books"], $request->getResource());
@@ -183,7 +183,7 @@ class RequestValidatorTest extends TestCase
     {
         $request = $this->createRequest(new ServerRequest())->withParsedBody(["data" => ["attributes" => []]]);
         $this->expectException(ResourceTypeMissing::class);
-        $this->createRequestValidator()->validateResourceType($request, "books");
+        $this->createRequestValidator()->validateResourceType($request, ["books"]);
     }
 
     public function testResourceIdentityUsesTheExactStringIdAndReadsTheResourceOnce(): void
@@ -215,7 +215,7 @@ class RequestValidatorTest extends TestCase
     {
         $request = $this->createRequest(new ServerRequest())->withParsedBody($body);
         try {
-            $this->createRequestValidator()->validateResourceIdentity($request, "books", "1");
+            $this->createRequestValidator()->validateResourceIdentity($request, ["books"], "1");
             self::fail("The request does not identify the target book.");
         } catch (JsonApiExceptionInterface $exception) {
             $error = $exception->getErrorDocument()->getErrors()[0];
@@ -255,7 +255,7 @@ class RequestValidatorTest extends TestCase
         $factory->expects($this->once())->method("createResourceIdMismatchException")->with("2", "1")->willReturn($exception);
 
         try {
-            (new RequestValidator($factory))->validateResourceIdentity($request, "books", "1");
+            (new RequestValidator($factory))->validateResourceIdentity($request, ["books"], "1");
             self::fail("The resource ID does not match.");
         } catch (ResourceIdMismatch $error) {
             $this->assertSame($exception, $error);
@@ -268,7 +268,7 @@ class RequestValidatorTest extends TestCase
         $factory = self::createStub(ExceptionFactoryInterface::class);
 
         try {
-            (new RequestValidator($factory))->validateResourceIdentity($request, "books", "1");
+            (new RequestValidator($factory))->validateResourceIdentity($request, ["books"], "1");
             self::fail("The resource ID does not match.");
         } catch (ResourceIdMismatch $exception) {
             $this->assertSame("2", $exception->getCurrentId());

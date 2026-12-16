@@ -951,13 +951,13 @@ from the route as well.
 
 ```php
 // POST /books
-$requestValidator->validateResourceType($request, "books");
+$requestValidator->validateResourceType($request, ["books"]);
 
 // PATCH /books/{bookId}
-$requestValidator->validateResourceIdentity($request, "books", $bookId);
+$requestValidator->validateResourceIdentity($request, ["books"], $bookId);
 ```
 
-Both methods accept a string or a list of allowed types, such as `["books", "magazines"]`.
+Both methods take a list of allowed types, such as `["books", "magazines"]`.
 They compare strings exactly, so `"01"` and `"1"` are different IDs. Type validation alone
 does not check client-generated IDs. Neither method checks whether the resource exists.
 
