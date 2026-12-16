@@ -17,7 +17,7 @@ use function assert;
  * @phpstan-import-type ResourceObject from DataInterface
  * @internal
  */
-final class ResourceTransformer
+final readonly class ResourceTransformer
 {
     /**
      * Transforms the original resource to a JSON:API resource object.

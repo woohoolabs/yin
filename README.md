@@ -117,7 +117,7 @@ $ composer require woohoolabs/yin
 > Note: The tests and examples won't be downloaded by default. You have to use `composer require woohoolabs/yin --prefer-source`
 or clone the repository if you need them.
 
-Yin 5 requires PHP 8.1 or later. Yin 4.x supports PHP 7.1 and Yin 2.0.6 supports PHP 7.0.
+Yin 5 requires PHP 8.2 or later. Yin 4.x supports PHP 7.1 and Yin 2.0.6 supports PHP 7.0.
 
 ### Install the optional dependencies:
 

@@ -6,16 +6,16 @@ namespace WoohooLabs\Yin\Tests\JsonApi\Double;
 
 use WoohooLabs\Yin\JsonApi\Schema\Pagination\FixedCursorBasedPaginationLinkProviderTrait;
 
-class StubFixedCursorBasedPaginationProvider
+readonly class StubFixedCursorBasedPaginationProvider
 {
     use FixedCursorBasedPaginationLinkProviderTrait;
 
     public function __construct(
-        private readonly ?int $firstItem,
-        private readonly ?int $lastItem,
-        private readonly ?int $currentItem,
-        private readonly ?int $previousItem,
-        private readonly ?int $nextItem
+        private ?int $firstItem,
+        private ?int $lastItem,
+        private ?int $currentItem,
+        private ?int $previousItem,
+        private ?int $nextItem
     ) {
     }
 

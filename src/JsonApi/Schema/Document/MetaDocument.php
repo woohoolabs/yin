@@ -7,13 +7,13 @@ namespace WoohooLabs\Yin\JsonApi\Schema\Document;
 use WoohooLabs\Yin\JsonApi\Schema\JsonApiObject;
 use WoohooLabs\Yin\JsonApi\Schema\Link\DocumentLinks;
 
-final class MetaDocument implements DocumentInterface
+final readonly class MetaDocument implements DocumentInterface
 {
     /** @param array<array-key, mixed> $meta */
     public function __construct(
-        private readonly array $meta = [],
-        private readonly ?DocumentLinks $links = null,
-        private readonly ?JsonApiObject $jsonApi = null
+        private array $meta = [],
+        private ?DocumentLinks $links = null,
+        private ?JsonApiObject $jsonApi = null
     ) {
     }
 

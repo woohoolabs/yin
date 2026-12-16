@@ -1,3 +1,10 @@
+## Unreleased
+
+CHANGED:
+
+- Require PHP 8.2 or later (__BREAKING CHANGE__). The development test suite now uses PHPUnit 11 or later and Laminas Diactoros 3.9.1 or later.
+- Declare `MetaDocument` and the internal document and resource transformers as readonly classes.
+
 ## 5.0.0-beta4 - 2026-12-16
 
 ADDED:

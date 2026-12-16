@@ -12,7 +12,7 @@ use function array_is_list;
 /**
  * @internal
  */
-final class DocumentTransformer
+final readonly class DocumentTransformer
 {
     private ResourceTransformer $resourceTransformer;
 
