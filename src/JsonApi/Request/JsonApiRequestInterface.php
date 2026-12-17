@@ -163,7 +163,7 @@ interface JsonApiRequestInterface extends ServerRequestInterface
     public function getResourceAttributes(): array;
 
     /**
-     * Returns the $attribute attribute of the primary resource if it is present, or the $default value otherwise.
+     * Returns the attribute value, including explicit null. Only an omitted attribute uses the default.
      */
     public function getResourceAttribute(string $attribute, mixed $default = null): mixed;
 

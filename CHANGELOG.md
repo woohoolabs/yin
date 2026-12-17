@@ -10,6 +10,8 @@ DEPRECATED:
 
 FIXED:
 
+- Preserve explicit `null` in `getResourceAttribute()` even when a non-null default is supplied.
+
 ## 5.0.0-beta5 - 2026-12-16
 
 CHANGED:

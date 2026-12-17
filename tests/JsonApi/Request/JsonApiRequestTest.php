@@ -1152,6 +1152,17 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals("Hot dog", $name);
     }
 
+    public function testResourceAttributeDefaultOnlyAppliesToMissingKeys(): void
+    {
+        $attributes = ["title" => null, "pages" => 0, "published" => false, "subtitle" => "", "notes" => []];
+        $request = $this->createRequestWithJsonBody(["data" => ["type" => "books", "attributes" => $attributes]]);
+
+        foreach ($attributes as $name => $value) {
+            $this->assertSame($value, $request->getResourceAttribute($name, "fallback"));
+        }
+        $this->assertSame("fallback", $request->getResourceAttribute("missing", "fallback"));
+    }
+
     public function testHasToOneRelationshipWhenTrue(): void
     {
         $request = $this->createRequestWithJsonBody(

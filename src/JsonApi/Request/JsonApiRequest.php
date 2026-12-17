@@ -649,7 +649,7 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
     {
         $attributes = $this->getResourceAttributes();
 
-        return $attributes[$attribute] ?? $default;
+        return array_key_exists($attribute, $attributes) ? $attributes[$attribute] : $default;
     }
 
     public function hasToOneRelationship(string $relationship): bool
