@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Laminas\Diactoros\ServerRequest;
 use Laminas\Diactoros\StreamFactory;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 
 class JsonDeserializerTest extends TestCase
@@ -17,7 +18,7 @@ class JsonDeserializerTest extends TestCase
         $deserializer = new JsonDeserializer();
         $streams = new StreamFactory();
         $cases = [
-            ['{"key":1}', ["key" => 1]],
+            ['{"key":1}', (object) ["key" => 1]],
             ["[1,2]", [1, 2]],
             ['"abc"', "abc"],
             ["12", 12],
@@ -28,7 +29,12 @@ class JsonDeserializerTest extends TestCase
 
         foreach ($cases as [$json, $expected]) {
             $request = (new ServerRequest())->withBody($streams->createStream($json));
-            self::assertSame($expected, $deserializer->deserialize($request));
+            $actual = $deserializer->deserialize($request);
+            if ($expected instanceof stdClass) {
+                self::assertEquals($expected, $actual);
+            } else {
+                self::assertSame($expected, $actual);
+            }
         }
     }
 

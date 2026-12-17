@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Hydrator;
 
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceTypeMissing;
@@ -11,7 +12,7 @@ use WoohooLabs\Yin\JsonApi\Exception\ResourceTypeUnacceptable;
 use WoohooLabs\Yin\JsonApi\Negotiation\ResourceValidation;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 
-use function array_key_exists;
+use function property_exists;
 
 trait CreateHydratorTrait
 {
@@ -19,7 +20,7 @@ trait CreateHydratorTrait
      * @throws ResourceTypeMissing|JsonApiExceptionInterface
      * @throws ResourceTypeUnacceptable|JsonApiExceptionInterface
      */
-    abstract protected function validateType(array $data, ExceptionFactoryInterface $exceptionFactory): void;
+    abstract protected function validateType(stdClass $data, ExceptionFactoryInterface $exceptionFactory): void;
 
     /**
      * Validates a client-generated ID.
@@ -59,11 +60,11 @@ trait CreateHydratorTrait
      */
     abstract protected function setId(mixed $domainObject, string $id);
 
-    abstract protected function hydrateAttributes(mixed $domainObject, array $data): mixed;
+    abstract protected function hydrateAttributes(mixed $domainObject, stdClass $data): mixed;
 
     abstract protected function hydrateRelationships(
         mixed $domainObject,
-        array $data,
+        stdClass $data,
         ExceptionFactoryInterface $exceptionFactory
     ): mixed;
 
@@ -90,16 +91,13 @@ trait CreateHydratorTrait
         return $domainObject;
     }
 
-    /**
-     * @param array<array-key, mixed> $data
-     */
     protected function hydrateIdForCreate(
         mixed $domainObject,
-        array $data,
+        stdClass $data,
         JsonApiRequestInterface $request,
         ExceptionFactoryInterface $exceptionFactory
     ): mixed {
-        $id = array_key_exists("id", $data) && $data["id"] !== "" ? ResourceValidation::requireId($data, $exceptionFactory) : "";
+        $id = property_exists($data, "id") && $data->id !== "" ? ResourceValidation::requireId($data, $exceptionFactory) : "";
         $this->validateClientGeneratedId($id, $request, $exceptionFactory);
 
         if ($id === "") {

@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\Examples\Book\JsonApi\Hydrator;
 
-use LogicException;
+use WoohooLabs\Yin\Examples\Book\JsonApi\Resource\BookResource;
 use WoohooLabs\Yin\Examples\Book\Repository\BookRepository;
 use WoohooLabs\Yin\Examples\Utils\Uuid;
 use WoohooLabs\Yin\JsonApi\Exception\ClientGeneratedIdAlreadyExists;
 use WoohooLabs\Yin\JsonApi\Exception\ClientGeneratedIdNotSupported;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
+use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJsonApi;
 use WoohooLabs\Yin\JsonApi\Hydrator\AbstractHydrator;
 use WoohooLabs\Yin\JsonApi\Hydrator\Relationship\ToManyRelationship;
 use WoohooLabs\Yin\JsonApi\Hydrator\Relationship\ToOneRelationship;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
+
+use function array_map;
+use function is_int;
+use function is_string;
 
 class BookHydator extends AbstractHydrator
 {
@@ -29,7 +34,7 @@ class BookHydator extends AbstractHydrator
      */
     protected function getAcceptedTypes(): array
     {
-        return ["book"];
+        return [BookResource::TYPE];
     }
 
     /**
@@ -48,7 +53,7 @@ class BookHydator extends AbstractHydrator
         JsonApiRequestInterface $request,
         ExceptionFactoryInterface $exceptionFactory
     ): void {
-        if ($clientGeneratedId !== null) {
+        if ($clientGeneratedId !== "") {
             throw $exceptionFactory->createClientGeneratedIdNotSupportedException($request, $clientGeneratedId);
         }
     }
@@ -87,9 +92,22 @@ class BookHydator extends AbstractHydrator
      */
     protected function validateRequest(JsonApiRequestInterface $request): void
     {
-        // WARNING! THIS CONDITION CONTRADICTS TO THE SPEC
-        if ($request->getAttribute("title") === null) {
-            throw new LogicException("The 'title' attribute is required");
+        $attributes = $request->getResourceAttributes();
+        $errors = [];
+        if ($request->hasResourceAttribute("title")) {
+            if (is_string($attributes->title) === false) {
+                $errors[] = ["property" => "/data/attributes/title", "message" => "The title must be a string"];
+            }
+        } elseif ($request->getMethod() === "POST") {
+            $errors[] = ["property" => $attributes === null ? "/data" : "/data/attributes", "message" => "The title is required"];
+        }
+
+        if ($request->hasResourceAttribute("pages") && is_int($attributes->pages) === false) {
+            $errors[] = ["property" => "/data/attributes/pages", "message" => "The page count must be an integer"];
+        }
+
+        if ($errors !== []) {
+            throw new RequestBodyInvalidJsonApi($request, $errors, false);
         }
     }
 
@@ -100,7 +118,7 @@ class BookHydator extends AbstractHydrator
      * the key is the specific attribute name which comes from the request and the value is a
      * callable which hydrates the given attribute.
      * These callables receive the domain object (which will be hydrated), the value of the
-     * currently processed attribute, the "data" part of the request and the name of the attribute
+     * currently processed attribute, the request data object (stdClass) and the name of the attribute
      * to be hydrated as their arguments, and they should mutate the state of the domain object.
      * If it is an immutable object or an array (and passing by reference isn't used),
      * the callable should return the domain object.
@@ -144,7 +162,7 @@ class BookHydator extends AbstractHydrator
                 if ($authors->isEmpty()) {
                     $book["authors"] = [];
                 } else {
-                    $book["authors"] = BookRepository::getAuthors($authors->getResourceIdentifierIds());
+                    $book["authors"] = BookRepository::getAuthors(array_map("intval", $authors->getResourceIdentifierIds()));
                 }
 
                 return $book;

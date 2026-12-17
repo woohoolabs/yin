@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Schema;
 
+use stdClass;
 use TypeError;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 
+use function get_object_vars;
 use function gettype;
 use function is_array;
 use function is_string;
@@ -19,6 +21,15 @@ class ResourceIdentifier
     private ?string $type = null;
 
     private ?string $id = null;
+
+    public static function fromObject(stdClass $identifier, ExceptionFactoryInterface $exceptionFactory): ResourceIdentifier
+    {
+        $members = get_object_vars($identifier);
+        if (($members["meta"] ?? null) instanceof stdClass) {
+            $members["meta"] = get_object_vars($members["meta"]);
+        }
+        return self::fromArray($members, $exceptionFactory);
+    }
 
     /**
      * @param array<array-key, mixed> $array

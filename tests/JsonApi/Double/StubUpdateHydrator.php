@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\Tests\JsonApi\Double;
 
 use LogicException;
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Hydrator\UpdateHydratorTrait;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
@@ -18,10 +19,7 @@ class StubUpdateHydrator
     ) {
     }
 
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    protected function validateType(array $data, ExceptionFactoryInterface $exceptionFactory): void
+    protected function validateType(stdClass $data, ExceptionFactoryInterface $exceptionFactory): void
     {
     }
 
@@ -42,18 +40,12 @@ class StubUpdateHydrator
         }
     }
 
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    protected function hydrateAttributes(mixed $domainObject, array $data): mixed
+    protected function hydrateAttributes(mixed $domainObject, stdClass $data): mixed
     {
         return $domainObject;
     }
 
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    protected function hydrateRelationships(mixed $domainObject, array $data, ExceptionFactoryInterface $exceptionFactory): mixed
+    protected function hydrateRelationships(mixed $domainObject, stdClass $data, ExceptionFactoryInterface $exceptionFactory): mixed
     {
         return $domainObject;
     }
@@ -64,16 +56,15 @@ class StubUpdateHydrator
     }
 
     /**
-     * @param array<array-key, mixed>|null $data
-     * @param array<array-key, mixed>|null $relationshipData
+     * @param stdClass|list<stdClass>|null $data
      */
     protected function doHydrateRelationship(
         mixed $domainObject,
         string $relationshipName,
         callable $hydrator,
         ExceptionFactoryInterface $exceptionFactory,
-        ?array $relationshipData,
-        ?array $data
+        stdClass $relationshipData,
+        stdClass|array|null $data
     ): mixed {
         return $domainObject;
     }

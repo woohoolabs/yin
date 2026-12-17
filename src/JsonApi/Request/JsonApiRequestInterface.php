@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\JsonApi\Request;
 
 use Psr\Http\Message\ServerRequestInterface;
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnsupported;
@@ -18,6 +19,9 @@ use WoohooLabs\Yin\JsonApi\Hydrator\Relationship\ToOneRelationship;
 
 interface JsonApiRequestInterface extends ServerRequestInterface
 {
+    /** Returns the JSON:API document, or null when no body was provided. */
+    public function getParsedBody(): ?stdClass;
+
     /**
      * Validates if the current request's "Content-Type" header conforms to the JSON:API schema.
      * @throws MediaTypeUnsupported|JsonApiExceptionInterface
@@ -157,11 +161,13 @@ interface JsonApiRequestInterface extends ServerRequestInterface
     public function getResourceId(mixed $default = null): mixed;
 
     /**
-     * Returns the "attributes" of the primary resource.
-     * @return array<string, mixed>
+     * Returns the attributes object, or null when the member was omitted.
      * @throws JsonApiExceptionInterface
      */
-    public function getResourceAttributes(): array;
+    public function getResourceAttributes(): ?stdClass;
+
+    /** An explicit null still counts as a supplied attribute. */
+    public function hasResourceAttribute(string $attribute): bool;
 
     /**
      * Returns the attribute value, including explicit null. Only an omitted attribute uses the default.
@@ -175,7 +181,7 @@ interface JsonApiRequestInterface extends ServerRequestInterface
     public function hasToOneRelationship(string $relationship): bool;
 
     /**
-     * Returns the $relationship to-one relationship of the primary resource if it is present, or null otherwise.
+     * Returns the $relationship to-one relationship of the primary resource. Missing linkage throws RelationshipNotExists.
      */
     public function getToOneRelationship(string $relationship): ToOneRelationship;
 
@@ -185,7 +191,7 @@ interface JsonApiRequestInterface extends ServerRequestInterface
     public function hasToManyRelationship(string $relationship): bool;
 
     /**
-     * Returns the $relationship to-many relationship of the primary resource if it is present, or null otherwise.
+     * Returns the $relationship to-many relationship of the primary resource. Missing linkage throws RelationshipNotExists.
      */
     public function getToManyRelationship(string $relationship): ToManyRelationship;
 }

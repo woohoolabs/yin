@@ -114,7 +114,8 @@ abstract class AbstractRequest implements ServerRequestInterface
     public function withBody(StreamInterface $body): static
     {
         $self = clone $this;
-        $self->serverRequest = $this->serverRequest->withBody($body);
+        $self->serverRequest = $this->serverRequest->withBody($body)->withParsedBody(null);
+        $self->isParsed = false;
 
         return $self;
     }
@@ -249,23 +250,6 @@ abstract class AbstractRequest implements ServerRequestInterface
         $self->serverRequest = $this->serverRequest->withUploadedFiles($uploadedFiles);
 
         return $self;
-    }
-
-    /**
-     * @return array<array-key, mixed>|object|null
-     */
-    public function getParsedBody(): array|object|null
-    {
-        if ($this->isParsed === false) {
-            $parsedBody = $this->serverRequest->getParsedBody();
-            if ($parsedBody === null || $parsedBody === []) {
-                $parsedBody = $this->deserializer->deserialize($this->serverRequest);
-                $this->serverRequest = $this->serverRequest->withParsedBody($parsedBody);
-                $this->isParsed = true;
-            }
-        }
-
-        return $this->serverRequest->getParsedBody();
     }
 
     /**

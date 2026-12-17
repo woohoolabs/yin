@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Negotiation;
 
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
@@ -108,10 +109,9 @@ class RequestValidator extends AbstractMessageValidator
 
     /**
      * @param list<string> $acceptedTypes
-     * @return array<array-key, mixed>
      * @throws JsonApiExceptionInterface
      */
-    private function requireResourceOfType(JsonApiRequestInterface $request, array $acceptedTypes): array
+    private function requireResourceOfType(JsonApiRequestInterface $request, array $acceptedTypes): stdClass
     {
         $data = ResourceValidation::requireResource($request, $this->exceptionFactory);
         ResourceValidation::validateType($data, $acceptedTypes, $this->exceptionFactory);

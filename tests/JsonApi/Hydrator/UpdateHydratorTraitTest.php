@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\Tests\JsonApi\Hydrator;
 
 use Laminas\Diactoros\ServerRequest;
-use Laminas\Diactoros\Stream;
+use Laminas\Diactoros\StreamFactory;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Yin\JsonApi\Exception\DataMemberMissing;
@@ -17,6 +17,8 @@ use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 use WoohooLabs\Yin\Tests\JsonApi\Double\StubUpdateHydrator;
 
 use function json_encode;
+
+use const JSON_THROW_ON_ERROR;
 
 class UpdateHydratorTraitTest extends TestCase
 {
@@ -97,16 +99,8 @@ class UpdateHydratorTraitTest extends TestCase
      */
     private function createRequest(array $body): JsonApiRequest
     {
-        $data = json_encode($body);
-        if ($data === false) {
-            $data = "";
-        }
-
-        $psrRequest = new ServerRequest();
-        $psrRequest = $psrRequest
-            ->withParsedBody($body)
-            ->withBody(new Stream("php://memory", "rw"));
-        $psrRequest->getBody()->write($data);
+        $stream = (new StreamFactory())->createStream(json_encode((object) $body, JSON_THROW_ON_ERROR));
+        $psrRequest = (new ServerRequest())->withBody($stream);
 
         return new JsonApiRequest($psrRequest, new DefaultExceptionFactory(), new JsonDeserializer());
     }

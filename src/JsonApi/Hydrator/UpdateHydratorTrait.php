@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Hydrator;
 
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\RelationshipNotExists;
@@ -12,13 +13,15 @@ use WoohooLabs\Yin\JsonApi\Exception\ResourceTypeUnacceptable;
 use WoohooLabs\Yin\JsonApi\Negotiation\ResourceValidation;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 
+use function property_exists;
+
 trait UpdateHydratorTrait
 {
     /**
      * @throws ResourceTypeMissing|JsonApiExceptionInterface
      * @throws ResourceTypeUnacceptable|JsonApiExceptionInterface
      */
-    abstract protected function validateType(array $data, ExceptionFactoryInterface $exceptionFactory): void;
+    abstract protected function validateType(stdClass $data, ExceptionFactoryInterface $exceptionFactory): void;
 
     /**
      * You can validate the request.
@@ -36,11 +39,11 @@ trait UpdateHydratorTrait
      */
     abstract protected function setId(mixed $domainObject, string $id);
 
-    abstract protected function hydrateAttributes(mixed $domainObject, array $data): mixed;
+    abstract protected function hydrateAttributes(mixed $domainObject, stdClass $data): mixed;
 
     abstract protected function hydrateRelationships(
         mixed $domainObject,
-        array $data,
+        stdClass $data,
         ExceptionFactoryInterface $exceptionFactory
     ): mixed;
 
@@ -60,13 +63,14 @@ trait UpdateHydratorTrait
      */
     abstract protected function getRelationshipHydrator(mixed $domainObject): array;
 
+    /** @param stdClass|list<stdClass>|null $data */
     abstract protected function doHydrateRelationship(
         mixed $domainObject,
         string $relationshipName,
         callable $hydrator,
         ExceptionFactoryInterface $exceptionFactory,
-        ?array $relationshipData,
-        ?array $data
+        stdClass $relationshipData,
+        stdClass|array|null $data
     ): mixed;
 
     /**
@@ -110,22 +114,27 @@ trait UpdateHydratorTrait
         $relationshipHydrator = $relationshipHydrators[$relationship];
 
         $body = $request->getParsedBody();
+        if ($body === null || property_exists($body, "data") === false) {
+            throw $exceptionFactory->createDataMemberMissingException($request);
+        }
+
+        $data = $body->data;
+        ResourceValidation::validateLinkage($data, "/data", $request, $exceptionFactory);
 
         return $this->doHydrateRelationship(
             $domainObject,
             $relationship,
             $relationshipHydrator,
             $exceptionFactory,
-            $body !== null ? (array) $body : null,
-            $request->getResource()
+            $body,
+            $data
         );
     }
 
     /**
-     * @param array<array-key, mixed> $data
      * @throws JsonApiExceptionInterface
      */
-    protected function hydrateIdForUpdate(mixed $domainObject, array $data, ExceptionFactoryInterface $exceptionFactory): mixed
+    protected function hydrateIdForUpdate(mixed $domainObject, stdClass $data, ExceptionFactoryInterface $exceptionFactory): mixed
     {
         $id = ResourceValidation::requireId($data, $exceptionFactory);
         $result = $this->setId($domainObject, $id);

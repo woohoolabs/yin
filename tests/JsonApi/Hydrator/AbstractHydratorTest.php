@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\Tests\JsonApi\Hydrator;
 
 use Laminas\Diactoros\ServerRequest;
-use Laminas\Diactoros\Stream;
+use Laminas\Diactoros\StreamFactory;
 use PHPUnit\Framework\TestCase;
+use stdClass;
+use WoohooLabs\Yin\JsonApi\Exception\DataMemberMissing;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\RelationshipTypeInappropriate;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceTypeMissing;
@@ -20,12 +22,66 @@ use WoohooLabs\Yin\Tests\JsonApi\Double\StubHydrator;
 
 use function json_encode;
 
+use const JSON_THROW_ON_ERROR;
+
 class AbstractHydratorTest extends TestCase
 {
+    public function testAttributeHydratorReceivesTheNestedObjectAndTheResourceObject(): void
+    {
+        $request = $this->createRequest([
+            "data" => [
+                "type" => "elephant",
+                "attributes" => ["details" => ["tags" => [], "metadata" => new stdClass()]],
+            ],
+        ]);
+        $hydrator = $this->createHydrator(["elephant"], [
+            "details" => static function (array $elephant, stdClass $details, stdClass $resource): array {
+                self::assertSame($details, $resource->attributes->details);
+                self::assertInstanceOf(stdClass::class, $details->metadata);
+                $elephant["tags"] = $details->tags;
+                return $elephant;
+            },
+        ]);
+
+        self::assertSame(["tags" => []], $hydrator->hydrateForCreate($request, new DefaultExceptionFactory(), []));
+    }
+
+    public function testDirectRelationshipUpdatePreservesTheListOfIdentifierObjects(): void
+    {
+        $request = $this->createRequest(["data" => [["type" => "elephant", "id" => "7"]]]);
+        $hydrator = $this->createHydrator(["elephant"], [], [
+            "children" => static function (array $elephant, ToManyRelationship $children, array $data): array {
+                self::assertInstanceOf(stdClass::class, $data[0]);
+                self::assertSame([$data[0]->id], $children->getResourceIdentifierIds());
+                $elephant["children"] = $children->getResourceIdentifierIds();
+                return $elephant;
+            },
+        ]);
+
+        $result = $hydrator->hydrateForRelationshipUpdate("children", $request, new DefaultExceptionFactory(), []);
+        self::assertSame(["children" => ["7"]], $result);
+    }
+
+    public function testOnlyExplicitNullClearsAToOneRelationship(): void
+    {
+        $hydrator = $this->createHydrator(["elephant"], [], [
+            "owner" => static function (array $elephant, ToOneRelationship $owner): array {
+                $elephant["owner"] = $owner->getResourceIdentifier();
+                return $elephant;
+            },
+        ]);
+        $request = $this->createRequest(["data" => null]);
+        $result = $hydrator->hydrateForRelationshipUpdate("owner", $request, new DefaultExceptionFactory(), ["owner" => "7"]);
+        self::assertSame(["owner" => null], $result);
+
+        $this->expectException(DataMemberMissing::class);
+        $hydrator->hydrateForRelationshipUpdate("owner", $this->createRequest([]), new DefaultExceptionFactory(), ["owner" => "7"]);
+    }
+
     public function testValidateTypeWhenMissing(): void
     {
         $body = [
-            "data" => [],
+            "data" => (object) [],
         ];
 
         $hydrator = $this->createHydrator();
@@ -174,7 +230,7 @@ class AbstractHydratorTest extends TestCase
                 "type" => "elephant",
                 "id" => "1",
                 "relationships" => [
-                    "parents" => [],
+                    "parents" => ["data" => []],
                 ],
             ],
         ];
@@ -320,16 +376,8 @@ class AbstractHydratorTest extends TestCase
      */
     private function createRequest(array $body): JsonApiRequest
     {
-        $data = json_encode($body);
-        if ($data === false) {
-            $data = "";
-        }
-
-        $psrRequest = new ServerRequest();
-        $psrRequest = $psrRequest
-            ->withParsedBody($body)
-            ->withBody(new Stream("php://memory", "rw"));
-        $psrRequest->getBody()->write($data);
+        $stream = (new StreamFactory())->createStream(json_encode((object) $body, JSON_THROW_ON_ERROR));
+        $psrRequest = (new ServerRequest())->withBody($stream);
 
         return new JsonApiRequest($psrRequest, new DefaultExceptionFactory(), new JsonDeserializer());
     }

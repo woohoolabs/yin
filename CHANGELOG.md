@@ -2,7 +2,15 @@
 
 ADDED:
 
+- Use `JsonApiRequestInterface::hasResourceAttribute()` to distinguish an omitted attribute from an explicit `null`.
+- Create resource identifiers from decoded JSON objects with `ResourceIdentifier::fromObject()`.
+
 CHANGED:
+
+- Decode JSON objects as `stdClass` and JSON arrays as PHP lists at every depth (__BREAKING CHANGE__). Pass a raw JSON stream or a decoded object to PSR-7 requests. See [Custom deserialization](README.md#custom-deserialization).
+- `JsonApiRequestInterface::getParsedBody()` and `getResourceAttributes()` now return `?stdClass` (__BREAKING CHANGE__). An omitted `attributes` member returns `null` and `"attributes": {}` returns an empty object. Subclasses of `AbstractRequest` that do not extend `JsonApiRequest` must implement `getParsedBody()`.
+- Hydrator callbacks now receive the primary resource as a `stdClass` when hydrating a resource (__BREAKING CHANGE__). Update array type hints and read fields as properties. See [Reading the request](README.md#reading-the-request).
+- `JsonDeserializer::deserialize()` throws `JsonException` for malformed JSON (__BREAKING CHANGE__). `JsonApiRequest` converts it to a JSON:API error.
 
 REMOVED:
 
@@ -12,6 +20,8 @@ FIXED:
 
 - Preserve explicit `null` in `getResourceAttribute()` even when a non-null default is supplied.
 - Report malformed `attributes` at `/data/attributes` before hydration or attribute access.
+- Reject an object where a to-many relationship expects a list. Only `[]` clears the relationship. A direct relationship update must include `data`.
+- Parse the new stream after `withBody()` without changing the original request's parsed document.
 
 ## 5.0.0-beta5 - 2026-12-16
 

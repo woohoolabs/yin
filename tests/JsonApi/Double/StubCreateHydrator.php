@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\Tests\JsonApi\Double;
 
 use LogicException;
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Hydrator\CreateHydratorTrait;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
@@ -20,10 +21,7 @@ class StubCreateHydrator
     ) {
     }
 
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    protected function validateType(array $data, ExceptionFactoryInterface $exceptionFactory): void
+    protected function validateType(stdClass $data, ExceptionFactoryInterface $exceptionFactory): void
     {
     }
 
@@ -59,18 +57,12 @@ class StubCreateHydrator
         }
     }
 
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    protected function hydrateAttributes(mixed $domainObject, array $data): mixed
+    protected function hydrateAttributes(mixed $domainObject, stdClass $data): mixed
     {
         return $domainObject;
     }
 
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    protected function hydrateRelationships(mixed $domainObject, array $data, ExceptionFactoryInterface $exceptionFactory): mixed
+    protected function hydrateRelationships(mixed $domainObject, stdClass $data, ExceptionFactoryInterface $exceptionFactory): mixed
     {
         return $domainObject;
     }

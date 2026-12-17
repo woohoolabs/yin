@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Yin\JsonApi\Request;
 
+use JsonException;
 use Psr\Http\Message\ServerRequestInterface;
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
@@ -30,10 +32,10 @@ use function array_values;
 use function explode;
 use function in_array;
 use function is_array;
-use function is_object;
 use function is_string;
 use function preg_match;
 use function preg_replace;
+use function property_exists;
 use function str_ends_with;
 use function str_starts_with;
 use function strlen;
@@ -80,6 +82,45 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
         ?DeserializerInterface $deserializer = null
     ) {
         parent::__construct($request, $deserializer ?? new JsonDeserializer());
+    }
+
+    public function getParsedBody(): ?stdClass
+    {
+        $body = $this->serverRequest->getParsedBody();
+        // Some PSR-7 factories supply an empty $_POST for JSON requests.
+        if ($this->isParsed === false && ($body === null || $body === [])) {
+            try {
+                $body = $this->deserializer->deserialize($this->serverRequest);
+            } catch (JsonException $exception) {
+                throw $this->exceptionFactory->createRequestBodyInvalidJsonException($this, $exception->getMessage(), false);
+            }
+
+            if ($body === null) {
+                $stream = $this->serverRequest->getBody();
+                if (($stream->getSize() ?? $stream->tell()) === 0) {
+                    $this->serverRequest = $this->serverRequest->withParsedBody(null);
+                    $this->isParsed = true;
+                    return null;
+                }
+            }
+        } elseif ($body === null) {
+            return null;
+        }
+
+        if ($body instanceof stdClass === false) {
+            throw $this->exceptionFactory->createRequestBodyInvalidJsonApiException(
+                $this,
+                [["property" => "", "message" => "The JSON:API document must be an object"]],
+                false
+            );
+        }
+
+        if ($this->isParsed === false) {
+            $this->serverRequest = $this->serverRequest->withParsedBody($body);
+            $this->isParsed = true;
+        }
+
+        return $body;
     }
 
     /**
@@ -147,35 +188,41 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
             return;
         }
 
-        $body = (array) $body;
+        $hasData = property_exists($body, "data");
+        $hasErrors = property_exists($body, "errors");
+        $hasMeta = property_exists($body, "meta");
 
-        $hasData = array_key_exists("data", $body);
-        $hasErrors = array_key_exists("errors", $body);
-        $hasMeta = array_key_exists("meta", $body);
-        if (!$hasData && !$hasErrors && !$hasMeta) {
+        if ($hasData === false && $hasErrors === false && $hasMeta === false) {
             throw $this->exceptionFactory->createRequiredTopLevelMembersMissingException($this);
         }
-
         if ($hasData && $hasErrors) {
             throw $this->exceptionFactory->createTopLevelMembersIncompatibleException($this);
         }
-
-        if (!$hasData && array_key_exists("included", $body)) {
+        if ($hasData === false && property_exists($body, "included")) {
             throw $this->exceptionFactory->createTopLevelMemberNotAllowedException($this);
         }
 
         $errors = [];
-        if ($hasMeta && !is_object($body["meta"]) && !is_array($body["meta"])) {
+        if ($hasData && $body->data !== null && $body->data instanceof stdClass === false && self::isList($body->data) === false) {
+            $errors[] = ["property" => "/data", "message" => "The data member must be an object, an array or null"];
+        }
+        if ($hasMeta && $body->meta instanceof stdClass === false) {
             $errors[] = ["property" => "/meta", "message" => "The meta member must be an object"];
         }
-
-        if ($hasErrors && (!is_array($body["errors"]) || !array_is_list($body["errors"]))) {
-            $errors[] = ["property" => "/errors", "message" => "The errors member must be an array"];
+        foreach (["errors", "included"] as $member) {
+            if (property_exists($body, $member) && self::isList($body->$member) === false) {
+                $errors[] = ["property" => "/" . $member, "message" => "The " . $member . " member must be an array"];
+            }
         }
 
         if ($errors !== []) {
             throw $this->exceptionFactory->createRequestBodyInvalidJsonApiException($this, $errors, false);
         }
+    }
+
+    private static function isList(mixed $value): bool
+    {
+        return is_array($value) && array_is_list($value);
     }
 
     protected function isValidMediaTypeHeader(string $headerName): bool
@@ -608,109 +655,100 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
      */
     public function getResource(mixed $default = null): mixed
     {
-        $body = (array) $this->getParsedBody();
-
-        return $body["data"] ?? $default;
+        $body = $this->getParsedBody();
+        return $body !== null && property_exists($body, "data") ? $body->data : $default;
     }
 
-    /**
-     * Returns the "type" of the primary resource if it is present, or the $default value otherwise.
-     */
     public function getResourceType(mixed $default = null): mixed
     {
         $data = $this->getResource();
-
-        return $data["type"] ?? $default;
+        return $data instanceof stdClass && property_exists($data, "type") ? $data->type : $default;
     }
 
-    /**
-     * Returns the "id" of the primary resource if it is present, or the $default value otherwise.
-     */
     public function getResourceId(mixed $default = null): mixed
     {
         $data = $this->getResource();
-
-        return $data["id"] ?? $default;
+        return $data instanceof stdClass && property_exists($data, "id") ? $data->id : $default;
     }
 
-    /**
-     * Returns the "attributes" of the primary resource.
-     */
-    public function getResourceAttributes(): array
+    public function getResourceAttributes(): ?stdClass
     {
         $data = $this->getResource();
-
-        if (is_array($data) === false || array_key_exists("attributes", $data) === false) {
-            return [];
+        if ($data instanceof stdClass === false || property_exists($data, "attributes") === false) {
+            return null;
         }
 
-        ResourceValidation::validateAttributes($data["attributes"], $this, $this->exceptionFactory);
-        return $data["attributes"];
+        ResourceValidation::validateObject($data->attributes, "/data/attributes", $this, $this->exceptionFactory);
+        return $data->attributes;
     }
 
-    /**
-     * Returns the $attribute attribute of the primary resource if it is present, or the $default value otherwise.
-     */
+    public function hasResourceAttribute(string $attribute): bool
+    {
+        $attributes = $this->getResourceAttributes();
+        return $attributes !== null && property_exists($attributes, $attribute);
+    }
+
     public function getResourceAttribute(string $attribute, mixed $default = null): mixed
     {
         $attributes = $this->getResourceAttributes();
-
-        return array_key_exists($attribute, $attributes) ? $attributes[$attribute] : $default;
+        return $attributes !== null && property_exists($attributes, $attribute) ? $attributes->$attribute : $default;
     }
 
     public function hasToOneRelationship(string $relationship): bool
     {
-        $data = $this->getResource();
-
-        return isset($data["relationships"][$relationship]) && array_key_exists("data", $data["relationships"][$relationship]);
+        $link = $this->getRelationship($relationship);
+        return $link !== null && property_exists($link, "data") && ($link->data === null || $link->data instanceof stdClass);
     }
 
-    /**
-     * Returns the $relationship to-one relationship of the primary resource if it is present, or null otherwise.
-     */
     public function getToOneRelationship(string $relationship): ToOneRelationship
     {
-        $data = $this->getResource();
-
-        // The relationship has to exist in the request and have a data attribute to be valid
-        if (isset($data["relationships"][$relationship]) && array_key_exists("data", $data["relationships"][$relationship])) {
-            // If the data is null, this request is to clear the relationship, we return an empty relationship
-            if ($data["relationships"][$relationship]["data"] === null) {
-                return new ToOneRelationship();
-            }
-            // If the data is set and is not null, we create the relationship with a resource identifier from the request
-            return new ToOneRelationship(
-                ResourceIdentifier::fromArray($data["relationships"][$relationship]["data"], $this->exceptionFactory)
-            );
+        $link = $this->getRelationship($relationship);
+        if ($link === null || property_exists($link, "data") === false) {
+            throw $this->exceptionFactory->createRelationshipNotExistsException($relationship);
+        }
+        if (is_array($link->data)) {
+            throw $this->exceptionFactory->createRelationshipTypeInappropriateException($relationship, "to-many", "to-one");
         }
 
-        throw $this->exceptionFactory->createRelationshipNotExistsException($relationship);
+        return new ToOneRelationship($link->data === null ? null : ResourceIdentifier::fromObject($link->data, $this->exceptionFactory));
     }
 
     public function hasToManyRelationship(string $relationship): bool
     {
-        $data = $this->getResource();
-
-        return isset($data["relationships"][$relationship]["data"]);
+        return is_array($this->getRelationship($relationship)->data ?? null);
     }
 
-    /**
-     * Returns the $relationship to-many relationship of the primary resource if it is present, or null otherwise.
-     */
     public function getToManyRelationship(string $relationship): ToManyRelationship
     {
-        $data = $this->getResource();
-
-        if (isset($data["relationships"][$relationship]["data"]) === false) {
+        $link = $this->getRelationship($relationship);
+        if ($link === null || property_exists($link, "data") === false) {
             throw $this->exceptionFactory->createRelationshipNotExistsException($relationship);
         }
-
-        $resourceIdentifiers = [];
-        foreach ($data["relationships"][$relationship]["data"] as $item) {
-            $resourceIdentifiers[] = ResourceIdentifier::fromArray($item, $this->exceptionFactory);
+        if (is_array($link->data) === false) {
+            throw $this->exceptionFactory->createRelationshipTypeInappropriateException($relationship, "to-one", "to-many");
         }
 
-        return new ToManyRelationship($resourceIdentifiers);
+        $result = new ToManyRelationship();
+        foreach ($link->data as $identifier) {
+            $result->addResourceIdentifier(ResourceIdentifier::fromObject($identifier, $this->exceptionFactory));
+        }
+        return $result;
+    }
+
+    private function getRelationship(string $name): ?stdClass
+    {
+        $data = $this->getResource();
+        if ($data instanceof stdClass === false || property_exists($data, "relationships") === false) {
+            return null;
+        }
+
+        ResourceValidation::validateObject($data->relationships, "/data/relationships", $this, $this->exceptionFactory);
+        if (property_exists($data->relationships, $name) === false) {
+            return null;
+        }
+        $relationship = $data->relationships->$name;
+        ResourceValidation::validateRelationship($relationship, $name, $this, $this->exceptionFactory);
+        return $relationship;
     }
 
     protected function headerChanged(string $name): void

@@ -13,6 +13,8 @@ use WoohooLabs\Yin\JsonApi\Schema\Resource\AbstractResource;
 
 class BookResource extends AbstractResource
 {
+    public const TYPE = "books";
+
     public function __construct(
         private AuthorResource $authorResource,
         private PublisherResource $publisherResource
@@ -28,7 +30,7 @@ class BookResource extends AbstractResource
      */
     public function getType(mixed $book): string
     {
-        return "books";
+        return self::TYPE;
     }
 
     /**

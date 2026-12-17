@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Yin\Tests\JsonApi\Negotiation;
 
 use Laminas\Diactoros\ServerRequest;
+use Laminas\Diactoros\StreamFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -25,6 +26,10 @@ use WoohooLabs\Yin\JsonApi\Negotiation\RequestValidator;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
+
+use function json_encode;
+
+use const JSON_THROW_ON_ERROR;
 
 class RequestValidatorTest extends TestCase
 {
@@ -170,18 +175,18 @@ class RequestValidatorTest extends TestCase
 
     public function testResourceTypeAcceptsOneOrSeveralTypesWithoutAnId(): void
     {
-        $request = $this->createRequest(new ServerRequest())->withParsedBody(["data" => ["type" => "books"]]);
+        $request = $this->createRequest(new ServerRequest())->withParsedBody((object) ["data" => (object) ["type" => "books"]]);
         $validator = $this->createRequestValidator();
 
         $validator->validateResourceType($request, ["books"]);
         $validator->validateResourceType($request, ["articles", "books"]);
 
-        $this->assertSame(["type" => "books"], $request->getResource());
+        $this->assertEquals((object) ["type" => "books"], $request->getResource());
     }
 
     public function testTypeValidationRejectsMissingTypesWithoutRequiringAnId(): void
     {
-        $request = $this->createRequest(new ServerRequest())->withParsedBody(["data" => ["attributes" => []]]);
+        $request = $this->createRequest(new ServerRequest())->withParsedBody((object) ["data" => (object) ["attributes" => (object) []]]);
         $this->expectException(ResourceTypeMissing::class);
         $this->createRequestValidator()->validateResourceType($request, ["books"]);
     }
@@ -189,14 +194,14 @@ class RequestValidatorTest extends TestCase
     public function testResourceIdentityUsesTheExactStringIdAndReadsTheResourceOnce(): void
     {
         $request = $this->createMock(JsonApiRequestInterface::class);
-        $request->expects($this->once())->method("getResource")->willReturn(["type" => "books", "id" => "0"]);
+        $request->expects($this->once())->method("getResource")->willReturn((object) ["type" => "books", "id" => "0"]);
 
         $this->createRequestValidator()->validateResourceIdentity($request, ["articles", "books"], "0");
     }
 
     public function testTypeConflictPreservesTheAcceptedTypes(): void
     {
-        $request = $this->createRequest(new ServerRequest())->withParsedBody(["data" => ["type" => "Books"]]);
+        $request = $this->createRequest(new ServerRequest())->withParsedBody((object) ["data" => (object) ["type" => "Books"]]);
         try {
             $this->createRequestValidator()->validateResourceType($request, ["articles", "books"]);
             self::fail("Resource types must match exactly.");
@@ -213,7 +218,7 @@ class RequestValidatorTest extends TestCase
     #[DataProvider("getInvalidResourceIdentities")]
     public function testInvalidResourceIdentity(array $body, string $status, string $code, string $pointer): void
     {
-        $request = $this->createRequest(new ServerRequest())->withParsedBody($body);
+        $request = $this->createRequest(new ServerRequest())->withBody((new StreamFactory())->createStream(json_encode($body, JSON_THROW_ON_ERROR)));
         try {
             $this->createRequestValidator()->validateResourceIdentity($request, ["books"], "1");
             self::fail("The request does not identify the target book.");
@@ -237,6 +242,15 @@ class RequestValidatorTest extends TestCase
             "empty type" => [["data" => ["type" => ""]], "400", "RESOURCE_TYPE_MISSING", "/data"],
             "array type" => [["data" => ["type" => ["books"]]], "400", "REQUEST_BODY_INVALID_JSON_API", "/data/type"],
             "numeric type" => [["data" => ["type" => 1]], "400", "REQUEST_BODY_INVALID_JSON_API", "/data/type"],
+            "empty collection" => [["data" => []], "400", "REQUEST_BODY_INVALID_JSON_API", "/data"],
+            "empty list attributes" => [["data" => ["type" => "books", "id" => "1", "attributes" => []]], "400", "REQUEST_BODY_INVALID_JSON_API", "/data/attributes"],
+            "empty list relationships" => [["data" => ["type" => "books", "id" => "1", "relationships" => []]], "400", "REQUEST_BODY_INVALID_JSON_API", "/data/relationships"],
+            "invalid linkage" => [
+                ["data" => ["type" => "books", "id" => "1", "relationships" => ["a/b~c" => ["data" => [[]]]]]],
+                "400",
+                "REQUEST_BODY_INVALID_JSON_API",
+                "/data/relationships/a~1b~0c/data/0",
+            ],
             "null attributes" => [["data" => ["type" => "books", "id" => "1", "attributes" => null]], "400", "REQUEST_BODY_INVALID_JSON_API", "/data/attributes"],
             "list attributes" => [["data" => ["type" => "books", "id" => "1", "attributes" => ["title"]]], "400", "REQUEST_BODY_INVALID_JSON_API", "/data/attributes"],
             "scalar attributes" => [["data" => ["type" => "books", "id" => "1", "attributes" => "title"]], "400", "REQUEST_BODY_INVALID_JSON_API", "/data/attributes"],
@@ -252,7 +266,7 @@ class RequestValidatorTest extends TestCase
 
     public function testResourceIdMismatchUsesTheConfiguredFactory(): void
     {
-        $request = $this->createRequest(new ServerRequest())->withParsedBody(["data" => ["type" => "books", "id" => "2"]]);
+        $request = $this->createRequest(new ServerRequest())->withParsedBody((object) ["data" => (object) ["type" => "books", "id" => "2"]]);
         $factory = $this->createMock(ResourceIdentityExceptionFactoryInterface::class);
         $exception = new ResourceIdMismatch("2", "1");
         $factory->expects($this->once())->method("createResourceIdMismatchException")->with("2", "1")->willReturn($exception);
@@ -267,7 +281,7 @@ class RequestValidatorTest extends TestCase
 
     public function testResourceIdMismatchWithAnExistingExceptionFactory(): void
     {
-        $request = $this->createRequest(new ServerRequest())->withParsedBody(["data" => ["type" => "books", "id" => "2"]]);
+        $request = $this->createRequest(new ServerRequest())->withParsedBody((object) ["data" => (object) ["type" => "books", "id" => "2"]]);
         $factory = self::createStub(ExceptionFactoryInterface::class);
 
         try {

@@ -470,161 +470,45 @@ There are three abstract hydrator classes in Woohoo Labs. Yin:
 - `AbstractUpdateHydrator`: It can be used for requests which update an existing resource
 - `AbstractHydrator`: It can be used for both type of requests
 
-For the sake of brevity, we only introduce the usage of the latter class as it is simply the union of
-`AbstractCreateHydrator` and `AbstractUpdateHydrator`. Let's have a look at an example hydrator:
+The [book hydrator](examples/Book/JsonApi/Hydrator/BookHydator.php) extends `AbstractHydrator`.
+It uses the same mapping for creation and updates. Only attributes supplied in the request trigger a callback.
+The callback receives the domain object, the attribute value, the primary resource as a `stdClass` and the attribute name.
+It can mutate the domain object or return a replacement.
+
+#### Reading the request
+
+Yin preserves the JSON types at every level. JSON objects become `stdClass` instances and arrays become PHP lists.
+Use `hasResourceAttribute()` to distinguish a missing attribute from an explicit `null`. For example, the book
+example requires a title on creation. A PATCH may omit it, but a supplied title must always be a string.
 
 ```php
-class BookHydrator extends AbstractHydrator
-{
-    /**
-     * Determines which resource types can be accepted by the hydrator.
-     *
-     * The method should return an array of acceptable resource types. When such a resource is received for hydration
-     * which can't be accepted (its type doesn't match the acceptable types of the hydrator), a ResourceTypeUnacceptable
-     * exception will be raised.
-     *
-     * @return string[]
-     */
-    protected function getAcceptedTypes(): array
-    {
-        return ["book"];
+$attributes = $request->getResourceAttributes();
+$errors = [];
+if ($request->hasResourceAttribute("title")) {
+    if (is_string($attributes->title) === false) {
+        $errors[] = ["property" => "/data/attributes/title", "message" => "The title must be a string"];
     }
-
-    /**
-     * Validates a client-generated ID.
-     *
-     * If the $clientGeneratedId is not a valid ID for the domain object, then
-     * the appropriate exception should be thrown: if it is not well-formed then
-     * a ClientGeneratedIdNotSupported exception can be raised, if the ID already
-     * exists then a ClientGeneratedIdAlreadyExists exception can be thrown.
-     *
-     * @throws ClientGeneratedIdNotSupported
-     * @throws ClientGeneratedIdAlreadyExists
-     * @throws Exception
-     */
-    protected function validateClientGeneratedId(
-        string $clientGeneratedId,
-        JsonApiRequestInterface $request,
-        ExceptionFactoryInterface $exceptionFactory
-    ) {
-        if ($clientGeneratedId !== null) {
-            throw $exceptionFactory->createClientGeneratedIdNotSupportedException($request, $clientGeneratedId);
-        }
-    }
-
-    /**
-     * Produces a new ID for the domain objects.
-     *
-     * UUID-s are preferred according to the JSON:API specification.
-     */
-    protected function generateId(): string
-    {
-        return Uuid::generate();
-    }
-
-    /**
-     * Sets the given ID for the domain object.
-     *
-     * The method mutates the domain object and sets the given ID for it.
-     * If it is an immutable object or an array the whole, updated domain
-     * object can be returned.
-     *
-     * @param array $book
-     * @return mixed|void
-     */
-    protected function setId($book, string $id)
-    {
-        $book["id"] = $id;
-
-        return $book;
-    }
-
-    /**
-     * You can validate the request.
-     *
-     * @throws JsonApiExceptionInterface
-     */
-    protected function validateRequest(JsonApiRequestInterface $request): void
-    {
-        // WARNING! THIS CONDITION CONTRADICTS TO THE SPEC
-        if ($request->getAttribute("title") === null) {
-            throw new LogicException("The 'title' attribute is required!");
-        }
-    }
-
-    /**
-     * Provides the attribute hydrators.
-     *
-     * The method returns an array of attribute hydrators, where a hydrator is a key-value pair:
-     * the key is the specific attribute name which comes from the request and the value is a
-     * callable which hydrates the given attribute.
-     * These callables receive the domain object (which will be hydrated), the value of the
-     * currently processed attribute, the "data" part of the request and the name of the attribute
-     * to be hydrated as their arguments, and they should mutate the state of the domain object.
-     * If it is an immutable object or an array (and passing by reference isn't used),
-     * the callable should return the domain object.
-     *
-     * @param array $book
-     * @return callable[]
-     */
-    protected function getAttributeHydrator($book): array
-    {
-        return [
-            "title" => function (array $book, $attribute, $data, $attributeName) {
-                $book["title"] = $attribute;
-
-                return $book;
-            },
-            "pages" => function (array &$book, $attribute, $data, $attributeName) {
-                $book["pages"] = $attribute;
-            },
-        ];
-    }
-
-    /**
-     * Provides the relationship hydrators.
-     *
-     * The method returns an array of relationship hydrators, where a hydrator is a key-value pair:
-     * the key is the specific relationship name which comes from the request and the value is a
-     * callable which hydrate the previous relationship.
-     * These callables receive the domain object (which will be hydrated), an object representing the
-     * currently processed relationship (it can be a ToOneRelationship or a ToManyRelationship
-     * object), the "data" part of the request and the relationship name as their arguments, and
-     * they should mutate the state of the domain object.
-     * If it is an immutable object or an array (and passing by reference isn't used),
-     * the callable should return the domain object.
-     *
-     * @param mixed $book
-     * @return callable[]
-     */
-    protected function getRelationshipHydrator($book): array
-    {
-        return [
-            "authors" => function (array $book, ToManyRelationship $authors, $data, string $relationshipName) {
-                $book["authors"] = BookRepository::getAuthors($authors->getResourceIdentifierIds());
-
-                return $book;
-            },
-            "publisher" => function (array &$book, ToOneRelationship $publisher, $data, string $relationshipName) {
-                $book["publisher"] = BookRepository::getPublisher($publisher->getResourceIdentifier()->getId());
-            },
-        ];
-    }
-
-    /**
-     * You can validate the domain object after it has been hydrated from the request.
-     * @param mixed $book
-     */
-    protected function validateDomainObject($book): void
-    {
-        if (empty($book["authors"])) {
-            throw new LogicException("The 'authors' relationship cannot be empty!");
-        }
-    }
+} elseif ($request->getMethod() === "POST") {
+    $errors[] = ["property" => $attributes === null ? "/data" : "/data/attributes", "message" => "The title is required"];
 }
 ```
 
-According to the [book example](examples/Book), the following request:
+| Input | Result |
+| --- | --- |
+| No `attributes` member | `getResourceAttributes()` returns `null` |
+| `"attributes": {}` | Empty `stdClass` |
+| `"attributes": []` or `"attributes": null` | Invalid document at `/data/attributes` |
+| `"attributes": {"title": null}` | `hasResourceAttribute("title")` is true and `getResourceAttribute("title", "fallback")` returns `null` |
+| `"attributes": {"items": [{"options": {}}]}` | `$attributes->items[0]->options` is an empty `stdClass` |
+
+When migrating, replace `$data["attributes"]["title"]` with `$data->attributes->title` and use
+`property_exists($attributes, "title")` when checking presence on an object. Treat the parsed document as read-only.
+The mapping arrays returned by `getAttributeHydrator()`, `getRelationshipHydrator()` and response resources stay the same.
+
+#### Example requests
+
+The [create action](examples/Book/Action/CreateBookAction.php) supplies initial values. The hydrator generates a book ID.
+The `authors` callback receives a `ToManyRelationship` containing the two identifiers.
 
 ```http
 POST /books HTTP/1.1
@@ -633,16 +517,13 @@ Accept: application/vnd.api+json
 
 {
   "data": {
-    "type": "book",
-    "attributes": {
-      "title": "Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation",
-      "pages": 512
-    },
+    "type": "books",
+    "attributes": {"title": "Continuous Delivery", "pages": 512},
     "relationships": {
       "authors": {
         "data": [
-            { "type": "author", "id": "100" },
-            { "type": "author", "id": "101" }
+          {"type": "authors", "id": "100"},
+          {"type": "authors", "id": "101"}
         ]
       }
     }
@@ -650,33 +531,25 @@ Accept: application/vnd.api+json
 }
 ```
 
-will result in the following `Book` domain object:
+The [update action](examples/Book/Action/UpdateBookAction.php) starts with the stored book.
+This request changes only its page count.
 
+```http
+PATCH /books/1 HTTP/1.1
+Content-Type: application/vnd.api+json
+
+{"data":{"type":"books","id":"1","attributes":{"pages":300}}}
 ```
-Array
-(
-    [id] => 1
-    [title] => Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation
-    [pages] => 512
-    [authors] => Array
-        (
-            [0] => Array
-                (
-                    [id] => 100
-                    [name] => Jez Humble
-                )
-            [1] => Array
-                (
-                    [id] => 101
-                    [name] => David Farley
-                )
-        )
-    [publisher] => Array
-        (
-            [id] => 12346
-            [name] => Addison-Wesley Professional
-        )
-)
+
+For a [relationship update](examples/Book/Action/UpdateBookRelationshipAction.php), the third callback argument
+is the primary linkage itself. An empty list clears a to-many relationship. A to-one relationship accepts `null`
+to clear it. An empty object is an invalid identifier.
+
+```http
+PATCH /books/1/relationships/authors HTTP/1.1
+Content-Type: application/vnd.api+json
+
+{"data":[]}
 ```
 
 ### Exceptions
@@ -1021,6 +894,10 @@ $jsonApi = new JsonApi($request, $responseFactory, new DefaultExceptionFactory()
 You can configure Yin to deserialize requests in a custom way instead of using the default deserializer
 (`JsonDeserializer`) that utilizes the `json_decode()` function to parse the contents of the request body.
 
+When pre-parsing a PSR-7 body or implementing `DeserializerInterface`, decode JSON objects as `stdClass`
+at every level, for example with `json_decode($json, false, 512, JSON_THROW_ON_ERROR)`. Associative decoding
+loses the distinction between `{}` and `[]`. Once lost, it cannot be recovered by casting the result to an object.
+
 In the majority of the use-cases, the default deserializer should be sufficient for your needs, but sometimes you might
 need more sophistication. Or sometimes you want to do nasty things like calling your JSON:API endpoints "internally"
 without converting your request body to JSON format.
@@ -1121,7 +998,14 @@ public function getBookRelationships(JsonApi $jsonApi): ResponseInterface
 public function createBook(JsonApi $jsonApi): ResponseInterface
 {
     // Hydrating a new book domain object from the request
-    $book = $jsonApi->hydrate(new BookHydrator(), []);
+    $book = $jsonApi->hydrate(new BookHydator(), [
+        "pages" => 0,
+        "isbn13" => "",
+        "release_date" => "",
+        "hard_cover" => false,
+        "authors" => [],
+        "publisher" => null,
+    ]);
 
     // Saving the newly created book
     // ...
@@ -1151,7 +1035,7 @@ public function updateBook(JsonApi $jsonApi): ResponseInterface
     $book = BookRepository::getBook($id);
 
     // Hydrating the retrieved book domain object from the request
-    $book = $jsonApi->hydrate(new BookHydrator(), $book);
+    $book = $jsonApi->hydrate(new BookHydator(), $book);
 
     // Updating the book
     // ...
@@ -1187,7 +1071,7 @@ public function updateBookRelationship(JsonApi $jsonApi): ResponseInterface
     }
 
     // Hydrating the retrieved book domain object from the request
-    $book = $jsonApi->hydrateRelationship($relationshipName, new BookHydrator(), $book);
+    $book = $jsonApi->hydrateRelationship($relationshipName, new BookHydator(), $book);
 
     // Instantiating a book document
     $document = new BookDocument(
@@ -1226,7 +1110,7 @@ Example URIs for the book examples:
 - `GET /books/1/authors`: Fetch the authors of a book
 - `POST /books`: Create a new book
 - `PATCH /books/1`: Update a book
-- `PATCH /books/1/relationships/author`: Update the authors of the book
+- `PATCH /books/1/relationships/authors`: Update the authors of the book
 - `PATCH /books/1/relationships/publisher`: Update the publisher of the book
 
 Example URIs for the user examples:

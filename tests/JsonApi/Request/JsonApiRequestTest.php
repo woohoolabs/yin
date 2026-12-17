@@ -8,12 +8,14 @@ use Laminas\Diactoros\ServerRequest;
 use Laminas\Diactoros\StreamFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnsupported;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamMalformed;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamUnrecognized;
 use WoohooLabs\Yin\JsonApi\Exception\RelationshipNotExists;
+use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJson;
 use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJsonApi;
 use WoohooLabs\Yin\JsonApi\Exception\RequiredTopLevelMembersMissing;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMemberNotAllowed;
@@ -22,6 +24,9 @@ use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
 
 use function implode;
+use function json_encode;
+
+use const JSON_THROW_ON_ERROR;
 
 class JsonApiRequestTest extends TestCase
 {
@@ -243,16 +248,8 @@ class JsonApiRequestTest extends TestCase
 
     public function testValidateTopLevelMembersWhenEmpty(): void
     {
-        $this->expectNotToPerformAssertions();
-
-        $request = $this->createRequestWithJsonBody(
-            []
-        );
-
-        // FIXME https://github.com/woohoolabs/yin/issues/101
-        // $this->expectException(RequiredTopLevelMembersMissing::class);
-
-        $request->validateTopLevelMembers();
+        $this->expectException(RequiredTopLevelMembersMissing::class);
+        $this->createRequestWithJsonBody([])->validateTopLevelMembers();
     }
 
     public function testDocumentWithOnlyLinksReportsMissingRequiredMembers(): void
@@ -275,13 +272,17 @@ class JsonApiRequestTest extends TestCase
 
         $request->validateTopLevelMembers();
 
-        self::assertSame(["data" => null, "included" => []], $request->getParsedBody());
+        self::assertEquals((object) ["data" => null, "included" => []], $request->getParsedBody());
     }
 
     /** @return array<string, array{string, string}> */
     public static function invalidTopLevelValues(): array
     {
         return [
+            "scalar data" => ['{"data":false}', "/data"],
+            "list meta" => ['{"meta":[]}', "/meta"],
+            "object errors" => ['{"errors":{}}', "/errors"],
+            "object included" => ['{"data":[],"included":{}}', "/included"],
             "null meta" => ['{"meta":null}', "/meta"],
             "null errors" => ['{"errors":null}', "/errors"],
             "null meta alongside data" => ['{"data":null,"meta":null}', "/meta"],
@@ -1126,9 +1127,7 @@ class JsonApiRequestTest extends TestCase
         $attributes = $request->getResourceAttributes();
 
         $this->assertEquals(
-            [
-                "name" => "Hot dog",
-            ],
+            (object) ["name" => "Hot dog"],
             $attributes
         );
     }
@@ -1206,7 +1205,7 @@ class JsonApiRequestTest extends TestCase
                 "data" => [
                     "type" => "dog",
                     "id" => "1",
-                    "relationships" => [],
+                    "relationships" => (object) [],
                 ],
             ]
         );
@@ -1268,8 +1267,7 @@ class JsonApiRequestTest extends TestCase
                 "data" => [
                     "type" => "dog",
                     "id" => "1",
-                    "relationships" => [
-                    ],
+                    "relationships" => (object) [],
                 ],
             ]
         );
@@ -1310,8 +1308,7 @@ class JsonApiRequestTest extends TestCase
                 "data" => [
                     "type" => "dog",
                     "id" => "1",
-                    "relationships" => [
-                    ],
+                    "relationships" => (object) [],
                 ],
             ]
         );
@@ -1355,8 +1352,7 @@ class JsonApiRequestTest extends TestCase
                 "data" => [
                     "type" => "dog",
                     "id" => "1",
-                    "relationships" => [
-                    ],
+                    "relationships" => (object) [],
                 ],
             ]
         );
@@ -1405,6 +1401,68 @@ class JsonApiRequestTest extends TestCase
         $this->assertEquals(["https://example.com/profiles/created"], $request->getRequiredProfiles());
     }
 
+    public function testAttributeValuesPreserveJsonTypesAtEveryDepth(): void
+    {
+        $json = '{"data":{"attributes":{"empty":{},"list":[],"indexed":{"0":"a"},"title":null,"rows":[{"child":{}}]}}}';
+        $request = $this->createRequest()->withBody((new StreamFactory())->createStream($json));
+
+        self::assertInstanceOf(stdClass::class, $request->getResourceAttributes());
+        self::assertInstanceOf(stdClass::class, $request->getResourceAttribute("empty"));
+        self::assertSame([], $request->getResourceAttribute("list"));
+        self::assertInstanceOf(stdClass::class, $request->getResourceAttribute("indexed"));
+        self::assertSame("a", $request->getResourceAttribute("indexed")->{"0"});
+        self::assertInstanceOf(stdClass::class, $request->getResourceAttribute("rows")[0]->child);
+        self::assertTrue($request->hasResourceAttribute("title"));
+        self::assertNull($request->getResourceAttribute("title", "default"));
+        self::assertFalse($request->hasResourceAttribute("missing"));
+        self::assertSame("default", $request->getResourceAttribute("missing", "default"));
+    }
+
+    public function testReplacingTheStreamInvalidatesOnlyTheNewRequestsParsedBody(): void
+    {
+        $request = $this->createRequest()->withParsedBody((object) ["data" => (object) ["attributes" => new stdClass()]]);
+        self::assertInstanceOf(stdClass::class, $request->getResourceAttributes());
+
+        $copy = $request->withBody((new StreamFactory())->createStream('{"data":{}}'));
+        self::assertNull($copy->getResourceAttributes());
+        self::assertInstanceOf(stdClass::class, $request->getResourceAttributes());
+    }
+
+    public function testPreParsedAssociativeBodyCannotBeInterpretedAsAnObject(): void
+    {
+        $request = $this->createRequest()->withParsedBody(["data" => ["attributes" => []]]);
+        $this->expectException(RequestBodyInvalidJsonApi::class);
+        $request->getParsedBody();
+    }
+
+    public function testInvalidJsonFailsBeforeAccessingAnAttribute(): void
+    {
+        $request = $this->createRequest()->withBody((new StreamFactory())->createStream('{"data":'));
+        $this->expectException(RequestBodyInvalidJson::class);
+        $request->getResourceAttribute("title");
+    }
+
+    public function testEmptyPostAndStreamRemainEmptyOnRepeatedReads(): void
+    {
+        $request = new JsonApiRequest((new ServerRequest())->withParsedBody([]), new DefaultExceptionFactory());
+        self::assertNull($request->getParsedBody());
+        self::assertNull($request->getParsedBody());
+    }
+
+    public function testJsonNullIsNotAnAbsentDocument(): void
+    {
+        $request = $this->createRequest()->withBody((new StreamFactory())->createStream("null"));
+        $this->expectException(RequestBodyInvalidJsonApi::class);
+        $request->getParsedBody();
+    }
+
+    public function testEmptyListIsNotAnEmptyDocumentObject(): void
+    {
+        $request = $this->createRequest()->withBody((new StreamFactory())->createStream("[]"));
+        $this->expectException(RequestBodyInvalidJsonApi::class);
+        $request->getParsedBody();
+    }
+
     private function createRequest(): JsonApiRequest
     {
         return new JsonApiRequest(new ServerRequest(), new DefaultExceptionFactory(), new JsonDeserializer());
@@ -1415,8 +1473,8 @@ class JsonApiRequestTest extends TestCase
      */
     private function createRequestWithJsonBody(array $body): JsonApiRequest
     {
-        $psrRequest = new ServerRequest();
-        $psrRequest = $psrRequest->withParsedBody($body);
+        $stream = (new StreamFactory())->createStream(json_encode((object) $body, JSON_THROW_ON_ERROR));
+        $psrRequest = (new ServerRequest())->withBody($stream);
 
         return new JsonApiRequest($psrRequest, new DefaultExceptionFactory(), new JsonDeserializer());
     }

@@ -7,6 +7,7 @@ namespace WoohooLabs\Yin\JsonApi\Hydrator;
 use Closure;
 use ReflectionFunction;
 use ReflectionNamedType;
+use stdClass;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\Exception\JsonApiExceptionInterface;
 use WoohooLabs\Yin\JsonApi\Exception\RelationshipTypeInappropriate;
@@ -15,10 +16,7 @@ use WoohooLabs\Yin\JsonApi\Hydrator\Relationship\ToOneRelationship;
 use WoohooLabs\Yin\JsonApi\Negotiation\ResourceValidation;
 use WoohooLabs\Yin\JsonApi\Schema\ResourceIdentifier;
 
-use function array_filter;
-use function array_key_exists;
-use function array_keys;
-use function count;
+use function property_exists;
 
 trait HydratorTrait
 {
@@ -39,7 +37,7 @@ trait HydratorTrait
      * the key is the specific attribute name which comes from the request and the value is a
      * callable which hydrates the given attribute.
      * These callables receive the domain object (which will be hydrated), the value of the
-     * currently processed attribute, the "data" part of the request and the name of the attribute
+     * currently processed attribute, the resource object (stdClass) and the name of the attribute
      * to be hydrated as their arguments, and they should mutate the state of the domain object.
      * If it is an immutable object or an array (and passing by reference isn't used),
      * the callable should return the domain object.
@@ -55,7 +53,7 @@ trait HydratorTrait
      * callable which hydrate the previous relationship.
      * These callables receive the domain object (which will be hydrated), an object representing the
      * currently processed relationship (it can be a ToOneRelationship or a ToManyRelationship
-     * object), the "data" part of the request and the relationship name as their arguments, and
+     * object), the primary data (stdClass, list of identifiers or null) and the relationship name, and
      * they should mutate the state of the domain object.
      * If it is an immutable object or an array (and passing by reference isn't used),
      * the callable should return the domain object.
@@ -64,30 +62,27 @@ trait HydratorTrait
     abstract protected function getRelationshipHydrator(mixed $domainObject): array;
 
     /**
-     * @param array<array-key, mixed> $data
      * @throws JsonApiExceptionInterface
      */
-    protected function validateType(array $data, ExceptionFactoryInterface $exceptionFactory): void
+    protected function validateType(stdClass $data, ExceptionFactoryInterface $exceptionFactory): void
     {
         ResourceValidation::validateType($data, $this->getAcceptedTypes(), $exceptionFactory);
     }
 
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    protected function hydrateAttributes(mixed $domainObject, array $data): mixed
+    protected function hydrateAttributes(mixed $domainObject, stdClass $data): mixed
     {
-        if (empty($data["attributes"])) {
+        $attributes = $data->attributes ?? null;
+        if ($attributes instanceof stdClass === false) {
             return $domainObject;
         }
 
         $attributeHydrator = $this->getAttributeHydrator($domainObject);
         foreach ($attributeHydrator as $attribute => $hydrator) {
-            if (array_key_exists($attribute, $data["attributes"]) === false) {
+            if (property_exists($attributes, $attribute) === false) {
                 continue;
             }
 
-            $result = $hydrator($domainObject, $data["attributes"][$attribute], $data, $attribute);
+            $result = $hydrator($domainObject, $attributes->$attribute, $data, $attribute);
             if ($result) {
                 $domainObject = $result;
             }
@@ -96,18 +91,16 @@ trait HydratorTrait
         return $domainObject;
     }
 
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    protected function hydrateRelationships(mixed $domainObject, array $data, ExceptionFactoryInterface $exceptionFactory): mixed
+    protected function hydrateRelationships(mixed $domainObject, stdClass $data, ExceptionFactoryInterface $exceptionFactory): mixed
     {
-        if (empty($data["relationships"])) {
+        $relationships = $data->relationships ?? null;
+        if ($relationships instanceof stdClass === false) {
             return $domainObject;
         }
 
         $relationshipHydrator = $this->getRelationshipHydrator($domainObject);
         foreach ($relationshipHydrator as $relationship => $hydrator) {
-            if (isset($data["relationships"][$relationship]) === false) {
+            if (isset($relationships->$relationship) === false) {
                 continue;
             }
 
@@ -116,7 +109,7 @@ trait HydratorTrait
                 $relationship,
                 $hydrator,
                 $exceptionFactory,
-                $data["relationships"][$relationship],
+                $relationships->$relationship,
                 $data
             );
         }
@@ -125,16 +118,15 @@ trait HydratorTrait
     }
 
     /**
-     * @param array<array-key, mixed>|null $data
-     * @param array<array-key, mixed>|null $relationshipData
+     * @param stdClass|list<stdClass>|null $data
      */
     protected function doHydrateRelationship(
         mixed $domainObject,
         string $relationshipName,
         callable $hydrator,
         ExceptionFactoryInterface $exceptionFactory,
-        ?array $relationshipData,
-        ?array $data
+        stdClass $relationshipData,
+        stdClass|array|null $data
     ): mixed {
         $relationshipObject = $this->createRelationship(
             $relationshipData,
@@ -160,7 +152,7 @@ trait HydratorTrait
     }
 
     /**
-     * @param array<array-key, mixed>|null $data
+     * @param stdClass|list<stdClass>|null $data
      * @throws RelationshipTypeInappropriate|JsonApiExceptionInterface
      */
     protected function getRelationshipHydratorResult(
@@ -168,7 +160,7 @@ trait HydratorTrait
         callable $hydrator,
         mixed $domainObject,
         ToOneRelationship|ToManyRelationship $relationshipObject,
-        ?array $data,
+        stdClass|array|null $data,
         ExceptionFactoryInterface $exceptionFactory
     ): mixed {
         // Checking if the current and expected relationship types match
@@ -218,39 +210,22 @@ trait HydratorTrait
         return "";
     }
 
-    /**
-     * @param array<array-key, mixed>|null $relationship
-     */
-    private function createRelationship(?array $relationship, ExceptionFactoryInterface $exceptionFactory): ToOneRelationship|ToManyRelationship|null
+    private function createRelationship(stdClass $relationship, ExceptionFactoryInterface $exceptionFactory): ToOneRelationship|ToManyRelationship|null
     {
-        if ($relationship === null || array_key_exists("data", $relationship) === false) {
+        if (property_exists($relationship, "data") === false) {
             return null;
         }
-
-        //If this is a request to clear the relationship, we create an empty relationship
-        if ($relationship["data"] === null) {
-            $result = new ToOneRelationship();
-        } elseif ($this->isAssociativeArray($relationship["data"])) {
-            $result = new ToOneRelationship(
-                ResourceIdentifier::fromArray($relationship["data"], $exceptionFactory)
-            );
-        } else {
-            $result = new ToManyRelationship();
-            foreach ($relationship["data"] as $data) {
-                $result->addResourceIdentifier(
-                    ResourceIdentifier::fromArray($data, $exceptionFactory)
-                );
-            }
+        if ($relationship->data === null) {
+            return new ToOneRelationship();
+        }
+        if ($relationship->data instanceof stdClass) {
+            return new ToOneRelationship(ResourceIdentifier::fromObject($relationship->data, $exceptionFactory));
         }
 
+        $result = new ToManyRelationship();
+        foreach ($relationship->data as $identifier) {
+            $result->addResourceIdentifier(ResourceIdentifier::fromObject($identifier, $exceptionFactory));
+        }
         return $result;
-    }
-
-    /**
-     * @param array<array-key, mixed> $array
-     */
-    private function isAssociativeArray(array $array): bool
-    {
-        return (bool) count(array_filter(array_keys($array), 'is_string'));
     }
 }

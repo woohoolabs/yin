@@ -291,8 +291,8 @@ class AbstractRequestTest extends TestCase
 
     public function testGetParsedBody(): void
     {
-        $parsedBody = [
-            "data" => [
+        $parsedBody = (object) [
+            "data" => (object) [
                 "type" => "cat",
                 "id" => "tom",
             ],
@@ -313,7 +313,7 @@ class AbstractRequestTest extends TestCase
         $cleared = $request->withParsedBody(null);
 
         self::assertNull($cleared->getParsedBody());
-        self::assertSame(["data" => ["type" => "cat"]], $request->getParsedBody());
+        self::assertEquals((object) ["data" => (object) ["type" => "cat"]], $request->getParsedBody());
     }
 
     public function testGetAttributes(): void

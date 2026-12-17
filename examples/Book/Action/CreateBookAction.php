@@ -18,7 +18,14 @@ class CreateBookAction
     public function __invoke(JsonApi $jsonApi): ResponseInterface
     {
         // Hydrating a new book domain object from the request
-        $book = $jsonApi->hydrate(new BookHydator(), []);
+        $book = $jsonApi->hydrate(new BookHydator(), [
+            "pages" => 0,
+            "isbn13" => "",
+            "release_date" => "",
+            "hard_cover" => false,
+            "authors" => [],
+            "publisher" => null,
+        ]);
 
         // Instantiating a book document
         $document = new BookDocument(
