@@ -1,4 +1,4 @@
-## Unreleased
+## 5.0.0-beta6 - 2026-12-17
 
 ADDED:
 
@@ -11,10 +11,6 @@ CHANGED:
 - `JsonApiRequestInterface::getParsedBody()` and `getResourceAttributes()` now return `?stdClass` (__BREAKING CHANGE__). An omitted `attributes` member returns `null` and `"attributes": {}` returns an empty object. Subclasses of `AbstractRequest` that do not extend `JsonApiRequest` must implement `getParsedBody()`.
 - Hydrator callbacks now receive the primary resource as a `stdClass` when hydrating a resource (__BREAKING CHANGE__). Update array type hints and read fields as properties. See [Reading the request](README.md#reading-the-request).
 - `JsonDeserializer::deserialize()` throws `JsonException` for malformed JSON (__BREAKING CHANGE__). `JsonApiRequest` converts it to a JSON:API error.
-
-REMOVED:
-
-DEPRECATED:
 
 FIXED:
 
