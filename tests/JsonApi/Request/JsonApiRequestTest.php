@@ -1163,6 +1163,21 @@ class JsonApiRequestTest extends TestCase
         $this->assertSame("fallback", $request->getResourceAttribute("missing", "fallback"));
     }
 
+    public function testEmptyAndOmittedAttributesAllowDefaults(): void
+    {
+        foreach (['{"data":{"type":"books"}}', '{"data":{"type":"books","attributes":{}}}'] as $json) {
+            $request = $this->createRequest()->withBody((new StreamFactory())->createStream($json));
+            $this->assertSame("fallback", $request->getResourceAttribute("title", "fallback"));
+        }
+    }
+
+    public function testMalformedAttributesDoNotUseTheMissingAttributeDefault(): void
+    {
+        $request = $this->createRequestWithJsonBody(["data" => ["type" => "books", "attributes" => false]]);
+        $this->expectException(RequestBodyInvalidJsonApi::class);
+        $request->getResourceAttribute("title", "fallback");
+    }
+
     public function testHasToOneRelationshipWhenTrue(): void
     {
         $request = $this->createRequestWithJsonBody(

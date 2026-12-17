@@ -16,6 +16,7 @@ use WoohooLabs\Yin\JsonApi\Exception\TopLevelMemberNotAllowed;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMembersIncompatible;
 use WoohooLabs\Yin\JsonApi\Hydrator\Relationship\ToManyRelationship;
 use WoohooLabs\Yin\JsonApi\Hydrator\Relationship\ToOneRelationship;
+use WoohooLabs\Yin\JsonApi\Negotiation\ResourceValidation;
 use WoohooLabs\Yin\JsonApi\Schema\ResourceIdentifier;
 use WoohooLabs\Yin\JsonApi\Serializer\DeserializerInterface;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
@@ -639,7 +640,12 @@ class JsonApiRequest extends AbstractRequest implements JsonApiRequestInterface
     {
         $data = $this->getResource();
 
-        return $data["attributes"] ?? [];
+        if (is_array($data) === false || array_key_exists("attributes", $data) === false) {
+            return [];
+        }
+
+        ResourceValidation::validateAttributes($data["attributes"], $this, $this->exceptionFactory);
+        return $data["attributes"];
     }
 
     /**

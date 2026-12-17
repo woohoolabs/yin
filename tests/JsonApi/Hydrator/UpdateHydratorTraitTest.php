@@ -10,6 +10,7 @@ use LogicException;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Yin\JsonApi\Exception\DataMemberMissing;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
+use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJsonApi;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceIdMissing;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Serializer\JsonDeserializer;
@@ -64,6 +65,13 @@ class UpdateHydratorTraitTest extends TestCase
         $result = $this->createHydrator()->hydrateForUpdate($request, new DefaultExceptionFactory(), []);
 
         $this->assertSame(["id" => "0"], $result);
+    }
+
+    public function testNullAttributesAreRejectedBeforeHydration(): void
+    {
+        $request = $this->createRequest(["data" => ["type" => "user", "id" => "1", "attributes" => null]]);
+        $this->expectException(RequestBodyInvalidJsonApi::class);
+        $this->createHydrator()->hydrateForUpdate($request, new DefaultExceptionFactory(), []);
     }
 
     public function testValidateRequest(): void

@@ -45,7 +45,30 @@ final class ResourceValidation
             );
         }
 
+        if (array_key_exists("attributes", $data)) {
+            self::validateAttributes($data["attributes"], $request, $exceptionFactory);
+        }
+
         return $data;
+    }
+
+    /**
+     * @phpstan-assert array<string, mixed> $attributes
+     * @throws JsonApiExceptionInterface
+     */
+    public static function validateAttributes(
+        mixed $attributes,
+        JsonApiRequestInterface $request,
+        ExceptionFactoryInterface $exceptionFactory
+    ): void {
+        // The default deserializer also represents an empty object as [].
+        if (is_array($attributes) === false || ($attributes !== [] && array_is_list($attributes))) {
+            throw $exceptionFactory->createRequestBodyInvalidJsonApiException(
+                $request,
+                [["property" => "/data/attributes", "message" => "The attributes member must be an object"]],
+                false
+            );
+        }
     }
 
     /**

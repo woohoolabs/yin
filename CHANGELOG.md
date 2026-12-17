@@ -11,6 +11,7 @@ DEPRECATED:
 FIXED:
 
 - Preserve explicit `null` in `getResourceAttribute()` even when a non-null default is supplied.
+- Report malformed `attributes` at `/data/attributes` before hydration or attribute access.
 
 ## 5.0.0-beta5 - 2026-12-16
 
